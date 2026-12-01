@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Scene from './Scene.astro';
+import Boat from './Boat.astro';
 import { site } from '../data/site';
 
 // The top bar is always white on blue. On the home page the blue is the hero;
@@ -14,6 +15,7 @@ const inverse = true;
 const path = Astro.url.pathname;
 const links = [
   { href: '/designs/', label: 'Designs' },
+  { href: '/shipped/', label: 'Recently shipped', boat: true },
   { href: '/mcp/', label: 'MCP', tag: 'New' },
   { href: '/licence/', label: 'Licence' },
   { href: '/login/', label: 'Sign in' },
@@ -46,6 +48,7 @@ const links = [
     {
       links.map((link) => (
         <a href={link.href} aria-current={path.startsWith(link.href) ? 'page' : undefined}>
+          {'boat' in link && <Boat size={14} />}
           {link.label}
           {'tag' in link && <small>{link.tag}</small>}
         </a>
@@ -94,6 +97,9 @@ const links = [
     letter-spacing: -0.01em;
     white-space: nowrap;
     transition: background-color 150ms var(--ease);
+  }
+  .nav-links :global(.boat-icon) {
+    margin: -2px 7px 0 0;
   }
   .nav-links small {
     margin-left: 6px;

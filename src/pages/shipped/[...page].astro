@@ -1,0 +1,115 @@
+---
+// Recently shipped: the newest designs first, ten to a page. The order comes from the
+// list of ship dates in src/data/shipped.ts.
+import type { GetStaticPaths, Page } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Tile from '../../components/Tile.astro';
+import Footer from '../../components/Footer.astro';
+import ShipIt from '../../components/ShipIt.astro';
+import { designs, type Design } from '../../data/designs';
+import { shipped } from '../../data/shipped';
+import { icon } from '../../data/icons';
+
+export const getStaticPaths = (({ paginate }) => {
+  const recent = designs
+    .filter((design) => shipped[design.slug])
+    .sort((a, b) => shipped[b.slug].localeCompare(shipped[a.slug]));
+  return paginate(recent, { pageSize: 10 });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<Design> };
+const day = (slug: string) =>
+  'Shipped ' + new Date(shipped[slug] + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+
+<Base
+  title={page.currentPage === 1 ? 'Recently shipped' : `Recently shipped, page ${page.currentPage}`}
+  description="The newest designs on designs.here, ten at a time."
+  withDesigns
+  only={page.data.map((design) => design.slug)}
+>
+  <div class="wrap">
+    <Nav />
+
+    <header class="shipped-head">
+      <div>
+        <h1 class="page-title">Recently shipped</h1>
+        <p class="muted">The newest designs, ten at a time. Open one, copy the code, ship it.</p>
+      </div>
+      <ShipIt href="/designs/" label="Ship it: browse every design" />
+    </header>
+
+    <div class="tile-grid">
+      {page.data.map((design) => <Tile design={design} note={day(design.slug)} />)}
+    </div>
+
+    <nav class="shipped-pager" aria-label="Pages">
+      {
+        page.url.prev ? (
+          <a class="btn" href={page.url.prev}>
+            <Fragment set:html={icon('left', 12)} />
+            Newer
+          </a>
+        ) : (
+          <span class="btn" aria-disabled="true">
+            <Fragment set:html={icon('left', 12)} />
+            Newer
+          </span>
+        )
+      }
+      <span class="faint">
+        {page.start + 1}–{page.end + 1} of {page.total}
+      </span>
+      {
+        page.url.next ? (
+          <a class="btn" href={page.url.next}>
+            Older
+            <Fragment set:html={icon('right', 12)} />
+          </a>
+        ) : (
+          <span class="btn" aria-disabled="true">
+            Older
+            <Fragment set:html={icon('right', 12)} />
+          </span>
+        )
+      }
+    </nav>
+
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .shipped-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 0 4px 28px;
+  }
+  .shipped-head > div {
+    flex: 1;
+  }
+  .shipped-head p {
+    margin-top: 4px;
+  }
+  .shipped-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 40px 0 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .shipped-pager [aria-disabled='true'] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  @media (max-width: 520px) {
+    .shipped-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+  }
+</style>

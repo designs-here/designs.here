@@ -5,8 +5,10 @@ import Stage from './Stage.astro';
 
 interface Props {
   design: Design;
+  /** A short line shown in place of the group, such as the day it shipped. */
+  note?: string;
 }
-const { design } = Astro.props;
+const { design, note } = Astro.props;
 ---
 
 <article class="tile" data-group={design.group} data-name={design.name.toLowerCase()}>
@@ -14,7 +16,7 @@ const { design } = Astro.props;
   <div class="tile-meta">
     <a href={`/designs/${design.slug}/`}>{design.name}</a>
     <span>
-      {design.group}
+      {note ?? design.group}
       {design.pro && <b class="tag-pro">Pro</b>}
     </span>
   </div>

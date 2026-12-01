@@ -1,0 +1,125 @@
+---
+// The "Ship it" button: the pixel boat on a dotted sea. The sea runs and the boat rides it
+// while the pointer is on the button; on a click the boat sails off before the page changes.
+import Boat from './Boat.astro';
+
+interface Props {
+  href: string;
+  /** What the button does, for people who cannot see it. */
+  label: string;
+}
+const { href, label } = Astro.props;
+---
+
+<a class="ship-it" href={href} aria-label={label} data-ship-it>
+  <span class="ship-it-boat"><Boat size={16} /></span>
+  <span class="ship-it-words">Ship it</span>
+  <i aria-hidden="true"></i>
+</a>
+
+<script>
+  // Let the boat leave before the page does.
+  document.querySelectorAll<HTMLAnchorElement>('[data-ship-it]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      event.preventDefault();
+      button.dataset.sailing = '';
+      setTimeout(() => (location.href = button.href), 520);
+    });
+    // Coming back with the browser's back button, the boat is home again.
+    addEventListener('pageshow', () => delete button.dataset.sailing);
+  });
+</script>
+
+<style>
+  .ship-it {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 9px;
+    height: 36px;
+    padding: 0 16px 0 13px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 84%, #fff) 0%, var(--color-accent) 100%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.3),
+      0 0 0 1px var(--color-accent-deep),
+      0 1px 2px 0 color-mix(in srgb, var(--color-accent-deep) 45%, transparent),
+      0 4px 8px -3px color-mix(in srgb, var(--color-accent-deep) 40%, transparent);
+    color: #fff;
+    font: 500 12px/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: transform 150ms var(--ease);
+  }
+  .ship-it:active {
+    transform: scale(0.97);
+  }
+  /* The sea: two rows of dots along the bottom, fading upwards. */
+  .ship-it i {
+    position: absolute;
+    inset: auto 0 0;
+    height: 12px;
+    background: radial-gradient(circle, #fff 1px, transparent 1.3px) 0 0 / 4px 4px;
+    -webkit-mask-image: linear-gradient(transparent, #000);
+    mask-image: linear-gradient(transparent, #000);
+    opacity: 0.38;
+  }
+  .ship-it-boat,
+  .ship-it-words {
+    position: relative;
+    z-index: 1;
+  }
+  .ship-it-boat {
+    display: grid;
+    transform-origin: 50% 100%;
+    transition: transform 520ms cubic-bezier(0.5, 0, 0.9, 0.4), opacity 200ms 320ms;
+  }
+  .ship-it-words {
+    transition: transform 420ms var(--ease);
+  }
+  @media (hover: hover) {
+    .ship-it:hover i {
+      animation: ship-it-sea 900ms linear infinite;
+    }
+    .ship-it:hover .ship-it-boat {
+      animation: ship-it-ride 1.4s ease-in-out infinite;
+    }
+  }
+  @keyframes ship-it-sea {
+    to {
+      background-position: -8px 0;
+    }
+  }
+  @keyframes ship-it-ride {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-4deg);
+    }
+    50% {
+      transform: translateY(-1.5px) rotate(5deg);
+    }
+  }
+  /* Clicked: the boat sails out of the far end and the words follow it a little way. */
+  .ship-it[data-sailing] .ship-it-boat {
+    animation: none;
+    opacity: 0;
+    transform: translateX(110px) rotate(6deg);
+  }
+  .ship-it[data-sailing] .ship-it-words {
+    transform: translateX(-12px);
+  }
+  .ship-it[data-sailing] i {
+    animation: ship-it-sea 300ms linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ship-it i,
+    .ship-it .ship-it-boat {
+      animation: none !important;
+    }
+  }
+</style>
