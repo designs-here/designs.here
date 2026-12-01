@@ -7,18 +7,26 @@ import Footer from '../components/Footer.astro';
 import Reviews from '../components/Reviews.astro';
 import { designs, pieces } from '../data/designs';
 import { popular } from '../data/popular';
+import { site } from '../data/site';
 import ForYou from '../components/ForYou.astro';
 import Receipt from '../components/Receipt.astro';
 
 // The most viewed designs get a row of their own at the top, and are left out of the rows below.
-const mostViewed = popular.map((slug) => designs.find((design) => design.slug === slug)).filter((design) => design !== undefined).slice(0, 4);
+// The order is the API's count of the last two weeks when the site was built; the list in
+// src/data/popular.ts fills in until there are enough views, or if the API cannot be reached.
+// The page then asks again, so the row stays right between builds.
+let viewed: string[] = [];
+try {
+  const response = await fetch(`${site.apiUrl}/popular`, { signal: AbortSignal.timeout(5000) });
+  if (response.ok) viewed = (await response.json()).designs ?? [];
+} catch {}
+const mostViewed = [...viewed, ...popular].filter((slug, index, all) => all.indexOf(slug) === index).map((slug) => designs.find((design) => design.slug === slug)).filter((design) => design !== undefined).slice(0, 4);
 const rest = (list: typeof designs) => list.filter((design) => !mostViewed.includes(design));
 const smallPieces = rest(pieces);
 // Every block, free and Pro together.
 const blocks = rest(designs.filter((design) => design.group === 'Blocks'));
 // A first few of the backgrounds; the rest are on the designs page.
 const backgrounds = rest(designs.filter((design) => design.group === 'Backgrounds')).slice(0, 8);
-import { site } from '../data/site';
 
 // The repository's star count when the site was built. The page then asks our own
 // API for the current number, so it stays right between builds.
@@ -72,7 +80,7 @@ const homeSchema = [
 
     <ForYou />
 
-    <section data-most-viewed>
+    <section data-most-viewed data-api={site.apiUrl}>
       <div class="section-head">
         <div>
           <h2>Most viewed</h2>
@@ -93,7 +101,7 @@ const homeSchema = [
         </div>
         <a class="btn" href="/designs/">Browse all designs</a>
       </div>
-      <div class="tile-grid">
+      <div class="tile-grid" data-home="Designs">
         {smallPieces.map((design) => <Tile design={design} />)}
       </div>
     </section>
@@ -105,7 +113,7 @@ const homeSchema = [
           <p>Whole sections of a page, ready to drop in: a hero with its nav, pricing, a feature grid.</p>
         </div>
       </div>
-      <div class="tile-grid">
+      <div class="tile-grid" data-home="Blocks">
         {blocks.map((design) => <Tile design={design} />)}
       </div>
     </section>
@@ -118,7 +126,7 @@ const homeSchema = [
         </div>
         <a class="btn" href="/designs/?group=Backgrounds">All backgrounds</a>
       </div>
-      <div class="tile-grid">
+      <div class="tile-grid" data-home="Backgrounds">
         {backgrounds.map((design) => <Tile design={design} />)}
       </div>
     </section>
@@ -141,6 +149,39 @@ const homeSchema = [
 </Base>
 
 <script>
+  // The most viewed row follows the API's current count. Tiles are moved, not copied:
+  // one that joins the row leaves its section below, and one that drops out goes back.
+  const most = document.querySelector<HTMLElement>('[data-most-viewed]');
+  if (most) {
+    const row = most.querySelector('.tile-grid')!;
+    const note = (tile: Element) => tile.querySelector('[data-tile-note]')!;
+    fetch(most.dataset.api + '/popular')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { designs?: string[] } | null) => {
+        const want: HTMLElement[] = [];
+        for (const slug of data?.designs ?? []) {
+          const tile = document.querySelector<HTMLElement>(`.tile[data-slug="${CSS.escape(slug)}"]`);
+          if (tile && !tile.closest('[data-for-you]')) want.push(tile);
+          if (want.length === 4) break;
+        }
+        const now = [...row.children] as HTMLElement[];
+        if (want.length < 4 || now.every((tile, index) => tile === want[index])) return;
+        for (const tile of now) {
+          if (want.includes(tile)) continue;
+          const group = tile.dataset.group!;
+          const home = document.querySelector(`[data-home="${group === 'Blocks' || group === 'Backgrounds' ? group : 'Designs'}"]`)!;
+          home.prepend(tile);
+          note(tile).textContent = group;
+        }
+        want.forEach((tile, index) => {
+          row.append(tile);
+          note(tile).textContent = `No. ${index + 1}`;
+        });
+        window.dispatchEvent(new Event('resize'));
+      })
+      .catch(() => {});
+  }
+
   // The current star count, from our own API.
   const stars = document.querySelector<HTMLElement>('[data-stars]');
   if (stars) {

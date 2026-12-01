@@ -16,7 +16,7 @@ const { design, note } = Astro.props;
   <div class="tile-meta">
     <a href={`/designs/${design.slug}/`}>{design.name}</a>
     <span>
-      {note ?? design.group}
+      <span data-tile-note>{note ?? design.group}</span>
       {design.pro && <b class="tag-pro">Pro</b>}
     </span>
   </div>

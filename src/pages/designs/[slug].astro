@@ -374,6 +374,15 @@ const schema = [
   </section>
 </template>
 
+<script is:inline define:vars={{ viewUrl: `${site.apiUrl}/views/${design.slug}` }}>
+  // Tell the API this design was opened, for the "Most viewed" row. Only a total is kept.
+  if (!navigator.webdriver) {
+    try {
+      fetch(viewUrl, { method: 'POST', keepalive: true }).catch(function () {});
+    } catch (error) {}
+  }
+</script>
+
 <script define:vars={{ proSlug: isPro ? design.slug : '', apiUrl: site.apiUrl }}>
   window.dhPro = { slug: proSlug, api: apiUrl };
 </script>

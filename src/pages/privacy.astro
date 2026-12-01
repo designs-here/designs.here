@@ -21,6 +21,11 @@ const mail = `mailto:${site.contactEmail}`;
     (see below).
   </p>
   <p>
+    We count how many times each design's page is opened, so the home page can show which are most viewed. Only the
+    totals are kept. So that one visitor counts once a day for a design, a scrambled form of your IP address is held in
+    the server's memory until midnight (UTC) and is never written down.
+  </p>
+  <p>
     Like any website, the servers that deliver the pages receive your IP address and browser details in order to
     respond, and may keep them briefly in logs for security.
   </p>
@@ -65,8 +70,8 @@ const mail = `mailto:${site.contactEmail}`;
   <ul>
     <li>
       <strong>dh-activity</strong>: a count of which designs you have opened and how often you have copied code, kept in
-      local storage. We use it to offer a discount on Pro to people who explore. It stays on your device and is never
-      sent to us.
+      local storage. We use it to offer a discount on Pro to people who explore, and to suggest designs on the home page that
+      are like the ones you opened. It stays on your device and is never sent to us.
     </li>
     <li>
       <strong>Analytics and session replay</strong>: we use Databuddy to see which pages are visited, how fast they
