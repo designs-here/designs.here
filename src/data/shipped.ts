@@ -1,6 +1,7 @@
 // When each design first went live, newest first. Add a line here when a design ships;
 // the Recently shipped page is built from this list.
 export const shipped: Record<string, string> = {
+  'ribbon-glow': '2026-12-01',
   'dither-hero': '2026-12-01',
   'code-card': '2026-12-01',
   'command-bar': '2026-12-01',
