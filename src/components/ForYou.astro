@@ -1,0 +1,90 @@
+---
+// For someone who has been here before: a row of designs chosen from what they opened
+// last time. The record of what they opened is the one the privacy choice allows
+// (see Consent.astro); it stays in their browser and nothing is sent anywhere.
+// The tiles are not copies: the script lifts them out of the sections further down.
+import { designs } from '../data/designs';
+import { popular } from '../data/popular';
+
+const known = Object.fromEntries(designs.map((design) => [design.slug, [design.name, design.group]]));
+---
+
+<section class="for-you" data-for-you data-known={JSON.stringify(known)} data-popular={JSON.stringify(popular)} hidden>
+  <div class="section-head">
+    <div>
+      <h2>Picked for you</h2>
+      <p>
+        More like what you opened last time<span data-for-you-last></span>. Only this browser knows.
+      </p>
+    </div>
+  </div>
+  <div class="tile-grid" data-for-you-grid></div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-for-you]');
+  if (section) {
+    const known: Record<string, [name: string, group: string]> = JSON.parse(section.dataset.known!);
+    const popular: string[] = JSON.parse(section.dataset.popular!);
+    let seen: string[] = [];
+    try {
+      if (localStorage.getItem('dh-consent') === 'all') seen = JSON.parse(localStorage.getItem('dh-activity') ?? '{}').seen ?? [];
+    } catch {}
+    seen = seen.filter((slug) => known[slug]);
+
+    if (seen.length) {
+      // How much they like each kind of design: one point per design opened, the latest counting most.
+      const liking: Record<string, number> = {};
+      seen.forEach((slug, index) => {
+        const group = known[slug][1];
+        liking[group] = (liking[group] ?? 0) + 1 + index / seen.length;
+      });
+      const member = 'member' in document.documentElement.dataset;
+      const tiles = [...document.querySelectorAll<HTMLElement>('.tile[data-slug]')].filter(
+        (tile) => !seen.includes(tile.dataset.slug!) && !tile.closest('[data-most-viewed]'),
+      );
+      const score = (tile: HTMLElement) =>
+        (liking[tile.dataset.group!] ?? 0) * 2 +
+        // People who do not have Pro yet are shown what it holds.
+        ('pro' in tile.dataset && !member ? 1.5 : 0) +
+        (popular.includes(tile.dataset.slug!) ? 1 : 0);
+      const picks = tiles
+        .map((tile, index) => ({ tile, value: score(tile) - index / 1000 }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 4)
+        .map((pick) => pick.tile);
+
+      if (picks.length === 4) {
+        const grid = section.querySelector('[data-for-you-grid]')!;
+        picks.forEach((tile) => grid.append(tile));
+        const last = seen.slice(-2).reverse();
+        const words = section.querySelector('[data-for-you-last]')!;
+        words.append(': ');
+        last.forEach((slug, index) => {
+          const link = document.createElement('a');
+          link.href = `/designs/${slug}/`;
+          link.textContent = known[slug][0];
+          words.append(index ? ' and ' : '', link);
+        });
+        section.hidden = false;
+        // The stages were measured where they used to be.
+        window.dispatchEvent(new Event('resize'));
+      }
+    }
+  }
+</script>
+
+<style>
+  .for-you[hidden] {
+    display: none;
+  }
+  .for-you:not([hidden]) + :global(section) {
+    padding-top: 72px;
+  }
+  .for-you a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 3px;
+  }
+</style>

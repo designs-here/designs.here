@@ -11,7 +11,7 @@ interface Props {
 const { design, note } = Astro.props;
 ---
 
-<article class="tile" data-group={design.group} data-name={design.name.toLowerCase()}>
+<article class="tile" data-slug={design.slug} data-pro={design.pro ? '' : undefined} data-group={design.group} data-name={design.name.toLowerCase()}>
   <Stage design={design} lazy />
   <div class="tile-meta">
     <a href={`/designs/${design.slug}/`}>{design.name}</a>

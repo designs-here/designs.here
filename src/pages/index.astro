@@ -6,11 +6,18 @@ import Tile from '../components/Tile.astro';
 import Footer from '../components/Footer.astro';
 import Reviews from '../components/Reviews.astro';
 import { designs, pieces } from '../data/designs';
+import { popular } from '../data/popular';
+import ForYou from '../components/ForYou.astro';
+import Receipt from '../components/Receipt.astro';
 
+// The most viewed designs get a row of their own at the top, and are left out of the rows below.
+const mostViewed = popular.map((slug) => designs.find((design) => design.slug === slug)).filter((design) => design !== undefined).slice(0, 4);
+const rest = (list: typeof designs) => list.filter((design) => !mostViewed.includes(design));
+const smallPieces = rest(pieces);
 // Every block, free and Pro together.
-const blocks = designs.filter((design) => design.group === 'Blocks');
+const blocks = rest(designs.filter((design) => design.group === 'Blocks'));
 // A first few of the backgrounds; the rest are on the designs page.
-const backgrounds = designs.filter((design) => design.group === 'Backgrounds').slice(0, 8);
+const backgrounds = rest(designs.filter((design) => design.group === 'Backgrounds')).slice(0, 8);
 import { site } from '../data/site';
 
 // The repository's star count when the site was built. The page then asks our own
@@ -32,7 +39,7 @@ const homeSchema = [
 ];
 ---
 
-<Base schema={homeSchema} withDesigns only={[...pieces, ...blocks, ...backgrounds].map((design) => design.slug)}>
+<Base schema={homeSchema} withDesigns only={[...mostViewed, ...smallPieces, ...blocks, ...backgrounds].map((design) => design.slug)}>
   <Scene />
   <div class="wrap">
     <Nav home />
@@ -63,7 +70,22 @@ const homeSchema = [
       <a class="hero-free" href="/designs/dither-wave/">This background is a free design too</a>
     </section>
 
-    <section>
+    <ForYou />
+
+    <section data-most-viewed>
+      <div class="section-head">
+        <div>
+          <h2>Most viewed</h2>
+          <p>The four designs people open most.</p>
+        </div>
+        <a class="btn" href="/shipped/">Recently shipped</a>
+      </div>
+      <div class="tile-grid">
+        {mostViewed.map((design, index) => <Tile design={design} note={`No. ${index + 1}`} />)}
+      </div>
+    </section>
+
+    <section class="blocks">
       <div class="section-head">
         <div>
           <h2>Designs</h2>
@@ -72,7 +94,7 @@ const homeSchema = [
         <a class="btn" href="/designs/">Browse all designs</a>
       </div>
       <div class="tile-grid">
-        {pieces.map((design) => <Tile design={design} />)}
+        {smallPieces.map((design) => <Tile design={design} />)}
       </div>
     </section>
 
@@ -100,6 +122,8 @@ const homeSchema = [
         {backgrounds.map((design) => <Tile design={design} />)}
       </div>
     </section>
+
+    <Receipt />
 
     <Reviews />
 
