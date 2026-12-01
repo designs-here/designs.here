@@ -7610,121 +7610,121 @@ export function BentoGrid() {
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/dash-face-1.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/dash-face-1.jpg" alt="" width="36" height="36" />
           <span><strong>Mara Lindqvist</strong><small>@maralind</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">Set it up on Friday, shipped on Monday. I did not open the docs once.</span>
+        <span class="dh-rwall-text">Set it up on Friday, <b>shipped on Monday</b>. I did not open the docs once.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/dash-face-2.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/dash-face-2.jpg" alt="" width="36" height="36" />
           <span><strong>Theo Okafor</strong><small>@theobuilds</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">The first tool this year that my whole team agreed on.</span>
+        <span class="dh-rwall-text">The first tool this year that <b>my whole team agreed on</b>.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/dash-face-3.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/dash-face-3.jpg" alt="" width="36" height="36" />
           <span><strong>Ines Carvalho</strong><small>@inescodes</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">Cut our release notes from an afternoon to about ten minutes. The summaries read like a person wrote them.</span>
+        <span class="dh-rwall-text">Cut our release notes from an afternoon to <b>about ten minutes</b>. The summaries read like a person wrote them.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/dash-face-4.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/dash-face-4.jpg" alt="" width="36" height="36" />
           <span><strong>Jonas Weber</strong><small>@jonasw</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">Quiet, fast, and it stays out of the way. More of this please.</span>
+        <span class="dh-rwall-text">Quiet, fast, and it <b>stays out of the way</b>. More of this please.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/dash-face-5.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/dash-face-5.jpg" alt="" width="36" height="36" />
           <span><strong>Priya Raman</strong><small>@priyaships</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">I keep waiting for the catch. Three months in, still none.</span>
+        <span class="dh-rwall-text">I keep waiting for the catch. Three months in, <b>still none</b>.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/dash-face-6.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/dash-face-6.jpg" alt="" width="36" height="36" />
           <span><strong>Caleb Stone</strong><small>@calebstone</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">Moved four projects over in a weekend. Nothing broke, which never happens.</span>
+        <span class="dh-rwall-text">Moved four projects over in a weekend. <b>Nothing broke</b>, which never happens.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/dash-face-7.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/dash-face-7.jpg" alt="" width="36" height="36" />
           <span><strong>Yuki Tanaka</strong><small>@yukit</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">The keyboard shortcuts alone are worth it.</span>
+        <span class="dh-rwall-text">The keyboard shortcuts alone are <b>worth it</b>.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/dash-face-8.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/dash-face-8.jpg" alt="" width="36" height="36" />
           <span><strong>Amara Diallo</strong><small>@amarad</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">Support answered in six minutes, on a Sunday, with the actual fix.</span>
+        <span class="dh-rwall-text">Support answered in <b>six minutes</b>, on a Sunday, with the actual fix.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/bento-avatar-1.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/bento-avatar-1.jpg" alt="" width="36" height="36" />
           <span><strong>Felix Moreau</strong><small>@felixmoreau</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">Finally something that looks as good in dark mode as it does in light.</span>
+        <span class="dh-rwall-text">Finally something that looks <b>as good in dark mode</b> as it does in light.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/bento-avatar-2.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/bento-avatar-2.jpg" alt="" width="36" height="36" />
           <span><strong>Noor Haddad</strong><small>@noorh</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">We replaced three tools with this one and the bill went down.</span>
+        <span class="dh-rwall-text">We replaced three tools with this one and <b>the bill went down</b>.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/bento-avatar-3.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/bento-avatar-3.jpg" alt="" width="36" height="36" />
           <span><strong>Sam Whitaker</strong><small>@samwhit</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">Bookmarked, starred, told the group chat.</span>
+        <span class="dh-rwall-text">Bookmarked, starred, <b>told the group chat</b>.</span>
       </a>
     </li>
     <li>
       <a class="dh-rwall-card" href="#">
         <span class="dh-rwall-who">
-          <img src="/blocks/bento-avatar-4.jpg" alt="" width="32" height="32" />
+          <img src="/blocks/bento-avatar-4.jpg" alt="" width="36" height="36" />
           <span><strong>Lena Fischer</strong><small>@lenaf</small></span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
         </span>
-        <span class="dh-rwall-text">It does one thing and does it properly. Rare.</span>
+        <span class="dh-rwall-text">It does one thing and <b>does it properly</b>. Rare.</span>
       </a>
     </li>
   </ul>
@@ -7743,25 +7743,28 @@ export function BentoGrid() {
   justify-content: space-between;
   gap: 16px;
   max-width: 960px;
-  margin: 0 auto 20px;
+  margin: 0 auto 32px;
 }
 .dh-rwall h2 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 .dh-rwall-head p {
-  margin: 2px 0 0;
+  margin: 8px 0 0;
   color: var(--dh-muted, #5c5c5c);
+  font-size: 16px;
 }
 .dh-rwall-more {
   flex: none;
   display: inline-flex;
   align-items: center;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
   background: var(--dh-raised, #fff);
   color: inherit;
   font-weight: 500;
@@ -7787,17 +7790,17 @@ export function BentoGrid() {
 .dh-rwall-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px 16px;
-  border-radius: 12px;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  border-radius: 14px;
   background: var(--dh-raised, #fff);
   color: inherit;
   text-decoration: none;
   box-shadow: 0 0 0 0.5px var(--dh-edge, #d6d6d2), 0 1px 2px rgb(23 23 23 / 0.1);
-  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .dh-rwall-card:active {
-  transform: scale(0.99);
+  transform: scale(0.985);
 }
 .dh-rwall-card:focus-visible {
   outline: 2px solid var(--dh-faint, #8a8a8a);
@@ -7810,10 +7813,11 @@ export function BentoGrid() {
 }
 .dh-rwall-who img {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   object-fit: cover;
+  box-shadow: 0 0 0 0.5px var(--dh-edge, #d6d6d2), 0 1px 2px rgb(23 23 23 / 0.16);
 }
 .dh-rwall-who > span {
   display: flex;
@@ -7823,15 +7827,17 @@ export function BentoGrid() {
 }
 .dh-rwall-who strong {
   overflow: hidden;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 16px;
+  line-height: 18px;
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .dh-rwall-who small {
   color: var(--dh-faint, #8a8a8a);
   font-size: 12px;
-  line-height: 14px;
+  line-height: 16px;
 }
 .dh-rwall-who svg {
   flex: none;
@@ -7841,10 +7847,20 @@ export function BentoGrid() {
 }
 .dh-rwall-text {
   color: var(--dh-muted, #5c5c5c);
-  line-height: 19px;
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
+.dh-rwall-text b {
+  color: var(--dh-fg, #171717);
+  font-weight: 500;
+}
 @media (hover: hover) {
+  .dh-rwall-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 0.5px var(--dh-edge, #d6d6d2), 0 1px 2px rgb(23 23 23 / 0.1), 0 10px 16px -10px rgb(23 23 23 / 0.28);
+  }
   .dh-rwall-card:hover .dh-rwall-who svg { color: var(--dh-fg, #171717); }
 }
 @container (max-width: 760px) {
@@ -7852,6 +7868,8 @@ export function BentoGrid() {
 }
 @container (max-width: 480px) {
   .dh-rwall { padding: 48px 20px; }
+  .dh-rwall h2 { font-size: 28px; }
+  .dh-rwall-head { flex-direction: column; align-items: flex-start; }
   .dh-rwall-list { columns: 1; }
   .dh-rwall-list li:nth-child(n + 7) { display: none; }
 }
@@ -7861,25 +7879,28 @@ export function BentoGrid() {
     react: `import "./review-wall.css";
 
 const reviews = [
-  { name: "Mara Lindqvist", handle: "maralind", avatar: "/blocks/dash-face-1.jpg", text: "Set it up on Friday, shipped on Monday. I did not open the docs once.", href: "#" },
-  { name: "Theo Okafor", handle: "theobuilds", avatar: "/blocks/dash-face-2.jpg", text: "The first tool this year that my whole team agreed on.", href: "#" },
-  { name: "Ines Carvalho", handle: "inescodes", avatar: "/blocks/dash-face-3.jpg", text: "Cut our release notes from an afternoon to about ten minutes. The summaries read like a person wrote them.", href: "#" },
-  { name: "Jonas Weber", handle: "jonasw", avatar: "/blocks/dash-face-4.jpg", text: "Quiet, fast, and it stays out of the way. More of this please.", href: "#" },
-  { name: "Priya Raman", handle: "priyaships", avatar: "/blocks/dash-face-5.jpg", text: "I keep waiting for the catch. Three months in, still none.", href: "#" },
-  { name: "Caleb Stone", handle: "calebstone", avatar: "/blocks/dash-face-6.jpg", text: "Moved four projects over in a weekend. Nothing broke, which never happens.", href: "#" },
-  { name: "Yuki Tanaka", handle: "yukit", avatar: "/blocks/dash-face-7.jpg", text: "The keyboard shortcuts alone are worth it.", href: "#" },
-  { name: "Amara Diallo", handle: "amarad", avatar: "/blocks/dash-face-8.jpg", text: "Support answered in six minutes, on a Sunday, with the actual fix.", href: "#" },
-  { name: "Felix Moreau", handle: "felixmoreau", avatar: "/blocks/bento-avatar-1.jpg", text: "Finally something that looks as good in dark mode as it does in light.", href: "#" },
-  { name: "Noor Haddad", handle: "noorh", avatar: "/blocks/bento-avatar-2.jpg", text: "We replaced three tools with this one and the bill went down.", href: "#" },
-  { name: "Sam Whitaker", handle: "samwhit", avatar: "/blocks/bento-avatar-3.jpg", text: "Bookmarked, starred, told the group chat.", href: "#" },
-  { name: "Lena Fischer", handle: "lenaf", avatar: "/blocks/bento-avatar-4.jpg", text: "It does one thing and does it properly. Rare.", href: "#" },
+  { name: "Mara Lindqvist", handle: "maralind", avatar: "/blocks/dash-face-1.jpg", text: "Set it up on Friday, shipped on Monday. I did not open the docs once.", mark: "shipped on Monday", href: "#" },
+  { name: "Theo Okafor", handle: "theobuilds", avatar: "/blocks/dash-face-2.jpg", text: "The first tool this year that my whole team agreed on.", mark: "my whole team agreed on", href: "#" },
+  { name: "Ines Carvalho", handle: "inescodes", avatar: "/blocks/dash-face-3.jpg", text: "Cut our release notes from an afternoon to about ten minutes. The summaries read like a person wrote them.", mark: "about ten minutes", href: "#" },
+  { name: "Jonas Weber", handle: "jonasw", avatar: "/blocks/dash-face-4.jpg", text: "Quiet, fast, and it stays out of the way. More of this please.", mark: "stays out of the way", href: "#" },
+  { name: "Priya Raman", handle: "priyaships", avatar: "/blocks/dash-face-5.jpg", text: "I keep waiting for the catch. Three months in, still none.", mark: "still none", href: "#" },
+  { name: "Caleb Stone", handle: "calebstone", avatar: "/blocks/dash-face-6.jpg", text: "Moved four projects over in a weekend. Nothing broke, which never happens.", mark: "Nothing broke", href: "#" },
+  { name: "Yuki Tanaka", handle: "yukit", avatar: "/blocks/dash-face-7.jpg", text: "The keyboard shortcuts alone are worth it.", mark: "worth it", href: "#" },
+  { name: "Amara Diallo", handle: "amarad", avatar: "/blocks/dash-face-8.jpg", text: "Support answered in six minutes, on a Sunday, with the actual fix.", mark: "six minutes", href: "#" },
+  { name: "Felix Moreau", handle: "felixmoreau", avatar: "/blocks/bento-avatar-1.jpg", text: "Finally something that looks as good in dark mode as it does in light.", mark: "as good in dark mode", href: "#" },
+  { name: "Noor Haddad", handle: "noorh", avatar: "/blocks/bento-avatar-2.jpg", text: "We replaced three tools with this one and the bill went down.", mark: "the bill went down", href: "#" },
+  { name: "Sam Whitaker", handle: "samwhit", avatar: "/blocks/bento-avatar-3.jpg", text: "Bookmarked, starred, told the group chat.", mark: "told the group chat", href: "#" },
+  { name: "Lena Fischer", handle: "lenaf", avatar: "/blocks/bento-avatar-4.jpg", text: "It does one thing and does it properly. Rare.", mark: "does it properly", href: "#" },
 ];
 
 function Review({ review, hidden }) {
+  const found = review.mark ? review.text.indexOf(review.mark) : -1;
+  const before = found < 0 ? review.text : review.text.slice(0, found);
+  const after = found < 0 ? "" : review.text.slice(found + review.mark.length);
   return (
     <a className="dh-rwall-card" href={review.href} tabIndex={hidden ? -1 : undefined}>
       <span className="dh-rwall-who">
-        <img src={review.avatar} alt="" width="32" height="32" />
+        <img src={review.avatar} alt="" width="36" height="36" />
         <span>
           <strong>{review.name}</strong>
           <small>@{review.handle}</small>
@@ -7888,7 +7909,11 @@ function Review({ review, hidden }) {
           <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" />
         </svg>
       </span>
-      <span className="dh-rwall-text">{review.text}</span>
+      <span className="dh-rwall-text">
+        {before}
+        {review.mark && found >= 0 && <b>{review.mark}</b>}
+        {after}
+      </span>
     </a>
   );
 }
