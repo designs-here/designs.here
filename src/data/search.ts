@@ -30,6 +30,7 @@ const titles: Record<string, string> = {
   'hero-grid': 'Hero section with grid and glow in React and HTML',
   pricing: 'Pricing table in React and HTML',
   'feature-grid': 'Feature grid section in React and HTML',
+  'bento-grid': 'Bento grid in React, HTML and CSS',
   'bento-glow': 'Bento grid in React and HTML, lit from below',
   'footer-glow': 'Footer design with glow in React and HTML',
   'closing-footer': 'Website footer design in React and HTML',

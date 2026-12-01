@@ -5,6 +5,7 @@ import Tile from '../../components/Tile.astro';
 import Footer from '../../components/Footer.astro';
 import { designs, groups } from '../../data/designs';
 import { icon } from '../../data/icons';
+import { topics } from '../../data/topics';
 
 const count = (group: string) => designs.filter((design) => design.group === group).length;
 ---
@@ -51,6 +52,12 @@ const count = (group: string) => designs.filter((design) => design.group === gro
         </div>
       </main>
     </div>
+
+    <nav class="guides" aria-label="Guides">
+      <span class="faint">Guides</span>
+      {topics.map((topic) => <a class="pill" href={`/${topic.slug}/`}>{topic.short ?? topic.heading}</a>)}
+      <a class="pill" href="/skills/">Claude design skill</a>
+    </nav>
 
     <Footer />
   </div>
@@ -137,6 +144,14 @@ const count = (group: string) => designs.filter((design) => design.group === gro
 </script>
 
 <style>
+  .guides {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 56px;
+  }
   .browse-head {
     display: flex;
     align-items: flex-end;

@@ -2,6 +2,7 @@
 import type { APIRoute } from 'astro';
 import { designs, groups } from '../data/designs';
 import { site as about } from '../data/site';
+import { topics } from '../data/topics';
 
 export const GET: APIRoute = ({ site }) => {
   const link = (path: string) => new URL(path, site).href;
@@ -24,7 +25,12 @@ export const GET: APIRoute = ({ site }) => {
 - [Recently shipped](${link('/shipped/')}): the newest designs
 - [MCP](${link('/mcp/')}): lets an AI coding agent (Claude Code, Cursor, VS Code) find a design and add it to a project
 - [Pro](${link('/pro/')}): what Pro includes and what it costs
+- [Design skill](${link('/skills/')}): the frontend design skill for Claude Code that comes with Pro
 - [Licence](${link('/licence/')}): what you can and cannot do with the designs
+
+## Guides
+
+${topics.map((topic) => `- [${topic.heading}](${link(`/${topic.slug}/`)}): ${topic.intro}`).join('\n')}
 
 ${sections}
 `;

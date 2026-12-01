@@ -3,8 +3,9 @@
 import type { APIRoute } from 'astro';
 import { designs } from '../data/designs';
 import { shipped } from '../data/shipped';
+import { topics } from '../data/topics';
 
-const pages = ['/', '/designs/', '/shipped/', '/pro/', '/mcp/', '/licence/', '/terms/', '/privacy/'];
+const pages = ['/', '/designs/', '/shipped/', '/pro/', '/skills/', '/mcp/', ...topics.map((topic) => `/${topic.slug}/`), '/licence/', '/terms/', '/privacy/'];
 
 export const GET: APIRoute = ({ site }) => {
   const entries = [

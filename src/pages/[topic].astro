@@ -1,0 +1,197 @@
+---
+// A page for something people search for by name. See src/data/topics.ts.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Tile from '../components/Tile.astro';
+import Footer from '../components/Footer.astro';
+import Faq from '../components/Faq.astro';
+import ShipIt from '../components/ShipIt.astro';
+import { designs } from '../data/designs';
+import { topics, type Topic } from '../data/topics';
+
+export function getStaticPaths() {
+  return topics.map((topic) => ({ params: { topic: topic.slug }, props: { topic } }));
+}
+
+interface Props {
+  topic: Topic;
+}
+const { topic } = Astro.props;
+const shown = topic.designs.map((slug) => designs.find((design) => design.slug === slug)).filter((design) => design !== undefined);
+const others = topics.filter((item) => item.slug !== topic.slug);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: topic.title,
+  description: topic.intro,
+  url: new URL(`/${topic.slug}/`, Astro.site).href,
+  hasPart: shown.map((design) => ({ '@type': 'SoftwareSourceCode', name: design.name, url: new URL(`/designs/${design.slug}/`, Astro.site).href })),
+};
+---
+
+<Base title={topic.title} description={topic.intro} schema={schema} withDesigns only={shown.map((design) => design.slug)}>
+  <div class="wrap">
+    <Nav />
+
+    <header class="topic-head">
+      <div>
+        <h1>{topic.heading}</h1>
+        <p class="muted">{topic.intro}</p>
+      </div>
+      <ShipIt href="/designs/" label="Ship it: browse every design" />
+    </header>
+
+    <div class:list={['tile-grid', `topic-grid--${Math.min(shown.length, 4)}`]}>
+      {shown.map((design) => <Tile design={design} />)}
+    </div>
+
+    <section class="topic-notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">{topic.notesTitle}</h2>
+      <ol>
+        {
+          topic.notes.map(([title, text]) => (
+            <li>
+              <h3>{title}</h3>
+              <p class="muted">{text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    {
+      topic.code && (
+        <section class="topic-code" aria-label={topic.code.label}>
+          <div>
+            <h2>{topic.code.label}</h2>
+            <a href={topic.code.more.href}>{topic.code.more.label}</a>
+          </div>
+          <pre class="mono"><code>{topic.code.text}</code></pre>
+        </section>
+      )
+    }
+
+    <Faq items={topic.faq} />
+
+    <nav class="topic-more" aria-label="More like this">
+      <span class="faint">More</span>
+      {others.map((item) => <a class="pill" href={`/${item.slug}/`}>{item.short ?? item.heading}</a>)}
+      <a class="pill" href="/skills/">Claude design skill</a>
+    </nav>
+
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .topic-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 48px 4px 32px;
+  }
+  .topic-head h1 {
+    font: 500 28px/32px var(--font-sans);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .topic-head p {
+    max-width: 560px;
+    margin-top: 8px;
+    text-wrap: pretty;
+  }
+  .topic-grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .topic-grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .topic-notes {
+    margin-top: 72px;
+    padding: 0 4px;
+  }
+  .topic-notes h2,
+  .topic-code h2 {
+    font: 500 20px/28px var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  .topic-notes ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 20px 0 0;
+    padding: 20px 0 0;
+    border-top: 0.5px solid var(--color-line);
+    list-style: none;
+    counter-reset: note;
+  }
+  .topic-notes li::before {
+    counter-increment: note;
+    content: counter(note, decimal-leading-zero);
+    font: 500 11px/16px var(--font-mono);
+    color: var(--color-ink-3);
+  }
+  .topic-notes h3 {
+    margin-top: 6px;
+    font: 500 13px/20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .topic-notes p {
+    margin-top: 2px;
+    text-wrap: pretty;
+  }
+  .topic-code {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px 32px;
+    margin-top: 56px;
+    padding: 0 4px;
+  }
+  .topic-code a {
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 3px;
+  }
+  .topic-code pre {
+    margin: 0;
+    padding: 14px;
+    overflow-x: auto;
+    border-radius: 10px;
+    background: var(--color-surface);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+    line-height: 20px;
+  }
+  .topic-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 72px;
+  }
+  @media (max-width: 960px) {
+    .topic-grid--3 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 720px) {
+    .topic-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .topic-notes ol,
+    .topic-code {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 520px) {
+    .topic-grid--2,
+    .topic-grid--3 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

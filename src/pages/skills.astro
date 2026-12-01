@@ -1,0 +1,283 @@
+---
+// The design skill that comes with Pro: what is in it, what it teaches and how to add it.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Faq from '../components/Faq.astro';
+import { site } from '../data/site';
+
+const files: [name: string, text: string][] = [
+  ['SKILL.md', 'The order to decide things in, layout and copy rules, and a list of things never to ship.'],
+  ['references/tokens.css', 'Colours, type and spacing as CSS variables. Change the accent and the rest follows.'],
+  ['references/components.md', 'Button, pill, segmented control, field, card, badge, the sliding pill and the notch toolbar.'],
+  ['references/dither-wave.md', 'The dithered wave, for behind a hero or a header.'],
+  ['references/motion.md', 'When things should move, and how.'],
+  ['references/landing-page.md', 'The order of sections on a marketing page.'],
+];
+const decisions = [
+  'What is the one action?',
+  'How little can the page say?',
+  'Small type',
+  'White ground, grey surfaces',
+  'Raised means pressable',
+  'One accent, used once per view',
+  'One decoration',
+  'Motion has a reason',
+  'Check both themes and a phone',
+];
+const steps: [title: string, text: string, code?: string][] = [
+  ['Get Pro', 'The skill is in your account, ready to download.'],
+  ['Unzip it into your skills folder', 'For every project on your computer:', 'unzip designs-here-design.zip -d ~/.claude/skills/'],
+  ['Ask for a page', 'Claude Code picks the skill up by itself when you ask it to build or restyle a page.', 'Build a pricing page for my app'],
+];
+const faq = [
+  { q: 'Is the skill free?', a: `No. It comes with Pro, which is one payment of ${site.proPrice} during pre-purchase. There is nothing to renew.`, link: { label: 'See what Pro includes', href: site.proUrl } },
+  { q: 'Which agents does it work with?', a: 'It is written as a Claude Code skill: a folder with a SKILL.md file and some reference files. Other agents that read skills in that form can use it too, and any agent can be pointed at the files.' },
+  { q: 'How is it different from the MCP?', a: 'The MCP hands your agent finished designs to add to a project. The skill teaches it to design new pages in the same manner. They work well together.', link: { label: 'About the MCP', href: '/mcp/' } },
+  { q: 'Will my site look like designs.here?', a: 'It will share its manners: small type, one accent colour, controls that look pressable. The first thing the skill tells the agent to do is change the accent to your own colour.' },
+  { q: 'Do I get new skills as they come out?', a: 'Yes. New Pro designs and new skills are included, at no extra cost, for as long as designs.here runs.' },
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'designs.here design skill',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  description: 'A frontend design skill for Claude Code that teaches an agent to design pages with small type, one accent colour and pressable controls.',
+  url: new URL('/skills/', Astro.site).href,
+  offers: { '@type': 'Offer', price: site.proPrice.replace(/[^\d.]/g, ''), priceCurrency: 'USD', url: new URL('/pro/', Astro.site).href },
+};
+---
+
+<Base
+  title="Claude design skill: a frontend design skill for Claude Code"
+  description="A design skill for Claude Code and other agents. It teaches your agent to build pages that look made by hand: small type, one accent colour, controls that look pressable. Comes with designs.here Pro."
+  schema={schema}
+>
+  <div class="wrap">
+    <Nav />
+
+    <header class="skill-head">
+      <span class="badge skill-tag">Comes with Pro</span>
+      <h1>A frontend design skill for Claude Code.</h1>
+      <p class="muted">
+        One folder that teaches your agent to design the way this site is designed: small type, one accent colour and
+        controls that look pressable. It is mostly about what to leave out.
+      </p>
+      <div class="skill-actions">
+        <a class="btn btn--accent" href={site.proUrl}>Get Pro for {site.proPrice}</a>
+        <a class="btn" href="#install">How to add it</a>
+      </div>
+    </header>
+
+    <section class="skill-body">
+      <div class="skill-folder">
+        <header>
+          <i></i><i></i><i></i>
+          <span class="mono">designs-here-design/</span>
+        </header>
+        <ul>
+          {
+            files.map(([name, text]) => (
+              <li>
+                <code class="mono">{name}</code>
+                <span>{text}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="skill-decisions">
+        <h2>Nine decisions, in order</h2>
+        <p class="muted">Your agent works down this list before it writes any markup. Each step limits the next.</p>
+        <ol>
+          {decisions.map((decision) => <li>{decision}</li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section class="skill-steps" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">How to add it</h2>
+      <ol>
+        {
+          steps.map(([title, text, code]) => (
+            <li>
+              <h3>{title}</h3>
+              <p class="muted">{text}</p>
+              {code && <pre class="mono"><code>{code}</code></pre>}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <Faq items={faq} />
+
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .skill-head {
+    display: grid;
+    justify-items: center;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 56px 4px 40px;
+    text-align: center;
+  }
+  .skill-tag {
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+    box-shadow: none;
+  }
+  .skill-head h1 {
+    margin-top: 14px;
+    font: 500 36px/40px var(--font-sans);
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .skill-head p {
+    margin: 12px 0 0;
+    text-wrap: pretty;
+  }
+  .skill-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .skill-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+  }
+  .skill-folder {
+    border-radius: 10px;
+    background: #101114;
+    color: #c9cdd6;
+  }
+  .skill-folder header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 14px;
+    border-bottom: 0.5px solid rgb(255 255 255 / 0.1);
+  }
+  .skill-folder header i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.16);
+  }
+  .skill-folder header span {
+    margin-left: 6px;
+    color: #8b909c;
+  }
+  .skill-folder ul {
+    margin: 0;
+    padding: 6px 14px 10px;
+    list-style: none;
+  }
+  .skill-folder li {
+    display: grid;
+    gap: 2px;
+    padding: 10px 0;
+  }
+  .skill-folder li + li {
+    border-top: 0.5px solid rgb(255 255 255 / 0.08);
+  }
+  .skill-folder code {
+    color: #f2f3f5;
+  }
+  .skill-folder li span {
+    color: #8b909c;
+    text-wrap: pretty;
+  }
+  .skill-decisions {
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--color-ground);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+  }
+  .skill-decisions h2,
+  .skill-steps h2 {
+    font: 500 20px/28px var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  .skill-decisions p {
+    margin-top: 4px;
+    text-wrap: pretty;
+  }
+  .skill-decisions ol {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .skill-decisions li {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    border-top: 0.5px solid var(--color-line);
+    letter-spacing: -0.01em;
+  }
+  .skill-decisions li::before {
+    counter-increment: step;
+    content: counter(step, decimal-leading-zero);
+    font: 500 11px/20px var(--font-mono);
+    color: var(--color-ink-3);
+  }
+  .skill-steps {
+    margin-top: 72px;
+    padding: 0 4px;
+  }
+  .skill-steps ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 20px 0 0;
+    padding: 20px 0 0;
+    border-top: 0.5px solid var(--color-line);
+    list-style: none;
+    counter-reset: step;
+  }
+  .skill-steps li::before {
+    counter-increment: step;
+    content: counter(step, decimal-leading-zero);
+    font: 500 11px/16px var(--font-mono);
+    color: var(--color-ink-3);
+  }
+  .skill-steps h3 {
+    margin-top: 6px;
+    font: 500 13px/20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .skill-steps p {
+    margin-top: 2px;
+    text-wrap: pretty;
+  }
+  .skill-steps pre {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    border-radius: 8px;
+    background: var(--color-surface);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+    font-size: 11px;
+    line-height: 18px;
+  }
+  @media (max-width: 760px) {
+    .skill-body,
+    .skill-steps ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .skill-head h1 {
+      font-size: 28px;
+      line-height: 32px;
+    }
+  }
+</style>
