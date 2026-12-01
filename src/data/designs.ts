@@ -199,6 +199,123 @@ export function RimButton({ white = false, withArrow = false, children, ...rest 
 }`,
   },
   {
+    slug: 'dither-button',
+    name: 'Dither button',
+    group: 'Actions',
+    description: "A button whose far end breaks into a grid of dots, the way the designs.here sky does. Point at it and the dots sweep back across it while the arrow steps forward.",
+    hasAccent: true,
+    html: `<div class="dh-dbutton-row">
+  <button class="dh-dbutton" type="button">Get started<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.500M8.500 4l4 4-4 4" /></svg></button>
+  <button class="dh-dbutton" type="button" data-quiet>Read the docs<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.500M8.500 4l4 4-4 4" /></svg></button>
+</div>`,
+    css: `/* Where the dots begin, as a share of the button's width. Registered so it can be animated. */
+@property --dh-dbutton-from {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 58%;
+}
+.dh-dbutton {
+  --dh-dbutton-colour: var(--dh-accent, #2563ff);
+  --dh-dbutton-dots: color-mix(in oklab, var(--dh-dbutton-colour) 62%, #000);
+  --dh-dbutton-from: 58%;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  height: 2.6em;
+  padding: 0 1em 0 1.15em;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.65em;
+  background: var(--dh-dbutton-colour);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--dh-dbutton-dots) 55%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.2);
+  color: var(--dh-on-accent, #fff);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    --dh-dbutton-from 700ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* The dots: a darker shade of the colour, shown only through a grid of round holes that
+   fades in from left to right. */
+.dh-dbutton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--dh-dbutton-dots);
+  -webkit-mask-image: radial-gradient(circle, #000 0.085em, transparent 0.11em), linear-gradient(90deg, transparent var(--dh-dbutton-from), #000 calc(var(--dh-dbutton-from) + 55%));
+  mask-image: radial-gradient(circle, #000 0.085em, transparent 0.11em), linear-gradient(90deg, transparent var(--dh-dbutton-from), #000 calc(var(--dh-dbutton-from) + 55%));
+  -webkit-mask-size: 0.3em 0.3em, auto;
+  mask-size: 0.3em 0.3em, auto;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.dh-dbutton svg {
+  transition: transform 350ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-dbutton:active {
+  transform: scale(0.97);
+}
+.dh-dbutton:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .dh-dbutton:hover {
+    --dh-dbutton-from: 8%;
+  }
+  .dh-dbutton:hover svg {
+    transform: translateX(0.2em);
+  }
+}
+
+/* The quiet one: a raised white button whose dots are your colour. */
+.dh-dbutton[data-quiet] {
+  --dh-dbutton-dots: color-mix(in srgb, var(--dh-dbutton-colour) 34%, transparent);
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 0.5px var(--dh-edge, #d6d6d2),
+    0 1px 2px rgb(0 0 0 / 0.12);
+  color: var(--dh-fg, #171717);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-dbutton,
+  .dh-dbutton svg {
+    transition: none;
+  }
+}
+
+/* The preview's layout. */
+.dh-dbutton-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75em;
+}`,
+    react: `import "./dither-button.css";
+
+/* quiet gives the raised white version. Its colour can be set with the
+   --dh-dbutton-colour variable. */
+export function DitherButton({ children, quiet = false, arrow = true, ...props }) {
+  return (
+    <button className="dh-dbutton" type="button" data-quiet={quiet ? "" : undefined} {...props}>
+      {children}
+      {arrow && (
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 8h9.500M8.500 4l4 4-4 4" />
+        </svg>
+      )}
+    </button>
+  );
+}`,
+  },
+  {
     slug: 'notch-toolbar',
     name: 'Notch toolbar',
     group: 'Actions',
@@ -653,6 +770,274 @@ export function NotchToolbar({ results = items, onPick }) {
         )}
       </div>
     </div>
+  );
+}`,
+  },
+  {
+    slug: 'status-island',
+    name: 'Status island',
+    group: 'Actions',
+    kind: 'block',
+    fit: 720,
+    description: "A dark pill that hangs from the top of the page and reshapes itself around what is happening: resting on a branch name, stretching out and filling up while a deploy runs, then settling on a green tick.",
+    uses: ["spinner"],
+    hasAccent: true,
+    html: `<div class="dh-island-scene">
+  <button class="dh-island" type="button" data-state="rest" aria-live="polite">
+    <span data-for="rest"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.500" cy="3.500" r="1.750" /><circle cx="4.500" cy="12.500" r="1.750" /><circle cx="11.500" cy="5.500" r="1.750" /><path d="M4.500 5.250v5.500M11.500 7.250c0 2.500-3 2.500-5.500 3.500" /></svg>main<small>Deploy</small></span>
+    <span data-for="busy"><span class="dh-spinner"></span>Deploying to production</span>
+    <span data-for="done"><i><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 8.500l3 3 6-7" /></svg></i>Live<small>in 38s</small></span>
+  </button>
+  <div class="dh-island-page">
+    <h2>Ship it from anywhere</h2>
+    <p>Press the island to deploy. It stays out of the way until there is something to say.</p>
+  </div>
+</div>`,
+    css: `/* The island shows one of three things, set by its data-state: "rest", "busy" or "done".
+   All three sit on top of each other; the script measures the one that is showing and
+   the pill stretches to fit it. */
+.dh-island {
+  --dh-island-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  display: grid;
+  justify-content: center;
+  height: 2.6em;
+  width: var(--dh-island-width, auto);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.3em;
+  background: #0d0d0d;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.14),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 6px 8px -4px rgb(0 0 0 / 0.3);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    width 520ms cubic-bezier(0.3, 1.2, 0.4, 1),
+    transform 150ms var(--dh-island-ease);
+}
+.dh-island:active {
+  transform: scale(0.97);
+}
+.dh-island:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+.dh-island > span {
+  grid-area: 1 / 1;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 0.6em;
+  padding: 0 1.05em 0 0.9em;
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.94);
+  transition:
+    opacity 240ms var(--dh-island-ease),
+    filter 240ms var(--dh-island-ease),
+    transform 240ms var(--dh-island-ease);
+}
+.dh-island[data-state="rest"] > [data-for="rest"],
+.dh-island[data-state="busy"] > [data-for="busy"],
+.dh-island[data-state="done"] > [data-for="done"] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition-duration: 380ms;
+  transition-delay: 140ms;
+}
+.dh-island small {
+  padding-left: 0.6em;
+  border-left: 0.5px solid rgb(255 255 255 / 0.22);
+  color: rgb(255 255 255 / 0.6);
+  font-size: 1em;
+  font-weight: 400;
+}
+.dh-island svg {
+  color: rgb(255 255 255 / 0.6);
+}
+.dh-island .dh-spinner {
+  color: #fff;
+}
+/* The tick, in a green disc that pops as it arrives. */
+.dh-island i {
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  margin-left: -0.2em;
+  border-radius: 50%;
+  background: #1fa750;
+  transform: scale(0.4);
+  transition: transform 520ms cubic-bezier(0.3, 1.5, 0.4, 1) 200ms;
+}
+.dh-island i svg {
+  width: 0.85em;
+  height: 0.85em;
+  color: #fff;
+}
+.dh-island[data-state="done"] i {
+  transform: none;
+}
+/* Progress: a lighter shade filling the pill from the left while it is busy. */
+.dh-island::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.16);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: opacity 400ms var(--dh-island-ease), transform 0s 400ms;
+}
+.dh-island[data-state="busy"]::before {
+  opacity: 1;
+  transform: none;
+  transition: transform var(--dh-island-time, 2600ms) cubic-bezier(0.3, 0, 0.3, 1) 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-island,
+  .dh-island > span,
+  .dh-island i {
+    filter: none !important;
+    transform: none !important;
+    transition-duration: 150ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* The preview: a page whose top edge is your colour breaking into dots, with the island
+   hanging from it. */
+.dh-island-scene {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  min-height: 450px;
+  padding-top: 14px;
+  background: var(--dh-bg, #f7f7f6);
+  color: var(--dh-fg, #171717);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.dh-island-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 190px;
+  background: var(--dh-accent, #2563ff);
+  -webkit-mask-image: linear-gradient(#000 22%, transparent 52%), radial-gradient(circle, #000 1.5px, transparent 1.9px);
+  mask-image: linear-gradient(#000 22%, transparent 52%), radial-gradient(circle, #000 1.5px, transparent 1.9px);
+  -webkit-mask-size: auto, 6px 6px;
+  mask-size: auto, 6px 6px;
+  -webkit-mask-position: 0 0, 50% 0;
+  mask-position: 0 0, 50% 0;
+}
+.dh-island-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 190px;
+  background: linear-gradient(transparent 45%, var(--dh-bg, #f7f7f6));
+}
+.dh-island-scene .dh-island {
+  z-index: 1;
+}
+.dh-island-page {
+  z-index: 1;
+  align-self: center;
+  max-width: 24em;
+  padding: 0 24px 24px;
+  text-align: center;
+}
+.dh-island-page h2 {
+  margin: 0;
+  font-size: 1.6em;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.dh-island-page p {
+  margin: 0.5em 0 0;
+  color: var(--dh-muted, #5c5c5c);
+  text-wrap: balance;
+}`,
+    js: `document.querySelectorAll(".dh-island").forEach((island) => {
+  const time = 2600;
+  let waiting;
+
+  /* Stretches the pill to the width of whatever it is showing now. */
+  const show = (state) => {
+    island.dataset.state = state;
+    const part = island.querySelector('[data-for="' + state + '"]');
+    island.style.setProperty("--dh-island-width", part.offsetWidth + "px");
+  };
+
+  const run = () => {
+    clearTimeout(waiting);
+    show("busy");
+    waiting = setTimeout(() => {
+      show("done");
+      waiting = setTimeout(() => show("rest"), 2600);
+    }, time + 300);
+  };
+
+  island.style.setProperty("--dh-island-time", time + "ms");
+  show("rest");
+  document.fonts?.ready.then(() => show(island.dataset.state));
+  island.addEventListener("click", run);
+
+  /* The first time it is seen, it runs once by itself. */
+  new IntersectionObserver(([seen], watcher) => {
+    if (!seen.isIntersecting) return;
+    watcher.disconnect();
+    waiting = setTimeout(run, 900);
+  }, { threshold: 0.6 }).observe(island);
+});`,
+    react: `import { useLayoutEffect, useRef } from "react";
+import "./status-island.css";
+import "./spinner.css";
+
+/* state is "rest", "busy" or "done". You decide when it changes; the island reshapes
+   itself to fit. time is how long it takes to fill, in milliseconds.
+
+   <StatusIsland state={state} onClick={deploy} rest="main" busy="Deploying to production" done="Live" /> */
+export function StatusIsland({ state = "rest", rest, busy, done, time = 2600, ...props }) {
+  const island = useRef(null);
+
+  useLayoutEffect(() => {
+    const fit = () => {
+      const part = island.current.querySelector('[data-for="' + state + '"]');
+      island.current.style.setProperty("--dh-island-width", part.offsetWidth + "px");
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+  }, [state, rest, busy, done]);
+
+  return (
+    <button className="dh-island" type="button" data-state={state} aria-live="polite" ref={island} style={{ "--dh-island-time": time + "ms" }} {...props}>
+      <span data-for="rest">{rest}</span>
+      <span data-for="busy">
+        <span className="dh-spinner" />
+        {busy}
+      </span>
+      <span data-for="done">
+        <i>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3.500 8.500l3 3 6-7" />
+          </svg>
+        </i>
+        {done}
+      </span>
+    </button>
   );
 }`,
   },
@@ -2830,6 +3215,618 @@ export function LogoSheet({ logo = "/blocks/logosheet-mark.svg", size = 256, tit
         <span>{rights}</span>
       </footer>
     </section>
+  );
+}`,
+  },
+  {
+    slug: 'code-diff',
+    name: 'Code diff',
+    group: 'Blocks',
+    kind: 'block',
+    fit: 640,
+    description: 'A code change you can watch happen, on a sheet set into a soft frame. Switch between before, the diff and after: removed lines fold away, new ones open up, the changed words light up and the line numbers roll to their new places.',
+    hasAccent: true,
+    html: `<div class="dh-diff-stage">
+  <figure class="dh-diff" data-view="before">
+    <figcaption>
+      <span class="dh-diff-file"><svg class="dh-diff-logo" viewBox="0 0 192 192" aria-hidden="true"><rect width="192" height="192" rx="50" /><g transform="translate(38 30) scale(1.2)" fill="#fff"><path fill-rule="evenodd" d="M30 36h36a14 14 0 0 1 14 14v24a14 14 0 0 1-14 14H30a14 14 0 0 1-14-14V50a14 14 0 0 1 14-14zM40 52a6 6 0 0 0-6 6v10a6 6 0 0 0 6 6h16a6 6 0 0 0 6-6V58a6 6 0 0 0-6-6z" /><path d="M62 24L73 9Q80 1 80 14V74A14 14 0 0 1 66 88H62Z" /></g></svg><span>src/cart/</span>total.ts</span>
+      <span class="dh-diff-count"><b>+4</b><s>−3</s><span><i style="--dh-diff-turn:0"></i><i style="--dh-diff-turn:1"></i><i style="--dh-diff-turn:2"></i><i data-del style="--dh-diff-turn:3"></i><i data-del style="--dh-diff-turn:4"></i></span></span>
+      <span class="dh-diff-views" role="radiogroup" aria-label="Show">
+        <button type="button" role="radio" aria-checked="true" data-show="before">Before</button>
+        <button type="button" role="radio" aria-checked="false" data-show="diff">Diff</button>
+        <button type="button" role="radio" aria-checked="false" data-show="after">After</button>
+      </span>
+    </figcaption>
+    <ol>
+      <li data-line="same"><div><i data-before="1" data-after="1"></i><code><span data-is="word">import</span> { rates } <span data-is="word">from</span> <span data-is="text">&quot;./rates&quot;</span>;</code></div></li>
+      <li data-line="same"><div><i data-before="2" data-after="2"></i><code> </code></div></li>
+      <li data-line="del" data-edge="top" style="--dh-diff-turn:0"><div><i data-before="3"></i><code><span data-is="word">export</span> <span data-is="word">function</span> total(items: Item[]<mark>) {</mark></code></div></li>
+      <li data-line="add" data-edge="bottom" style="--dh-diff-turn:1"><div><i data-after="3"></i><code><span data-is="word">export</span> <span data-is="word">function</span> total(items: Item[]<mark>, region = <span data-is="text">&quot;GB&quot;</span>) {</mark></code></div></li>
+      <li data-line="same"><div><i data-before="4" data-after="4"></i><code>  <span data-is="word">let</span> sum = <span data-is="number">0</span>;</code></div></li>
+      <li data-line="same"><div><i data-before="5" data-after="5"></i><code>  <span data-is="word">for</span> (<span data-is="word">const</span> item <span data-is="word">of</span> items) {</code></div></li>
+      <li data-line="del" data-edge="top" style="--dh-diff-turn:2"><div><i data-before="6"></i><code>    sum += <mark>item.price;</mark></code></div></li>
+      <li data-line="add" data-edge="bottom" style="--dh-diff-turn:3"><div><i data-after="6"></i><code>    sum += <mark>item.price * item.count;</mark></code></div></li>
+      <li data-line="same"><div><i data-before="7" data-after="7"></i><code>  }</code></div></li>
+      <li data-line="del" data-edge="top" style="--dh-diff-turn:4"><div><i data-before="8"></i><code>  <span data-is="word">return</span> sum;</code></div></li>
+      <li data-line="add" style="--dh-diff-turn:5"><div><i data-after="8"></i><code>  <span data-is="word">const</span> tax = rates[region] ?? <span data-is="number">0</span>;</code></div></li>
+      <li data-line="add" data-edge="bottom" style="--dh-diff-turn:6"><div><i data-after="9"></i><code>  <span data-is="word">return</span> sum * (<span data-is="number">1</span> + tax);</code></div></li>
+      <li data-line="same"><div><i data-before="9" data-after="10"></i><code>}</code></div></li>
+    </ol>
+    <footer>
+      <span class="dh-diff-note">Charge tax by region<code>a1f93c2</code></span>
+      <button type="button" class="dh-diff-replay" data-replay><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.750 8a5.250 5.250 0 1 0 1.700-3.870"/><path d="M2.500 2.250v2.500H5"/></svg>Replay</button>
+    </footer>
+  </figure>
+</div>`,
+    css: `/* A code change you can watch happen. The card is in one of three views, set by its
+   data-view: "before", "diff" or "after". Every line stays in the page the whole time;
+   a line that does not belong to the current view is folded to no height. */
+.dh-diff {
+  --dh-diff-add: #1fa35c;
+  --dh-diff-del: #e5484d;
+  --dh-diff-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  width: min(100%, 38em);
+  margin: 0;
+  padding: 0.3em;
+  border-radius: 1em;
+  background: color-mix(in srgb, var(--dh-fg, #171717) 5%, var(--dh-raised, #fff));
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--dh-fg, #171717) 14%, transparent);
+  color: var(--dh-fg, #171717);
+  font-size: 0.8125em;
+  text-align: left;
+}
+
+/* The bar: the file, how much changed, and the three views. */
+.dh-diff figcaption,
+.dh-diff footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.3em 0.3em 0.6em 0.55em;
+}
+.dh-diff-file {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dh-diff-file span {
+  color: var(--dh-faint, #8a8a8a);
+}
+/* Your logo: a flat tile in your colour. Swap the drawing inside for your own mark. */
+.dh-diff-logo {
+  width: 1.85em;
+  height: 1.85em;
+  margin-right: 0.75em;
+  fill: var(--dh-accent, #2563ff);
+}
+
+/* How much changed: the two counts and five squares shared out between them. */
+.dh-diff-count {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums;
+}
+.dh-diff-count b,
+.dh-diff-count s {
+  color: var(--dh-diff-add);
+  font-weight: 500;
+  text-decoration: none;
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(0.3em);
+  transition:
+    opacity 320ms var(--dh-diff-ease),
+    filter 320ms var(--dh-diff-ease),
+    transform 320ms var(--dh-diff-ease);
+}
+.dh-diff-count s {
+  color: var(--dh-diff-del);
+  transition-delay: 60ms;
+}
+.dh-diff-count span {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 0.25em;
+}
+.dh-diff-count i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 0.15em;
+  background: var(--dh-diff-add);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 300ms var(--dh-diff-ease),
+    transform 420ms cubic-bezier(0.3, 1.4, 0.4, 1);
+  transition-delay: calc(120ms + var(--dh-diff-turn) * 45ms);
+}
+.dh-diff-count i[data-del] {
+  background: var(--dh-diff-del);
+}
+.dh-diff:not([data-view="before"]) .dh-diff-count :is(b, s, i) {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* The views: a track with a raised pill that slides under the chosen one. */
+.dh-diff-views {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.2em;
+  border-radius: 0.7em;
+  background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+}
+.dh-diff-views::before {
+  content: "";
+  position: absolute;
+  top: 0.2em;
+  bottom: 0.2em;
+  left: 0.2em;
+  width: calc((100% - 0.4em) / 3);
+  border-radius: 0.5em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--dh-fg, #171717) 14%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.12);
+  transition: transform 420ms cubic-bezier(0.3, 1.18, 0.4, 1);
+}
+.dh-diff[data-view="diff"] .dh-diff-views::before {
+  transform: translateX(100%);
+}
+.dh-diff[data-view="after"] .dh-diff-views::before {
+  transform: translateX(200%);
+}
+.dh-diff-views button {
+  position: relative;
+  height: 1.85em;
+  padding: 0 0.8em;
+  border: 0;
+  border-radius: 0.5em;
+  background: none;
+  color: var(--dh-muted, #5c5c5c);
+  font: inherit;
+  font-size: 0.92em;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 200ms var(--dh-diff-ease),
+    transform 150ms var(--dh-diff-ease);
+}
+.dh-diff-views button[aria-checked="true"] {
+  color: var(--dh-fg, #171717);
+}
+.dh-diff-views button:active {
+  transform: scale(0.96);
+}
+.dh-diff :is(button):focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 1px;
+}
+
+/* The code, on a raised sheet inside the frame. Each line is a one-row grid, so its
+   height can be animated down to nothing. */
+.dh-diff ol {
+  margin: 0;
+  padding: 0.55em 0.4em;
+  border-radius: 0.7em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--dh-fg, #171717) 16%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 3px 4px -2px rgb(0 0 0 / 0.06);
+  list-style: none;
+  font: 0.92em / 1.8 "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.dh-diff li {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 460ms var(--dh-diff-ease),
+    opacity 340ms var(--dh-diff-ease),
+    filter 340ms var(--dh-diff-ease),
+    background-color 340ms var(--dh-diff-ease);
+  /* Changed lines take their turn, top to bottom. */
+  transition-delay: calc(var(--dh-diff-turn, 0) * 40ms);
+}
+/* A run of changed lines reads as one rounded block. */
+.dh-diff li[data-edge~="top"] {
+  border-radius: 0.45em 0.45em 0 0;
+}
+.dh-diff li[data-edge~="bottom"] {
+  border-radius: 0 0 0.45em 0.45em;
+}
+.dh-diff li[data-edge="top bottom"] {
+  border-radius: 0.45em;
+}
+.dh-diff li > div {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+.dh-diff li code {
+  flex: 1;
+  padding-right: 0.8em;
+  font: inherit;
+  white-space: pre;
+}
+
+/* The gutter: a line's number, and a plus or minus while the diff is showing. A line
+   that moved has two numbers, and the one for the current view rolls into place. */
+.dh-diff li i {
+  position: relative;
+  flex: none;
+  width: 4.3em;
+  color: color-mix(in srgb, var(--dh-faint, #8a8a8a) 75%, transparent);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.dh-diff li i::before,
+.dh-diff li i::after {
+  position: absolute;
+  right: 2.3em;
+  transition:
+    opacity 320ms var(--dh-diff-ease),
+    transform 320ms var(--dh-diff-ease),
+    filter 320ms var(--dh-diff-ease);
+}
+.dh-diff li i::before {
+  content: attr(data-before);
+}
+.dh-diff li i::after {
+  content: attr(data-after);
+}
+.dh-diff[data-view="before"] li[data-line="same"] i::after {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(0.6em);
+}
+.dh-diff:not([data-view="before"]) li[data-line="same"] i::before {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(-0.6em);
+}
+.dh-diff li:not([data-line="same"]) > div::before {
+  content: "+";
+  position: absolute;
+  left: 2.75em;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 300ms var(--dh-diff-ease),
+    transform 420ms cubic-bezier(0.3, 1.4, 0.4, 1);
+  transition-delay: calc(var(--dh-diff-turn, 0) * 40ms + 80ms);
+}
+.dh-diff li[data-line="del"] > div::before {
+  content: "−";
+}
+
+/* A line that is not part of this view: folded shut, faded and out of focus. */
+.dh-diff[data-view="before"] li[data-line="add"],
+.dh-diff[data-view="after"] li[data-line="del"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  filter: blur(4px);
+}
+
+/* The diff: removed lines in red, added lines in green, and the exact words that
+   changed marked more strongly. */
+.dh-diff[data-view="diff"] li[data-line="add"] {
+  background: color-mix(in srgb, var(--dh-diff-add) 10%, transparent);
+}
+.dh-diff[data-view="diff"] li[data-line="del"] {
+  background: color-mix(in srgb, var(--dh-diff-del) 8%, transparent);
+}
+.dh-diff[data-view="diff"] li[data-line="add"] :is(i, div)::before,
+.dh-diff[data-view="diff"] li[data-line="add"] i::after {
+  color: var(--dh-diff-add);
+}
+.dh-diff[data-view="diff"] li[data-line="del"] :is(i, div)::before {
+  color: var(--dh-diff-del);
+}
+.dh-diff[data-view="diff"] li > div::before {
+  opacity: 1;
+  transform: none;
+}
+/* What was removed steps back a little, so the new code reads first. */
+.dh-diff li[data-line="del"] code {
+  transition: opacity 340ms var(--dh-diff-ease);
+}
+.dh-diff[data-view="diff"] li[data-line="del"] code {
+  opacity: 0.62;
+}
+.dh-diff mark {
+  margin: 0 -0.2em;
+  padding: 0.12em 0.2em;
+  border-radius: 0.35em;
+  background: none;
+  color: inherit;
+  transition:
+    background-color 360ms var(--dh-diff-ease),
+    box-shadow 360ms var(--dh-diff-ease);
+  transition-delay: calc(var(--dh-diff-turn, 0) * 40ms + 160ms);
+}
+.dh-diff[data-view="diff"] li[data-line="add"] mark {
+  background: color-mix(in srgb, var(--dh-diff-add) 18%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--dh-diff-add) 45%, transparent);
+}
+.dh-diff[data-view="diff"] li[data-line="del"] mark {
+  background: color-mix(in srgb, var(--dh-diff-del) 16%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--dh-diff-del) 40%, transparent);
+}
+
+/* Colour for the code itself, kept quiet so the red and green do the talking. */
+.dh-diff [data-is="word"] {
+  color: color-mix(in oklab, var(--dh-accent, #2563ff) 78%, var(--dh-fg, #171717));
+}
+.dh-diff :is([data-is="text"], [data-is="number"]) {
+  color: var(--dh-muted, #5c5c5c);
+}
+
+/* Under the code: what the change was for, and a button to watch it again. */
+.dh-diff footer {
+  padding: 0.6em 0.3em 0.3em 0.6em;
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 0.92em;
+}
+.dh-diff-note {
+  flex: 1;
+}
+.dh-diff footer code {
+  margin-left: 0.9em;
+  color: var(--dh-faint, #8a8a8a);
+  font: 0.94em "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.dh-diff-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  height: 2em;
+  padding: 0 0.8em 0 0.65em;
+  border: 0;
+  border-radius: 99em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--dh-fg, #171717) 16%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.12);
+  color: var(--dh-fg, #171717);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 150ms var(--dh-diff-ease);
+}
+.dh-diff-replay:active {
+  transform: scale(0.96);
+}
+.dh-diff-replay svg {
+  transition: transform 500ms var(--dh-diff-ease);
+}
+.dh-diff-replay:active svg {
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-diff *,
+  .dh-diff *::before,
+  .dh-diff *::after {
+    transition-duration: 150ms !important;
+    transition-delay: 0s !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .dh-diff-views::before {
+    transition: none !important;
+  }
+  .dh-diff[data-view="diff"] .dh-diff-views::before {
+    left: calc(0.2em + (100% - 0.4em) / 3);
+  }
+  .dh-diff[data-view="after"] .dh-diff-views::before {
+    left: calc(0.2em + (100% - 0.4em) * 2 / 3);
+  }
+}
+
+/* The preview's layout. */
+.dh-diff-stage {
+  display: grid;
+  place-items: center;
+  min-height: 400px;
+  padding: 16px 24px;
+  background: var(--dh-bg, #f7f7f6);
+  font-size: 15px;
+}`,
+    js: `document.querySelectorAll(".dh-diff").forEach((diff) => {
+  const buttons = [...diff.querySelectorAll("[data-show]")];
+  let waiting;
+
+  const show = (view) => {
+    diff.dataset.view = view;
+    buttons.forEach((button) => button.setAttribute("aria-checked", String(button.dataset.show === view)));
+  };
+
+  diff.addEventListener("click", (event) => {
+    const picked = event.target.closest("[data-show]");
+    if (!picked) return;
+    clearTimeout(waiting);
+    show(picked.dataset.show);
+  });
+
+  /* Left and right arrows move between the views, as they do in a group of radio buttons. */
+  diff.addEventListener("keydown", (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    const from = buttons.indexOf(event.target);
+    if (!step || from < 0) return;
+    const next = buttons[(from + step + buttons.length) % buttons.length];
+    clearTimeout(waiting);
+    show(next.dataset.show);
+    next.focus();
+  });
+
+  /* Replay goes back to the start, then opens the diff again. */
+  diff.querySelector("[data-replay]")?.addEventListener("click", () => {
+    clearTimeout(waiting);
+    show("before");
+    waiting = setTimeout(() => show("diff"), 750);
+  });
+
+  /* The first time it is seen, it opens the diff by itself. */
+  new IntersectionObserver(([seen], watcher) => {
+    if (!seen.isIntersecting) return;
+    watcher.disconnect();
+    waiting = setTimeout(() => diff.dataset.view === "before" && show("diff"), 900);
+  }, { threshold: 0.6 }).observe(diff);
+});`,
+    react: `import { useEffect, useRef, useState } from "react";
+import "./code-diff.css";
+
+const views = ["before", "diff", "after"];
+const words = /("[^"]*")|\\b(import|from|export|function|let|const|for|of|return)\\b|\\b(\\d+(?:\\.\\d+)?)\\b/g;
+
+/* Colours the words of the language, text in quotes and numbers. */
+function paint(text, key) {
+  const parts = [];
+  let at = 0;
+  for (const found of text.matchAll(words)) {
+    parts.push(text.slice(at, found.index));
+    parts.push(
+      <span key={key + found.index} data-is={found[1] ? "text" : found[2] ? "word" : "number"}>
+        {found[0]}
+      </span>,
+    );
+    at = found.index + found[0].length;
+  }
+  parts.push(text.slice(at));
+  return parts;
+}
+
+/* lines is a list of { type, text, mark }. type is "same", "del" or "add"; mark is the
+   part of a changed line that is different, and is optional. logo is your own
+   mark, as an element; note and commit are the line under the code.
+
+   <CodeDiff folder="src/cart/" file="total.ts" logo={<Logo className="dh-diff-logo" />} note="Charge tax by region" lines={[
+     { type: "del", text: "return sum;" },
+     { type: "add", text: "return sum * 1.2;", mark: "* 1.2;" },
+   ]} /> */
+export function CodeDiff({ file, folder, logo, lines, note, commit, opens = true }) {
+  const [view, setView] = useState("before");
+  const touched = useRef(false);
+  const waiting = useRef();
+  const card = useRef(null);
+  const buttons = useRef([]);
+
+  const pick = (next) => {
+    touched.current = true;
+    clearTimeout(waiting.current);
+    setView(next);
+  };
+
+  /* Replay goes back to the start, then opens the diff again. */
+  const replay = () => {
+    pick("before");
+    waiting.current = setTimeout(() => setView("diff"), 750);
+  };
+
+  /* The first time it is seen, it opens the diff by itself. */
+  useEffect(() => {
+    if (!opens) return;
+    const watcher = new IntersectionObserver(([seen]) => {
+      if (!seen.isIntersecting) return;
+      watcher.disconnect();
+      waiting.current = setTimeout(() => touched.current || setView("diff"), 900);
+    }, { threshold: 0.6 });
+    watcher.observe(card.current);
+    return () => {
+      watcher.disconnect();
+      clearTimeout(waiting.current);
+    };
+  }, [opens]);
+
+  const onKeyDown = (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    const from = buttons.current.indexOf(event.target);
+    if (!step || from < 0) return;
+    const next = (from + step + views.length) % views.length;
+    pick(views[next]);
+    buttons.current[next].focus();
+  };
+
+  const added = lines.filter((line) => line.type === "add").length;
+  const removed = lines.filter((line) => line.type === "del").length;
+  const share = Math.round((5 * added) / (added + removed || 1));
+  const changed = (line) => line && line.type !== "same";
+  let [before, after, turn] = [0, 0, 0];
+
+  return (
+    <figure className="dh-diff" data-view={view} ref={card}>
+      <figcaption>
+        <span className="dh-diff-file">
+          {logo}
+          {folder && <span>{folder}</span>}
+          {file}
+        </span>
+        <span className="dh-diff-count">
+          <b>+{added}</b>
+          <s>−{removed}</s>
+          <span>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <i key={i} data-del={i < share ? undefined : ""} style={{ "--dh-diff-turn": i }} />
+            ))}
+          </span>
+        </span>
+        <span className="dh-diff-views" role="radiogroup" aria-label="Show" onKeyDown={onKeyDown}>
+          {views.map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              role="radio"
+              aria-checked={view === name}
+              ref={(button) => (buttons.current[i] = button)}
+              onClick={() => pick(name)}
+            >
+              {name[0].toUpperCase() + name.slice(1)}
+            </button>
+          ))}
+        </span>
+      </figcaption>
+      <ol>
+        {lines.map((line, i) => {
+          const { type, text, mark } = line;
+          if (type !== "add") before++;
+          if (type !== "del") after++;
+          const at = mark ? text.lastIndexOf(mark) : -1;
+          const edge = changed(line) && [!changed(lines[i - 1]) && "top", !changed(lines[i + 1]) && "bottom"].filter(Boolean).join(" ");
+          return (
+            <li key={i} data-line={type} data-edge={edge || undefined} style={type === "same" ? undefined : { "--dh-diff-turn": turn++ }}>
+              <div>
+                <i data-before={type === "add" ? undefined : before} data-after={type === "del" ? undefined : after} />
+                <code>
+                  {at < 0 ? paint(text || " ", "a") : [paint(text.slice(0, at), "a"), <mark key="mark">{paint(mark, "m")}</mark>, paint(text.slice(at + mark.length), "z")]}
+                </code>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <footer>
+        <span className="dh-diff-note">
+          {note}
+          <code>{commit}</code>
+        </span>
+        <button type="button" className="dh-diff-replay" onClick={replay}>
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2.750 8a5.250 5.250 0 1 0 1.700-3.870" />
+            <path d="M2.500 2.250v2.500H5" />
+          </svg>
+          Replay
+        </button>
+      </footer>
+    </figure>
   );
 }`,
   },
