@@ -38,7 +38,7 @@ export const site = {
     // Rekomi's campaign id, from Setup > Install in its dashboard.
     programId: '7108ace4-4277-410f-a297-aa1ef88c5f51',
     // Where people sign up as an affiliate: the campaign's public page on Rekomi.
-    joinUrl: 'https://serveros.rekomi.com/signup',
+    joinUrl: 'https://designs.rekomi.com/signup',
     // What the terms and the page say. Keep these the same as the campaign's settings in Rekomi.
     share: 50,
     rememberDays: 60,
