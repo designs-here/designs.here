@@ -25,9 +25,14 @@ try {
   if (response.ok) stars = (await response.json()).stargazers_count ?? null;
 } catch {}
 const short = (count: number) => (count >= 1000 ? (count / 1000).toFixed(count >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(count));
+const home = new URL('/', Astro.site).href;
+const homeSchema = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: home, description: 'Interface designs with complete code in React, HTML and Figma, free and Pro.' },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: home, logo: new URL('/favicon.svg', Astro.site).href, email: site.contactEmail, sameAs: [site.githubUrl] },
+];
 ---
 
-<Base withDesigns only={[...pieces, ...blocks, ...backgrounds].map((design) => design.slug)}>
+<Base schema={homeSchema} withDesigns only={[...pieces, ...blocks, ...backgrounds].map((design) => design.slug)}>
   <Scene />
   <div class="wrap">
     <Nav home />

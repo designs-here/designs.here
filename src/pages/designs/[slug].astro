@@ -11,6 +11,8 @@ import Sponsors from '../../components/Sponsors.astro';
 import { figmaLink } from '../../data/figma';
 import { site } from '../../data/site';
 import { icon } from '../../data/icons';
+import { searchTitle, searchDescription } from '../../data/search';
+import { shipped } from '../../data/shipped';
 
 export function getStaticPaths() {
   return designs.map((design) => ({ params: { slug: design.slug }, props: { design } }));
@@ -52,9 +54,32 @@ const swatches = [
   { name: 'Black', value: '#171717' },
   { name: 'Green', value: '#1c7a3a' },
 ];
+const pageUrl = new URL(`/designs/${design.slug}/`, Astro.site).href;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: design.name,
+    headline: searchTitle(design),
+    description: design.description,
+    url: pageUrl,
+    programmingLanguage: design.group === 'Emails' ? ['HTML'] : ['React', 'HTML', 'CSS'],
+    isAccessibleForFree: !isPro,
+    ...(shipped[design.slug] ? { datePublished: shipped[design.slug] } : {}),
+    publisher: { '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Designs', item: new URL('/designs/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: design.name, item: pageUrl },
+    ],
+  },
+];
 ---
 
-<Base title={design.name} description={design.description} withDesigns only={[design.slug]}>
+<Base title={searchTitle(design)} description={searchDescription(design)} schema={schema} withDesigns only={[design.slug]}>
   <div class="wrap">
     <Nav />
 

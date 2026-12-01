@@ -79,9 +79,24 @@ const faqData = {
   '@type': 'FAQPage',
   mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a.replace('{pro}', String(proCount)) } })),
 };
+const proSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: 'designs.here Pro',
+  description: 'More designs and blocks in React and HTML, an MCP, and agent skills for better design.',
+  brand: { '@type': 'Brand', name: site.name },
+  image: new URL('/og.png', Astro.site).href,
+  offers: {
+    '@type': 'Offer',
+    price: site.proPrice.replace(/[^\d.]/g, ''),
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+    url: new URL('/pro/', Astro.site).href,
+  },
+};
 ---
 
-<Base title="Pro" description="Pro access to designs.here: more designs and blocks, an MCP, and agent skills for better design.">
+<Base title="Pro: agent design skills, an MCP and more designs" description="Pro access to designs.here: more designs and blocks, an MCP, and agent skills that make your AI coding agent design better." schema={proSchema}>
   <div class="wrap">
     <Nav />
 

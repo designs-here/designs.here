@@ -1,0 +1,58 @@
+// What each design page is called in a search result. The page itself keeps the
+// design's own name; this is the longer title people actually type into a search.
+import type { Design } from './designs';
+
+const titles: Record<string, string> = {
+  button: 'Tactile button in React, HTML and CSS',
+  'rim-button': 'Glossy 3D button in CSS and React',
+  'glow-button': 'Glow button in CSS and React',
+  'dither-button': 'Dither effect button in CSS and React',
+  'notch-toolbar': 'Floating notch toolbar in React and CSS',
+  'status-island': 'Dynamic island status pill in React and CSS',
+  toggle: 'Toggle switch in CSS and React',
+  'segmented-control': 'iOS-style segmented control in React and CSS',
+  dock: 'macOS-style dock in React and CSS',
+  spinner: 'Loading spinner in CSS and React',
+  skeleton: 'Skeleton loader in CSS and React',
+  'progress-bar': 'Progress bar in CSS and React',
+  'dot-matrix': 'Dot matrix loader animation in CSS and React',
+  'dither-wave': 'Dither effect background in CSS and React',
+  'dither-hero': 'Dither effect hero section in React and HTML',
+  'ascii-background': 'ASCII animated background in React and HTML',
+  'ribbon-glow': 'Animated gradient background, a WebGL shader',
+  'code-diff': 'Animated code diff viewer in React and HTML',
+  'code-card': 'OTP verification code input in React and HTML',
+  'command-bar': 'Command bar UI in React and HTML',
+  'sign-in': 'Login page design in React and HTML',
+  'sign-in-card': 'Sign-in card: login form design in React and HTML',
+  'invite-modal': 'Invite modal design in React and HTML',
+  hero: 'Hero section with nav in React and HTML',
+  'hero-grid': 'Hero section with grid and glow in React and HTML',
+  pricing: 'Pricing table in React and HTML',
+  'feature-grid': 'Feature grid section in React and HTML',
+  'bento-glow': 'Bento grid in React and HTML, lit from below',
+  'footer-glow': 'Footer design with glow in React and HTML',
+  'closing-footer': 'Website footer design in React and HTML',
+  dashboard: 'Dashboard UI design in React and HTML',
+  'dashboard-sidebar': 'Dashboard sidebar in React and HTML',
+  'card-stack': 'Card stack animation in React and CSS',
+  'glass-card-marquee': 'Glass card marquee in React and CSS',
+  'email-welcome': 'Welcome email template in HTML',
+  'email-receipt': 'Receipt email template in HTML',
+  'email-sign-in': 'Sign-in email template in HTML',
+};
+
+export function searchTitle(design: Design): string {
+  if (titles[design.slug]) return titles[design.slug];
+  if (design.group === 'Emails') return `${design.name}: HTML email template`;
+  return `${design.name} in React and HTML`;
+}
+
+export function searchDescription(design: Design): string {
+  const ending = design.pro
+    ? 'Code in React and HTML, with designs.here Pro.'
+    : design.group === 'Emails'
+      ? 'Free code to copy.'
+      : 'Free code in React, HTML and Figma.';
+  return `${design.description} ${ending}`;
+}

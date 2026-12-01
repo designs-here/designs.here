@@ -22,6 +22,8 @@ interface Props {
   only?: string[];
   /** Leave out the site's bottom toolbar and edge blur, for pages that are an app of their own. */
   bare?: boolean;
+  /** Facts about the page for search engines (schema.org), one object or several. */
+  schema?: object | object[];
 }
 const {
   title,
@@ -29,6 +31,7 @@ const {
   withDesigns = false,
   only,
   bare = false,
+  schema,
 } = Astro.props;
 // A page that previews a few designs carries only their code; the rest carry every design's.
 const designCode = only ? codeFor(only) : { css: allDesignCss, js: allDesignJs };
@@ -118,6 +121,8 @@ const countScript = `(function () {
     .catch(function () {});
 })();`;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good designs. Yours to use.`;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const schemaJson = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -127,6 +132,7 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={pageUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -142,6 +148,7 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
     <meta name="theme-color" content="#2563ff" />
     <meta name="generator" content={Astro.generator} />
     <meta name="format-detection" content="telephone=no" />
+    {schemaJson && <script is:inline type="application/ld+json" set:html={schemaJson} />}
     <slot name="head" />
     {site.analyticsId && <script is:inline set:html={analyticsScript} />}
     <script is:inline>
