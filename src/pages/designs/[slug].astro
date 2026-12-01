@@ -36,6 +36,8 @@ const position = designs.findIndex((item) => item.slug === design.slug);
 const previous = designs[(position - 1 + designs.length) % designs.length];
 const next = designs[(position + 1) % designs.length];
 const isBlock = design.kind === 'block';
+// A background comes with sample words on top; its page can take them off.
+const hasWords = design.group === 'Backgrounds' && /class="dh-[a-z]+-content"/.test(design.html);
 const figma = figmaLink(design.slug);
 // What "Copy to agent" needs to know about this design besides its code: where it
 // lives, and the steps that are particular to it.
@@ -105,6 +107,13 @@ const swatches = [
               <Fragment set:html={icon('expand', 12)} />
               Full screen
             </button>
+            {
+              hasWords && (
+                <button class="pill" type="button" aria-pressed="false" data-words>
+                  Hide text
+                </button>
+              )
+            }
             <div class="seg preview-theme" role="group" aria-label="Preview background">
               <button type="button" data-theme="light" aria-pressed="true">Light</button>
               <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
@@ -467,6 +476,15 @@ const swatches = [
       if ((event.target as HTMLElement).closest('a[href="#"]')) event.preventDefault();
     });
   }
+
+  // Backgrounds: take the sample words off, to see the background alone. Full screen follows.
+  const words = document.querySelector<HTMLButtonElement>('[data-words]');
+  words?.addEventListener('click', () => {
+    const hidden = words.getAttribute('aria-pressed') !== 'true';
+    words.setAttribute('aria-pressed', String(hidden));
+    words.textContent = hidden ? 'Show text' : 'Hide text';
+    for (const area of [stage, fullStage]) area.toggleAttribute('data-no-words', hidden);
+  });
 
   // Full screen: show the design alone, carrying over the background and colour
   // chosen in the preview. A block lays itself out for the real window width.

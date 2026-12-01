@@ -383,6 +383,22 @@ input {
 .stage[data-asleep] *::after {
   animation-play-state: paused !important;
 }
+/* A background with its sample words taken off (the Hide text button on its page). */
+.stage [class$='-content'] {
+  transition: opacity 240ms var(--ease), filter 240ms var(--ease), visibility 0s;
+}
+.stage[data-no-words] [class$='-content'] {
+  visibility: hidden;
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity 240ms var(--ease), filter 240ms var(--ease), visibility 0s 240ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage [class$='-content'] {
+    filter: none !important;
+    transition-duration: 0s !important;
+  }
+}
 /* Blocks: a full-width section, drawn at page width and scaled to fit. */
 .stage--block {
   display: block;
