@@ -32,8 +32,20 @@ export const site = {
   // Sponsors shown on every design page. Add real ones here, for example:
   // { name: 'Acme', line: 'What they do in a few words', href: 'https://acme.com', logo: '/sponsors/acme.svg' }
   sponsors: [] as { name: string; line: string; href: string; logo: string }[],
+  // The affiliate programme, run on Rekomi (rekomi.com). It is closed while joinUrl
+  // is empty: the page says it opens soon and nothing of Rekomi's is loaded.
+  affiliate: {
+    // Rekomi's campaign id, from Setup > Install in its dashboard.
+    programId: '',
+    // Where people sign up as an affiliate: the campaign's public page on Rekomi.
+    joinUrl: '',
+    // What the terms and the page say. Keep these the same as the campaign's settings in Rekomi.
+    share: 50,
+    rememberDays: 60,
+    holdDays: 30,
+  },
   // Databuddy analytics (databuddy.cc). Only loaded for visitors who allow it. Empty turns it off.
   analyticsId: 'd4711a65-d525-436e-afad-f2bea9096b2a',
   // The date shown as "Last updated" on the terms and privacy pages.
-  legalUpdated: '29 November 2026',
+  legalUpdated: '1 December 2026',
 };

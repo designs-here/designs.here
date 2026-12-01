@@ -25,6 +25,7 @@ export const GET: APIRoute = ({ site }) => {
 - [Recently shipped](${link('/shipped/')}): the newest designs
 - [MCP](${link('/mcp/')}): lets an AI coding agent (Claude Code, Cursor, VS Code) find a design and add it to a project
 - [Pro](${link('/pro/')}): what Pro includes and what it costs
+- [Affiliates](${link('/affiliates/')}): earn half of each Pro sale you send, and get Pro free with the first
 - [Design skill](${link('/skills/')}): the frontend design skill for Claude Code that comes with Pro
 - [Licence](${link('/licence/')}): what you can and cannot do with the designs
 

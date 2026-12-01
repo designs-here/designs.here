@@ -1,0 +1,276 @@
+---
+// The affiliate programme: what you earn, how it works and the rules, with the link to join.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Faq from '../components/Faq.astro';
+import { site } from '../data/site';
+
+const { share, rememberDays, holdDays, joinUrl } = site.affiliate;
+const price = Number(site.proPrice.replace(/[^\d.]/g, ''));
+const dollars = (amount: number) => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
+const cut = dollars((price * share) / 100);
+
+const steps: [title: string, text: string][] = [
+  ['Join', 'It is free and takes a minute. You get a link of your own and a dashboard that shows every click and sale.'],
+  ['Share your link', 'Put it in a video, a newsletter, a post or a README. Say that it is an affiliate link.'],
+  ['Get paid monthly', `Each sale pays ${share}%. Your first one also makes Pro yours, at no charge.`],
+];
+const rules = [
+  `${share}% of what the buyer pays, before tax`,
+  'Pro free for you with your first sale',
+  `Your link is remembered for up to ${rememberDays} days`,
+  `Paid monthly, once a sale is ${holdDays} days old`,
+  'Nothing on your own purchase',
+  'No spam, and no adverts on our name',
+];
+const faq = [
+  { q: 'Who can join?', a: 'Anyone. You do not need to have bought Pro, and you do not need a big audience. We look at each application before it is approved.' },
+  { q: 'How much do I earn?', a: `${share}% of what the buyer pays for Pro, before tax. At today's price of ${site.proPrice} that is ${cut} a sale. Pro is a single payment, so each sale pays once.` },
+  { q: 'How do I get Pro for free?', a: 'When the first person buys through your link, we add Pro to the email address you joined with and send you a sign-in link. If that sale is refunded and it is your only one, the free Pro ends with it.' },
+  { q: 'When and how am I paid?', a: `Monthly. A sale can be paid once it is ${holdDays} days old, which is after the time a buyer can ask for a refund. Rekomi, which runs the programme for us, sends the money to your bank or PayPal and collects any tax form it needs from you.` },
+  { q: 'How long is my link remembered?', a: `Up to ${rememberDays} days, if the visitor allows cookies on their first visit. If they do not, the sale is still yours when they buy in that same visit.` },
+  { q: 'Can I buy through my own link?', a: 'No. A purchase with your own email address, or one you make in someone else\'s name, earns nothing.' },
+  { q: 'Where are the full rules?', a: 'In our terms, under Affiliates. They are short.', link: { label: 'Read the terms', href: '/terms/#affiliates' } },
+];
+---
+
+<Base
+  title="Affiliates: earn half of every Pro sale you send"
+  description={`Share designs.here and earn ${share}% of every Pro sale that comes through your link, paid monthly. Your first sale also gives you Pro for free.`}
+>
+  <div class="wrap">
+    <Nav />
+
+    <header class="aff-head">
+      <span class="badge aff-tag">Affiliates</span>
+      <h1>Send someone to Pro. Keep half.</h1>
+      <p class="muted">
+        Share your link. When someone buys Pro through it, {share}% of what they pay is yours, paid monthly. With your
+        first sale, Pro is yours too, on us.
+      </p>
+      <div class="aff-actions">
+        {
+          joinUrl ? (
+            <a class="btn btn--accent" href={joinUrl}>Become an affiliate</a>
+          ) : (
+            <button class="btn btn--accent" type="button" disabled>Opens soon</button>
+          )
+        }
+        <a class="btn" href="#how">How it works</a>
+      </div>
+    </header>
+
+    <section class="aff-body">
+      <div class="aff-sale">
+        <p class="aff-link mono"><span>designs.here/?via=</span><b>you</b></p>
+        <dl>
+          <div>
+            <dt>Someone buys Pro through your link</dt>
+            <dd>{site.proPrice}</dd>
+          </div>
+          <div class="aff-yours">
+            <dt>You keep {share}%</dt>
+            <dd>{cut}</dd>
+          </div>
+          <div>
+            <dt>Pro for you, with your first sale</dt>
+            <dd><s>{site.proPrice}</s> $0</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="aff-rules">
+        <h2>The deal, plainly</h2>
+        <ul>
+          {rules.map((rule) => <li>{rule}</li>)}
+        </ul>
+        <a href="/terms/#affiliates">The full terms</a>
+      </div>
+    </section>
+
+    <section class="aff-steps" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol>
+        {
+          steps.map(([title, text]) => (
+            <li>
+              <h3>{title}</h3>
+              <p class="muted">{text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <Faq items={faq} />
+
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .aff-head {
+    display: grid;
+    justify-items: center;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 56px 4px 40px;
+    text-align: center;
+  }
+  .aff-tag {
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+    box-shadow: none;
+  }
+  .aff-head h1 {
+    margin-top: 14px;
+    font: 500 36px/40px var(--font-sans);
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .aff-head p {
+    margin: 12px 0 0;
+    text-wrap: pretty;
+  }
+  .aff-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .aff-actions .btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .aff-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+  }
+  .aff-sale,
+  .aff-rules {
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--color-ground);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+  }
+  .aff-link {
+    display: inline-flex;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-ink-3);
+  }
+  .aff-link b {
+    font-weight: inherit;
+    color: var(--color-accent-ink);
+  }
+  .aff-sale {
+    display: grid;
+    align-content: space-between;
+    justify-items: start;
+    gap: 20px;
+  }
+  .aff-sale dl {
+    width: 100%;
+    margin: 0;
+  }
+  .aff-sale dl div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 0.5px solid var(--color-line);
+    letter-spacing: -0.01em;
+  }
+  .aff-sale dt {
+    color: var(--color-ink-2);
+  }
+  .aff-sale dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .aff-sale s {
+    margin-right: 4px;
+    color: var(--color-ink-3);
+  }
+  .aff-sale .aff-yours dt {
+    color: var(--color-ink);
+  }
+  .aff-sale .aff-yours dd {
+    font: 500 32px/36px var(--font-sans);
+    letter-spacing: -0.04em;
+    color: var(--color-accent-ink);
+  }
+  .aff-rules h2,
+  .aff-steps h2 {
+    font: 500 20px/28px var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  .aff-rules ul {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .aff-rules li {
+    padding: 8px 0;
+    border-top: 0.5px solid var(--color-line);
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  .aff-rules a {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .aff-steps {
+    margin-top: 72px;
+    padding: 0 4px;
+  }
+  .aff-steps ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 20px 0 0;
+    padding: 20px 0 0;
+    border-top: 0.5px solid var(--color-line);
+    list-style: none;
+    counter-reset: step;
+  }
+  .aff-steps li::before {
+    counter-increment: step;
+    content: counter(step, decimal-leading-zero);
+    font: 500 11px/16px var(--font-mono);
+    color: var(--color-ink-3);
+  }
+  .aff-steps h3 {
+    margin-top: 6px;
+    font: 500 13px/20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .aff-steps p {
+    margin-top: 2px;
+    text-wrap: pretty;
+  }
+  @media (max-width: 760px) {
+    .aff-body,
+    .aff-steps ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .aff-head h1 {
+      font-size: 28px;
+      line-height: 32px;
+    }
+  }
+</style>

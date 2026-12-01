@@ -102,6 +102,46 @@ const analyticsScript = `(function () {
     else if (window.databuddyOptOut) window.databuddyOptOut();
   });
 })();`;
+// Affiliate links end in ?via=name. The name goes along to the checkout, so the sale
+// is credited. It is carried in the address from page to page, which needs no storage.
+// Visitors who allowed it also get Rekomi's script, which remembers the name for later visits.
+const referralScript = `(function () {
+  var program = ${JSON.stringify(site.affiliate.programId)};
+  var checkout = ${JSON.stringify(site.apiUrl + '/checkout')};
+  var from = null;
+  try { from = new URLSearchParams(location.search).get('via'); } catch (error) {}
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(from || '')) from = null;
+  function referral() {
+    var kept = null;
+    try { kept = window.Rekomi && window.Rekomi.getReferral && window.Rekomi.getReferral(); } catch (error) {}
+    return from || (/^[A-Za-z0-9_-]{1,64}$/.test(kept || '') ? kept : null);
+  }
+  document.addEventListener('click', function (event) {
+    var link = event.target instanceof Element && event.target.closest('a[href]');
+    var name = link && referral();
+    if (!name) return;
+    var url;
+    try { url = new URL(link.href); } catch (error) { return; }
+    if (link.href.indexOf(checkout) === 0) url.searchParams.set('ref', name);
+    else if (from && url.origin === location.origin && !url.searchParams.has('via')) url.searchParams.set('via', from);
+    else return;
+    link.href = url.href;
+  }, true);
+  var loaded = false;
+  function load() {
+    if (loaded || !program) return;
+    loaded = true;
+    var script = document.createElement('script');
+    script.src = 'https://api.rekomi.com/api/v1/r/loader.js';
+    script.async = true;
+    script.dataset.programId = program;
+    document.head.appendChild(script);
+  }
+  var choice = null;
+  try { choice = localStorage.getItem('dh-consent'); } catch (error) {}
+  if (choice === 'all') load();
+  document.addEventListener('dh-consent', function (event) { if (event.detail === 'all') load(); });
+})();`;
 // Numbers of designs on the page (marked data-count="free", "pro", "all", or
 // "free.Blocks" for one group) are written in when the site is built, then brought
 // up to date from our API, so they are right even between builds.
@@ -151,6 +191,7 @@ const schemaJson = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
     {schemaJson && <script is:inline type="application/ld+json" set:html={schemaJson} />}
     <slot name="head" />
     {site.analyticsId && <script is:inline set:html={analyticsScript} />}
+    {site.affiliate.joinUrl && <script is:inline set:html={referralScript} />}
     <script is:inline>
       try {
         if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';

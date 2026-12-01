@@ -82,6 +82,12 @@ const mail = `mailto:${site.contactEmail}`;
     </li>
   </ul>
   <p>
+    If you arrive through an affiliate's link, the affiliate's name is in the link (<strong>?via=</strong>). It is passed
+    to the checkout so that they are credited if you buy. That needs no storage. If you allowed the optional things
+    above, Rekomi, which runs our affiliate programme, also records the visit and remembers the affiliate's name for
+    up to {site.affiliate.rememberDays} days, in a cookie (<strong>_rkmi</strong>) and in local storage.
+  </p>
+  <p>
     You can change your answer at any time with “Privacy choices” at the bottom of any page. Choosing “Only what's
     needed” deletes the count and stops the analytics.
   </p>
@@ -91,6 +97,7 @@ const mail = `mailto:${site.contactEmail}`;
     <li>An email provider (Resend), to deliver sign-in emails.</li>
     <li>An analytics provider (Databuddy), if you allow analytics.</li>
     <li>A payment provider, to take payment for Pro.</li>
+    <li>An affiliate provider (Rekomi), to credit and pay affiliates. If you are an affiliate, Rekomi holds your account and payment details, not us; we receive your name and email address.</li>
     <li>Hosting providers, to run the site and its database.</li>
   </ul>
   <p>
