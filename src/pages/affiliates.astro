@@ -11,6 +11,24 @@ const price = Number(site.proPrice.replace(/[^\d.]/g, ''));
 const dollars = (amount: number) => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
 const cut = dollars((price * share) / 100);
 
+// The programme's numbers when the site was built. The page then asks our own API
+// for the current ones, so they stay right between builds.
+type Totals = { affiliates: number | null; visitors?: number; earned?: number };
+let totals: Totals = { affiliates: null };
+try {
+  const response = await fetch(`${site.apiUrl}/affiliates/stats`, { signal: AbortSignal.timeout(5000) });
+  if (response.ok) totals = await response.json();
+} catch {}
+// Shown once a few people have joined. What they earned is left out until there is something to show.
+const proof = (now: Totals) => {
+  if (!now.affiliates || now.affiliates < 3) return '';
+  const count = (value: number) => value.toLocaleString('en-GB');
+  const sent = now.visitors ? ` Their links have sent ${count(now.visitors)} visitors` : '';
+  const made = sent && now.earned ? ` and earned them $${count(Math.floor(now.earned / 100))}` : '';
+  return `Join ${count(now.affiliates)} creators.${sent}${made}${sent ? ' so far.' : ''}`;
+};
+const proofNow = proof(totals);
+
 const steps: [title: string, text: string][] = [
   ['Join', 'It is free and takes a minute. You get a link of your own and a dashboard that shows every click and sale.'],
   ['Share your link', 'Put it in a video, a newsletter, a post or a README. Say that it is an affiliate link.'],
@@ -59,6 +77,7 @@ const faq = [
         }
         <a class="btn" href="#how">How it works</a>
       </div>
+      <p class="aff-proof" data-proof data-api={site.apiUrl} hidden={!proofNow}>{proofNow}</p>
     </header>
 
     <section class="aff-body">
@@ -108,6 +127,23 @@ const faq = [
   </div>
 </Base>
 
+<script>
+  const line = document.querySelector<HTMLElement>('[data-proof]');
+  if (line) {
+    fetch(line.dataset.api + '/affiliates/stats')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((now: { affiliates: number | null; visitors?: number; earned?: number } | null) => {
+        if (!now?.affiliates || now.affiliates < 3) return;
+        const count = (value: number) => value.toLocaleString('en-GB');
+        const sent = now.visitors ? ` Their links have sent ${count(now.visitors)} visitors` : '';
+        const made = sent && now.earned ? ` and earned them $${count(Math.floor(now.earned / 100))}` : '';
+        line.textContent = `Join ${count(now.affiliates)} creators.${sent}${made}${sent ? ' so far.' : ''}`;
+        line.hidden = false;
+      })
+      .catch(() => {});
+  }
+</script>
+
 <style>
   .aff-head {
     display: grid;
@@ -136,6 +172,16 @@ const faq = [
     display: flex;
     gap: 8px;
     margin-top: 20px;
+  }
+  .aff-head .aff-proof {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .aff-proof[hidden] {
+    display: none;
   }
   .aff-actions .btn:disabled {
     opacity: 0.6;
