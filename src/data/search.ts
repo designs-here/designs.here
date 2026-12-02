@@ -50,6 +50,7 @@ const titles: Record<string, string> = {
   'closing-footer': 'Website footer design in React and HTML',
   portfolio: 'Portfolio website template in React and HTML',
   dashboard: 'Dashboard UI design in React and HTML',
+  'finance-dashboard': 'Finance dashboard template in React and HTML',
   'dashboard-sidebar': 'Dashboard sidebar in React and HTML',
   'card-stack': 'Card stack animation in React and CSS',
   'glass-card-marquee': 'Glass card marquee in React and CSS',
