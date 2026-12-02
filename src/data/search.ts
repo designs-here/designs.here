@@ -52,6 +52,7 @@ const titles: Record<string, string> = {
   dashboard: 'Dashboard UI design in React and HTML',
   'ai-chat': 'AI chat interface in React and HTML',
   'ai-home': 'AI assistant start screen in React and HTML',
+  'wallet-scene': 'Wallet widgets over a photo hero in React and HTML',
   'held-folder': 'Folder held by a hand hero in React and HTML',
   'prompt-box': 'AI prompt input box in React and CSS',
   'ai-orb': 'Animated AI orb in React and CSS',
