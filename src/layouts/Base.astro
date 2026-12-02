@@ -162,7 +162,38 @@ const countScript = `(function () {
 })();`;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good designs. Yours to use.`;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
-const schemaJson = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
+// Several things on one page go out as one object with a list inside it. A bare list
+// at the top is valid, but scripts that some phone browsers add to every page expect
+// an object there and throw when they find a list.
+const schemaData = Array.isArray(schema)
+  ? { '@context': 'https://schema.org', '@graph': (schema as Record<string, unknown>[]).map(({ '@context': _context, ...thing }) => thing) }
+  : schema;
+const schemaJson = schemaData && JSON.stringify(schemaData).replace(/</g, '\\u003c');
+// Two kinds of error that are not faults in the site, kept out of the error report.
+// A page transition that the browser cuts short (a second click, a hidden tab, a resized
+// window) rejects its promises, so they are given a handler here. And errors thrown by
+// browser extensions and in-app browsers are stopped before the analytics script hears them.
+const quietScript = `(function () {
+  function settle(event) {
+    var transition = event.viewTransition;
+    if (!transition) return;
+    [transition.ready, transition.finished, transition.updateCallbackDone].forEach(function (promise) {
+      if (promise && promise.catch) promise.catch(function () {});
+    });
+  }
+  window.addEventListener('pagereveal', settle);
+  window.addEventListener('pageswap', settle);
+  var theirs = /webkit\\.messageHandlers|runtime\\.sendMessage|mediaPlayerBridge|Unable to load image data:|^(chrome|moz|safari-web)-extension:/;
+  var cut = /view transition|Transition was (aborted|skipped)/i;
+  function drop(event) {
+    var reason = event.reason;
+    var text = String(event.message || (reason && (reason.message || reason)) || '');
+    var from = String(event.filename || (reason && reason.stack) || '');
+    if (theirs.test(text) || theirs.test(from) || (reason && cut.test(text))) event.stopImmediatePropagation();
+  }
+  window.addEventListener('error', drop, true);
+  window.addEventListener('unhandledrejection', drop, true);
+})();`;
 ---
 
 <!doctype html>
@@ -190,6 +221,7 @@ const schemaJson = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
     <meta name="format-detection" content="telephone=no" />
     {schemaJson && <script is:inline type="application/ld+json" set:html={schemaJson} />}
     <slot name="head" />
+    <script is:inline set:html={quietScript} />
     {site.analyticsId && <script is:inline set:html={analyticsScript} />}
     {site.affiliate.joinUrl && <script is:inline set:html={referralScript} />}
     <script is:inline>
