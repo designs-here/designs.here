@@ -1,6 +1,7 @@
 // When each design first went live, newest first. Add a line here when a design ships;
 // the Recently shipped page is built from this list.
 export const shipped: Record<string, string> = {
+  portfolio: '2026-12-02',
   'review-marquee': '2026-12-01',
   'review-wall': '2026-12-01',
   'film-dusk': '2026-12-01',

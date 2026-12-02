@@ -48,6 +48,7 @@ const titles: Record<string, string> = {
   'bento-glow': 'Bento grid in React and HTML, lit from below',
   'footer-glow': 'Footer design with glow in React and HTML',
   'closing-footer': 'Website footer design in React and HTML',
+  portfolio: 'Portfolio website template in React and HTML',
   dashboard: 'Dashboard UI design in React and HTML',
   'dashboard-sidebar': 'Dashboard sidebar in React and HTML',
   'card-stack': 'Card stack animation in React and CSS',
