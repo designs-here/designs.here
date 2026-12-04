@@ -407,6 +407,14 @@ input {
 .stage-fit {
   transform-origin: 0 0;
 }
+/* A tall small piece shown as a block: centred, at the small pieces' medium size. */
+.stage--block[data-centre] .stage-fit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 48px 24px;
+  font-size: 16px;
+}
 .tile .stage--block > * {
   pointer-events: none !important;
 }

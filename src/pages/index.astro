@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import Reviews from '../components/Reviews.astro';
 import { designs, pieces } from '../data/designs';
 import { popular } from '../data/popular';
+import { builds } from '../data/builds';
 import { site } from '../data/site';
 import ForYou from '../components/ForYou.astro';
 import Receipt from '../components/Receipt.astro';
@@ -42,7 +43,7 @@ try {
 const short = (count: number) => (count >= 1000 ? (count / 1000).toFixed(count >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(count));
 const home = new URL('/', Astro.site).href;
 const homeSchema = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: home, description: 'Interface designs with complete code in React, HTML and Figma, free and Pro.' },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: home, description: 'A design system your coding agent builds with: interface designs with complete code in React, HTML and Figma, free and Pro.' },
   { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: home, logo: new URL('/favicon.svg', Astro.site).href, email: site.contactEmail, sameAs: [site.githubUrl] },
 ];
 ---
@@ -54,28 +55,50 @@ const homeSchema = [
 
     <section class="hero">
       <h1>
-        Good designs.
+        The design system
         <br />
-        Yours to use.
+        your coding agent builds with.
       </h1>
       <p>
-        Beautifully crafted interfaces. Ready for your next project.{' '}
+        Forms, tables, dialogs and whole pages in one look. Add it to Claude, Cursor or Codex{' '}
         <br />
-        Available in React, HTML and Figma.
+        and what they build stops looking like it came out of a prompt.
       </p>
       <div class="hero-actions">
-        <a class="btn btn--ink btn--lg" href="/designs/">Browse all designs</a>
-        <a class="btn btn--lg" href={site.githubUrl}>
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path
-              d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.7 1.600.2 2.800.1 3.200.8.8 1.300 1.900 1.300 3.100 0 4.600-2.800 5.600-5.500 5.900.5.4.9 1.100.9 2.300v3.300c0 .3.200.7.800.6A12 12 0 0 0 12 .3"
-            ></path>
-          </svg>
-          Star on GitHub
-          <span class="hero-stars" data-stars data-api={site.apiUrl} hidden={stars === null}>{stars === null ? '' : short(stars)}</span>
-        </a>
+        <a class="btn btn--ink btn--lg" href="/mcp/">Add to your agent</a>
+        <a class="btn btn--lg" href="/designs/">Browse all designs</a>
       </div>
-      <a class="hero-free" href="/designs/dither-wave/">This background is a free design too</a>
+      <p class="hero-free">
+        <a href={site.githubUrl}>
+          Star on GitHub
+          <span data-stars data-api={site.apiUrl} hidden={stars === null}>{stars === null ? '' : short(stars)}</span>
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="/designs/dither-wave/">This background is a free design too</a>
+      </p>
+    </section>
+
+    <section class="builds">
+      <div class="section-head">
+        <div>
+          <h2>Say what you want built</h2>
+          <p>Your agent fetches the real designs by name and puts them together. Each of these has a prompt to copy.</p>
+        </div>
+        <a class="btn" href="/mcp/">How it works</a>
+      </div>
+      <div class="build-cards">
+        {
+          builds.map((build, index) => (
+            <a class="build-card" href={`/build/${build.slug}/`}>
+              <span class="mono faint">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{build.heading}</h3>
+              <p class="muted">{build.intro}</p>
+              <code class="mono">{build.prompt.split('\n')[0]}</code>
+              <span class="build-card-count faint">{build.pieces.length} designs</span>
+            </a>
+          ))
+        }
+      </div>
     </section>
 
     <ForYou />
@@ -224,16 +247,80 @@ const homeSchema = [
       display: none;
     }
   }
-  .hero-free {
+  .hero .hero-free {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 8px;
     margin-top: 18px;
     font-size: 12px;
     opacity: 0.85;
+  }
+  .hero-free a {
     text-decoration: underline;
     text-decoration-color: rgb(255 255 255 / 0.4);
     text-underline-offset: 3px;
   }
+  .hero-free [data-stars] {
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-free [hidden] {
+    display: none;
+  }
   .blocks {
     padding-top: 72px;
+  }
+  .builds {
+    padding-bottom: 72px;
+  }
+  .build-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .build-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+    transition: box-shadow 150ms var(--ease);
+  }
+  .build-card h3 {
+    margin-top: 4px;
+    font: 500 16px/24px var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  .build-card p {
+    flex: 1;
+    margin-top: 2px;
+    text-wrap: pretty;
+  }
+  .build-card code {
+    display: block;
+    margin-top: 14px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--color-bg);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .build-card-count {
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .build-card:hover {
+      box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.08);
+    }
+  }
+  @media (max-width: 860px) {
+    .build-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .quote {
     display: flex;
@@ -263,17 +350,6 @@ const homeSchema = [
   .quote img {
     border-radius: 50%;
     box-shadow: 0 0 0 0.5px var(--color-edge);
-  }
-  /* The star count, set off from the label by a hairline. */
-  .hero-stars {
-    margin-left: 2px;
-    padding-left: 9px;
-    border-left: 0.5px solid var(--color-edge);
-    color: var(--color-ink-2);
-    font-variant-numeric: tabular-nums;
-  }
-  .hero-stars[hidden] {
-    display: none;
   }
   .hero-actions {
     display: flex;

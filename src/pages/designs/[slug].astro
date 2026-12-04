@@ -295,7 +295,7 @@ const schema = [
   </div>
 
   <dialog class="full" aria-label={`${design.name}, full screen`} data-full data-lenis-prevent>
-    <div class:list={['stage', 'full-stage', { 'full-stage--block': isBlock }]} data-theme="auto" data-full-stage set:html={design.html} />
+    <div class:list={['stage', 'full-stage', { 'full-stage--block': isBlock }]} data-theme="auto" data-full-stage data-centre={design.centre ? '' : undefined} set:html={design.html} />
     <form method="dialog" class="full-bar">
       {
         design.hasAccent && (
@@ -1069,6 +1069,12 @@ const schema = [
   .full-stage--block {
     display: block;
     font-size: 13px;
+  }
+  .full-stage--block[data-centre] {
+    display: grid;
+    place-items: center;
+    padding: 48px 24px;
+    font-size: 16px;
   }
   /* The close control is a tab on the bottom edge, shaped like the site's notch. */
   .full-bar {

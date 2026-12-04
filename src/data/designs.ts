@@ -31,6 +31,9 @@ export interface Design {
   /** For a block: the width it is drawn at before being scaled to fit (1200 unless set).
    *  Emails use 600, the usual width of a mail app's reading pane. */
   fit?: number;
+  /** For a small piece too tall for the small stage: it is shown like a block, centred, so
+   *  the stage grows to its height. */
+  centre?: boolean;
   /** A Pro design: anyone can preview it, but its code is only given to members by the
    *  sign-in API. Its React source is not kept in this file at all. */
   pro?: boolean;
@@ -8827,6 +8830,10012 @@ export function DitherSignInEmail({ link = "https://example.com/sign-in?token=ab
 }
 
 export default DitherSignInEmail;`,
+  },
+  {
+    slug: 'textarea',
+    name: 'Textarea',
+    group: 'Forms',
+    description: 'A multi-line input that grows as you type, in a small card with a send button. A counter keeps track of the characters and turns amber, then red, as the limit gets close.',
+    hasAccent: true,
+    html: `<div class="dh-area">
+  <label>
+    <span>Project details</span>
+    <textarea rows="3" maxlength="280" placeholder="Tell us what you have in mind">We need a new site for our studio, with a small shop for prints.</textarea>
+  </label>
+  <footer>
+    <small aria-live="polite"><b>64</b> / 280</small>
+    <button type="button">Send brief</button>
+  </footer>
+</div>`,
+    css: `/* A multi-line input that grows as you type, in a small card with a character
+   counter and a send button. The counter turns amber, then red, near the limit. */
+.dh-area {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  display: grid;
+  width: 23em;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 0.9em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-size: 1em;
+  line-height: 1.5;
+  text-align: left;
+  transition: box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-area:has(textarea:focus-visible) {
+  box-shadow:
+    0 0 0 2px var(--dh-faint, #8a8a8a),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+}
+.dh-area label {
+  display: grid;
+  padding: 0.85em 1em 0.6em;
+}
+.dh-area label span {
+  color: var(--dh-faint, #8a8a8a);
+  font-size: 0.8em;
+  line-height: 1.4;
+}
+.dh-area textarea {
+  field-sizing: content;
+  min-height: 4.5em;
+  max-height: 12em;
+  margin-top: 0.2em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: -0.005em;
+  outline: none;
+  resize: none;
+}
+.dh-area textarea::placeholder {
+  color: var(--dh-faint, #8a8a8a);
+}
+.dh-area footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55em 0.6em 0.55em 1em;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+}
+.dh-area small {
+  color: var(--dh-faint, #8a8a8a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78em;
+  font-variant-numeric: tabular-nums;
+}
+.dh-area small b {
+  color: var(--dh-muted, #5c5c5c);
+  font-weight: inherit;
+  transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-area[data-near] small b {
+  color: #b87503;
+}
+.dh-area[data-full] small b {
+  color: #d92d20;
+}
+.dh-area button {
+  height: 2.15em;
+  padding: 0 0.85em;
+  border: 0;
+  border-radius: 0.55em;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  font: inherit;
+  font-size: 0.92em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-area button:active {
+  transform: scale(0.97);
+}
+.dh-area button:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .dh-area textarea {
+    font-size: max(1em, 16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-area,
+  .dh-area small b,
+  .dh-area button {
+    transition: none;
+  }
+}`,
+    js: `/* Counts the characters, and grows the box where the browser cannot do it alone. */
+document.querySelectorAll(".dh-area").forEach((field) => {
+  const area = field.querySelector("textarea");
+  const count = field.querySelector("small b");
+  const limit = Number(area.getAttribute("maxlength"));
+  const grows = CSS.supports("field-sizing", "content");
+  const update = () => {
+    const used = area.value.length;
+    count.textContent = used;
+    field.toggleAttribute("data-near", used >= limit * 0.9 && used < limit);
+    field.toggleAttribute("data-full", used >= limit);
+    if (grows) return;
+    area.style.height = "auto";
+    area.style.height = area.scrollHeight + "px";
+  };
+  area.addEventListener("input", update);
+  update();
+});`,
+    react: `import { useLayoutEffect, useRef, useState } from "react";
+import "./textarea.css";
+
+/* A multi-line input that grows with its text, with a character counter and
+   a send button under it.
+
+   <Textarea label="Project details" limit={280} action="Send brief" value={text} onChange={setText} onSend={send} /> */
+export function Textarea({ label, limit = 280, value, onChange, action = "Send", onSend, ...props }) {
+  const area = useRef(null);
+  const used = value.length;
+
+  /* Grows the box where the browser cannot do it alone. */
+  useLayoutEffect(() => {
+    if (CSS.supports("field-sizing", "content")) return;
+    area.current.style.height = "auto";
+    area.current.style.height = area.current.scrollHeight + "px";
+  }, [value]);
+
+  return (
+    <div
+      className="dh-area"
+      data-near={used >= limit * 0.9 && used < limit ? "" : undefined}
+      data-full={used >= limit ? "" : undefined}
+    >
+      <label>
+        <span>{label}</span>
+        <textarea
+          ref={area}
+          rows={3}
+          maxLength={limit}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          {...props}
+        />
+      </label>
+      <footer>
+        <small aria-live="polite">
+          <b>{used}</b> / {limit}
+        </small>
+        <button type="button" onClick={onSend}>
+          {action}
+        </button>
+      </footer>
+    </div>
+  );
+}
+
+export function Example() {
+  const [text, setText] = useState("We need a new site for our studio, with a small shop for prints.");
+  return (
+    <Textarea
+      label="Project details"
+      limit={280}
+      action="Send brief"
+      placeholder="Tell us what you have in mind"
+      value={text}
+      onChange={setText}
+    />
+  );
+}`,
+  },
+  {
+    slug: 'select',
+    name: 'Select',
+    group: 'Forms',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'A select with a search box and grouped options that picks one option or several. Type to filter, move with the arrow keys, press Enter to choose and Escape to close.',
+    hasAccent: true,
+    html: `<section class="dh-select-card">
+  <h3>Request a quote</h3>
+  <div class="dh-select-row">
+    <div class="dh-select">
+      <span id="dh-select-service-label">Service</span>
+      <button type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dh-select-service-label dh-select-service-value">
+        <span id="dh-select-service-value" data-placeholder="Choose a service">Website design</span>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.500 6 7.500l3-3" /></svg>
+      </button>
+      <div class="dh-select-menu">
+        <label>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2a5 5 0 0 1 3.960 8.050l2.750 2.740a.75.75 0 1 1-1.060 1.060l-2.750-2.740A5 5 0 1 1 7 2Zm0 1.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z" /></svg>
+          <input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="dh-select-service-list" aria-label="Search services" placeholder="Search…" autocomplete="off" />
+        </label>
+        <div role="listbox" id="dh-select-service-list" aria-labelledby="dh-select-service-label">
+          <div role="group" aria-labelledby="dh-select-service-group-1">
+            <p id="dh-select-service-group-1">Design</p>
+            <div role="option" aria-selected="false">Brand identity</div>
+            <div role="option" aria-selected="true">Website design</div>
+            <div role="option" aria-selected="false">Illustration</div>
+          </div>
+          <div role="group" aria-labelledby="dh-select-service-group-2">
+            <p id="dh-select-service-group-2">Build</p>
+            <div role="option" aria-selected="false">Website build</div>
+            <div role="option" aria-selected="false">Online shop</div>
+            <div role="option" aria-selected="false">Web app</div>
+          </div>
+          <div role="group" aria-labelledby="dh-select-service-group-3">
+            <p id="dh-select-service-group-3">Care</p>
+            <div role="option" aria-selected="false">Hosting</div>
+            <div role="option" aria-selected="false">Maintenance</div>
+          </div>
+          <p class="dh-select-empty" hidden>No matches</p>
+        </div>
+      </div>
+    </div>
+    <div class="dh-select" data-open>
+      <span id="dh-select-extras-label">Extras</span>
+      <button type="button" aria-haspopup="listbox" aria-expanded="true" aria-labelledby="dh-select-extras-label dh-select-extras-value">
+        <span id="dh-select-extras-value" data-placeholder="Choose extras">Copywriting, Analytics</span>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.500 6 7.500l3-3" /></svg>
+      </button>
+      <div class="dh-select-menu">
+        <label>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2a5 5 0 0 1 3.960 8.050l2.750 2.740a.75.75 0 1 1-1.060 1.060l-2.750-2.740A5 5 0 1 1 7 2Zm0 1.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z" /></svg>
+          <input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="dh-select-extras-list" aria-label="Search extras" placeholder="Search…" autocomplete="off" />
+        </label>
+        <div role="listbox" id="dh-select-extras-list" aria-labelledby="dh-select-extras-label" aria-multiselectable="true">
+          <div role="group" aria-labelledby="dh-select-extras-group-1">
+            <p id="dh-select-extras-group-1">Content</p>
+            <div role="option" aria-selected="true">Copywriting</div>
+            <div role="option" aria-selected="false">Photography</div>
+          </div>
+          <div role="group" aria-labelledby="dh-select-extras-group-2">
+            <p id="dh-select-extras-group-2">Growth</p>
+            <div role="option" aria-selected="false">Search set-up</div>
+            <div role="option" aria-selected="true">Analytics</div>
+            <div role="option" aria-selected="false">Newsletter</div>
+          </div>
+          <p class="dh-select-empty" hidden>No matches</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span>Most projects start within two weeks.</span>
+    <button type="button">Continue</button>
+  </footer>
+</section>`,
+    css: `/* A select with a search box and grouped options, shown in a small form card.
+   The same piece picks one option or several: add aria-multiselectable="true"
+   to the list for several. Add data-open to the outer element to show the menu. */
+.dh-select-card {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  width: 440px;
+  max-width: 100%;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+/* Room for the open menu in a preview. Not needed on a real page. */
+.dh-select-card:has(.dh-select[data-open]) {
+  margin-bottom: 176px;
+}
+.dh-select-card h3 {
+  margin: 0;
+  padding: 14px 16px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.015em;
+}
+.dh-select-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+.dh-select-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 14px 14px;
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+}
+.dh-select-card footer button {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-select-card footer button:active {
+  transform: scale(0.97);
+}
+.dh-select-card footer button:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+
+.dh-select {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+  color: var(--dh-fg, #171717);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-select > span {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 11px;
+  line-height: 16px;
+}
+.dh-select > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--dh-well, #ededeb);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  outline: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-select > button:focus-visible,
+.dh-select[data-open] > button {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-select > button span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-select > button span[data-empty] {
+  color: var(--dh-faint, #8a8a8a);
+}
+.dh-select > button svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--dh-faint, #8a8a8a);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-select[data-open] > button svg {
+  rotate: 180deg;
+}
+/* The menu grows out of the field and fades away faster than it came. */
+.dh-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  width: 100%;
+  min-width: 180px;
+  border-radius: 10px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent),
+    0 14px 28px -14px color-mix(in srgb, var(--dh-fg, #171717) 28%, transparent);
+  transform-origin: top;
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.97;
+  transition:
+    opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    scale 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s 120ms;
+}
+.dh-select[data-open] .dh-select-menu {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    scale 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-select-menu label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.dh-select-menu label svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: var(--dh-faint, #8a8a8a);
+}
+.dh-select-menu input {
+  flex: 1;
+  width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.dh-select-menu input::placeholder {
+  color: var(--dh-faint, #8a8a8a);
+}
+.dh-select [role="listbox"] {
+  position: relative;
+  max-height: 212px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.dh-select [role="group"] p {
+  margin: 0;
+  padding: 6px 8px 2px;
+  color: var(--dh-faint, #8a8a8a);
+  font-size: 11px;
+  line-height: 16px;
+}
+.dh-select [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin-top: 1px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--dh-muted, #5c5c5c);
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-select [hidden] {
+  display: none;
+}
+/* The option under the pointer or the arrow keys. */
+.dh-select [role="option"][data-active] {
+  background: color-mix(in srgb, var(--dh-fg, #171717) 5%, transparent);
+  color: var(--dh-fg, #171717);
+}
+/* With one choice, the chosen option is tinted with the accent. */
+.dh-select [role="listbox"]:not([aria-multiselectable]) [aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: color-mix(in srgb, var(--accent) 80%, var(--dh-fg, #171717));
+}
+/* With several, each option has a box that fills when chosen. */
+.dh-select [aria-multiselectable] [role="option"]::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--dh-raised, #fff) center / 10px no-repeat;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--dh-fg, #171717) 16%, transparent),
+    0 1px 1px color-mix(in srgb, var(--dh-fg, #171717) 8%, transparent);
+  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-select [aria-multiselectable] [aria-selected="true"] {
+  color: var(--dh-fg, #171717);
+}
+.dh-select [aria-multiselectable] [aria-selected="true"]::before {
+  background-color: var(--accent);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.500 6.300 5 8.700l4.500-5.200' fill='none' stroke='%23fff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  background-size: 10px, auto;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000);
+}
+.dh-select-empty {
+  margin: 0;
+  padding: 14px 8px;
+  color: var(--dh-faint, #8a8a8a);
+  font-size: 12px;
+  text-align: center;
+}
+@media (pointer: coarse) {
+  .dh-select > button,
+  .dh-select [role="option"] {
+    height: 44px;
+  }
+  .dh-select-menu input {
+    height: 44px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-select-menu,
+  .dh-select[data-open] .dh-select-menu {
+    scale: 1;
+    transition: opacity 150ms, visibility 0s;
+  }
+  .dh-select > button svg,
+  .dh-select-card footer button {
+    transition: none;
+  }
+}`,
+    js: `/* Opens the menu, filters it as you type and moves through it with the
+   arrow keys. Enter chooses, Escape closes. */
+let dhSelectCount = 0;
+
+document.querySelectorAll(".dh-select").forEach((root) => {
+  const button = root.querySelector("button");
+  const value = button.querySelector("span");
+  const search = root.querySelector("input");
+  const list = root.querySelector("[role=listbox]");
+  const options = [...list.querySelectorAll("[role=option]")];
+  const empty = root.querySelector(".dh-select-empty");
+  const many = list.getAttribute("aria-multiselectable") === "true";
+  let active = null;
+
+  options.forEach((option) => {
+    dhSelectCount += 1;
+    option.id = option.id || "dh-select-option-" + dhSelectCount;
+  });
+
+  const chosen = (option) => option.getAttribute("aria-selected") === "true";
+  const shown = () => options.filter((option) => !option.hidden);
+
+  /* Marks one option as the one the keys act on, and keeps it in view. */
+  const point = (option) => {
+    if (active) active.removeAttribute("data-active");
+    active = option || null;
+    if (!active) return search.removeAttribute("aria-activedescendant");
+    active.setAttribute("data-active", "");
+    search.setAttribute("aria-activedescendant", active.id);
+    const top = active.offsetTop;
+    const bottom = top + active.offsetHeight;
+    if (top < list.scrollTop) list.scrollTop = top - 6;
+    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight + 6;
+  };
+
+  const write = () => {
+    const names = options.filter(chosen).map((option) => option.textContent.trim());
+    value.textContent = names.join(", ") || value.dataset.placeholder;
+    value.toggleAttribute("data-empty", names.length === 0);
+  };
+
+  const filter = () => {
+    const words = search.value.trim().toLowerCase();
+    options.forEach((option) => {
+      option.hidden = !option.textContent.toLowerCase().includes(words);
+    });
+    list.querySelectorAll("[role=group]").forEach((group) => {
+      group.hidden = !group.querySelector("[role=option]:not([hidden])");
+    });
+    empty.hidden = shown().length > 0;
+    point(shown()[0]);
+  };
+
+  const open = () => {
+    root.setAttribute("data-open", "");
+    button.setAttribute("aria-expanded", "true");
+    search.value = "";
+    filter();
+    point(options.find(chosen) || shown()[0]);
+    search.focus();
+  };
+
+  const close = (refocus) => {
+    root.removeAttribute("data-open");
+    button.setAttribute("aria-expanded", "false");
+    if (refocus) button.focus();
+  };
+
+  const choose = (option) => {
+    if (many) option.setAttribute("aria-selected", String(!chosen(option)));
+    else options.forEach((other) => other.setAttribute("aria-selected", String(other === option)));
+    write();
+    if (!many) close(true);
+  };
+
+  button.addEventListener("click", () => (root.hasAttribute("data-open") ? close(true) : open()));
+  search.addEventListener("input", filter);
+  search.addEventListener("keydown", (event) => {
+    const items = shown();
+    const at = items.indexOf(active);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      point(items[(at + 1) % items.length]);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      point(items[(at - 1 + items.length) % items.length]);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      if (active) choose(active);
+    } else if (event.key === "Escape") {
+      close(true);
+    } else if (event.key === "Tab") {
+      close(false);
+    }
+  });
+  list.addEventListener("pointermove", (event) => {
+    const option = event.target.closest("[role=option]");
+    if (option && option !== active) point(option);
+  });
+  list.addEventListener("click", (event) => {
+    const option = event.target.closest("[role=option]");
+    if (!option) return;
+    choose(option);
+    if (many) search.focus();
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!root.contains(event.target)) close(false);
+  });
+
+  write();
+  if (root.hasAttribute("data-open")) point(options.find(chosen));
+});`,
+    react: `import { useEffect, useId, useRef, useState } from "react";
+import "./select.css";
+
+/* A select with a search box and grouped options. With multiple, value is a
+   list and the menu stays open while you pick.
+
+   <Select label="Service" groups={[{ label: "Design", options: ["Brand identity"] }]} value={value} onChange={setValue} /> */
+export function Select({
+  label,
+  groups,
+  value,
+  onChange,
+  multiple = false,
+  placeholder = "Choose…",
+  searchLabel = "Search",
+  defaultOpen = false,
+}) {
+  const id = useId();
+  const root = useRef(null);
+  const button = useRef(null);
+  const search = useRef(null);
+  const list = useRef(null);
+  const [open, setOpen] = useState(defaultOpen);
+  const [words, setWords] = useState("");
+  const [active, setActive] = useState(multiple ? null : value);
+
+  const picked = multiple ? value : value ? [value] : [];
+  const match = (option) => option.toLowerCase().includes(words.trim().toLowerCase());
+  const shown = groups
+    .map((group) => ({ ...group, options: group.options.filter(match) }))
+    .filter((group) => group.options.length);
+  const items = shown.flatMap((group) => group.options);
+  const optionId = (option) => id + "-" + option.replace(/[^a-z0-9]+/gi, "-");
+
+  const show = () => {
+    setWords("");
+    setActive(picked[0] ?? groups[0]?.options[0] ?? null);
+    setOpen(true);
+  };
+  const hide = (refocus) => {
+    setOpen(false);
+    if (refocus) button.current.focus();
+  };
+  const choose = (option) => {
+    if (multiple) {
+      onChange(picked.includes(option) ? picked.filter((other) => other !== option) : [...picked, option]);
+      search.current.focus();
+    } else {
+      onChange(option);
+      hide(true);
+    }
+  };
+
+  /* Focus goes to the search box when the menu opens by hand. */
+  const opened = useRef(defaultOpen);
+  useEffect(() => {
+    if (open && !opened.current) search.current.focus();
+    opened.current = open;
+  }, [open]);
+
+  /* A press anywhere else closes the menu. */
+  useEffect(() => {
+    const away = (event) => {
+      if (!root.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, []);
+
+  /* Keeps the option the keys act on in view. */
+  useEffect(() => {
+    const option = active && document.getElementById(optionId(active));
+    if (!option || !open) return;
+    const box = list.current;
+    const top = option.offsetTop;
+    const bottom = top + option.offsetHeight;
+    if (top < box.scrollTop) box.scrollTop = top - 6;
+    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight + 6;
+  }, [active, open]);
+
+  const keys = (event) => {
+    const at = items.indexOf(active);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActive(items[(at + 1) % items.length] ?? null);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive(items[(at - 1 + items.length) % items.length] ?? null);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      if (items.includes(active)) choose(active);
+    } else if (event.key === "Escape") {
+      hide(true);
+    } else if (event.key === "Tab") {
+      hide(false);
+    }
+  };
+
+  return (
+    <div className="dh-select" ref={root} data-open={open ? "" : undefined}>
+      <span id={id + "-label"}>{label}</span>
+      <button
+        type="button"
+        ref={button}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby={id + "-label " + id + "-value"}
+        onClick={() => (open ? hide(true) : show())}
+      >
+        <span id={id + "-value"} data-empty={picked.length ? undefined : ""}>
+          {picked.join(", ") || placeholder}
+        </span>
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M3 4.500 6 7.500l3-3" />
+        </svg>
+      </button>
+      <div className="dh-select-menu">
+        <label>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M7 2a5 5 0 0 1 3.960 8.050l2.750 2.740a.75.75 0 1 1-1.060 1.060l-2.750-2.740A5 5 0 1 1 7 2Zm0 1.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z" />
+          </svg>
+          <input
+            type="text"
+            ref={search}
+            role="combobox"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-controls={id + "-list"}
+            aria-activedescendant={items.includes(active) ? optionId(active) : undefined}
+            aria-label={searchLabel}
+            placeholder="Search…"
+            autoComplete="off"
+            value={words}
+            onChange={(event) => {
+              setWords(event.target.value);
+              const next = groups.flatMap((group) => group.options);
+              const typed = event.target.value.trim().toLowerCase();
+              setActive(next.find((option) => option.toLowerCase().includes(typed)) ?? null);
+            }}
+            onKeyDown={keys}
+          />
+        </label>
+        <div
+          role="listbox"
+          id={id + "-list"}
+          ref={list}
+          aria-labelledby={id + "-label"}
+          aria-multiselectable={multiple || undefined}
+        >
+          {shown.map((group) => (
+            <div role="group" aria-labelledby={optionId(group.label) + "-group"} key={group.label}>
+              <p id={optionId(group.label) + "-group"}>{group.label}</p>
+              {group.options.map((option) => (
+                <div
+                  role="option"
+                  id={optionId(option)}
+                  key={option}
+                  aria-selected={picked.includes(option)}
+                  data-active={option === active ? "" : undefined}
+                  onPointerMove={() => setActive(option)}
+                  onClick={() => choose(option)}
+                >
+                  {option}
+                </div>
+              ))}
+            </div>
+          ))}
+          {items.length === 0 && <p className="dh-select-empty">No matches</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const services = [
+  { label: "Design", options: ["Brand identity", "Website design", "Illustration"] },
+  { label: "Build", options: ["Website build", "Online shop", "Web app"] },
+  { label: "Care", options: ["Hosting", "Maintenance"] },
+];
+
+const extras = [
+  { label: "Content", options: ["Copywriting", "Photography"] },
+  { label: "Growth", options: ["Search set-up", "Analytics", "Newsletter"] },
+];
+
+export function Example() {
+  const [service, setService] = useState("Website design");
+  const [chosen, setChosen] = useState(["Copywriting", "Analytics"]);
+  return (
+    <section className="dh-select-card">
+      <h3>Request a quote</h3>
+      <div className="dh-select-row">
+        <Select
+          label="Service"
+          placeholder="Choose a service"
+          searchLabel="Search services"
+          groups={services}
+          value={service}
+          onChange={setService}
+        />
+        <Select
+          label="Extras"
+          placeholder="Choose extras"
+          searchLabel="Search extras"
+          groups={extras}
+          value={chosen}
+          onChange={setChosen}
+          multiple
+          defaultOpen
+        />
+      </div>
+      <footer>
+        <span>Most projects start within two weeks.</span>
+        <button type="button">Continue</button>
+      </footer>
+    </section>
+  );
+}`,
+  },
+  {
+    slug: 'option-cards',
+    name: 'Option cards',
+    group: 'Forms',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'A radio group drawn as cards, each with an icon, a title and a line of description. The cards are labels around real radio inputs, so the arrow keys and forms work as usual.',
+    hasAccent: true,
+    html: `<fieldset class="dh-option">
+  <legend>What do you need?</legend>
+  <p>Pick the one to start with. You can add more later.</p>
+  <div>
+    <label>
+      <input type="radio" name="dh-option-service" value="website" checked />
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.500 3A2.500 2.500 0 0 0 2 5.500V7h16V5.500A2.500 2.500 0 0 0 15.500 3h-11ZM18 8.500H2v6A2.500 2.500 0 0 0 4.500 17h11a2.500 2.500 0 0 0 2.500-2.500v-6Z" /></svg>
+      <i></i>
+      <b>Website</b>
+      <span>A new site, designed and built from scratch.</span>
+    </label>
+    <label>
+      <input type="radio" name="dh-option-service" value="shop" />
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6V5a4 4 0 0 1 8 0v1h1.200a1.500 1.500 0 0 1 1.490 1.330l.900 8A1.500 1.500 0 0 1 16.100 17H3.900a1.500 1.500 0 0 1-1.490-1.670l.900-8A1.500 1.500 0 0 1 4.800 6H6Zm1.500 0h5V5a2.500 2.500 0 0 0-5 0v1Z" /></svg>
+      <i></i>
+      <b>Shop</b>
+      <span>Products, payments and orders in one place.</span>
+    </label>
+    <label>
+      <input type="radio" name="dh-option-service" value="hosting" />
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.500 3A2.500 2.500 0 0 0 2 5.500v2A2.500 2.500 0 0 0 4.500 10h11A2.500 2.500 0 0 0 18 7.500v-2A2.500 2.500 0 0 0 15.500 3h-11Zm1 2.500a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM2 13.500A2.500 2.500 0 0 1 4.500 11h11a2.500 2.500 0 0 1 2.500 2.500v1a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 2 14.500v-1Zm3.500-.500a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" /></svg>
+      <i></i>
+      <b>Hosting</b>
+      <span>We keep it fast, backed up and online.</span>
+    </label>
+  </div>
+</fieldset>`,
+    css: `/* A radio group drawn as cards inside one panel. Each card is a label around a
+   real radio input, so the arrow keys and forms work as usual. The chosen card
+   takes the accent. */
+.dh-option {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  container: dh-option / inline-size;
+  width: 480px;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-option legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.015em;
+}
+.dh-option > p {
+  clear: both;
+  margin: 0 0 12px;
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+  line-height: 18px;
+}
+.dh-option > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.dh-option label {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  padding: 10px 10px 11px;
+  border-radius: 10px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-option label:active {
+  transform: scale(0.98);
+}
+.dh-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* The icon sits on a small tile that takes the accent when chosen. */
+.dh-option svg {
+  box-sizing: content-box;
+  width: 14px;
+  height: 14px;
+  padding: 7px;
+  border-radius: 7px;
+  background: var(--dh-well, #ededeb);
+  fill: var(--dh-muted, #5c5c5c);
+  transition:
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    fill 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* The radio mark. */
+.dh-option i {
+  justify-self: end;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--dh-fg, #171717) 16%, transparent),
+    0 1px 1px color-mix(in srgb, var(--dh-fg, #171717) 8%, transparent);
+}
+.dh-option i::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.2);
+  scale: 0;
+  transition: scale 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-option b {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+}
+.dh-option label span {
+  grid-column: 1 / -1;
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+  line-height: 16px;
+}
+.dh-option label:has(input:checked) {
+  background: color-mix(in srgb, var(--accent) 5%, var(--dh-raised, #fff));
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 1px 2px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.dh-option label:has(input:checked) svg {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  fill: color-mix(in srgb, var(--accent) 85%, var(--dh-fg, #171717));
+}
+.dh-option input:checked ~ i {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000);
+}
+.dh-option input:checked ~ i::after {
+  scale: 1;
+}
+.dh-option label:has(input:focus-visible) {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+/* In a narrow space the cards become rows. */
+@container dh-option (max-width: 400px) {
+  .dh-option > div {
+    grid-template-columns: 1fr;
+  }
+  .dh-option label {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 10px;
+    align-items: center;
+  }
+  .dh-option svg {
+    grid-row: 1 / 3;
+  }
+  .dh-option b {
+    grid-area: 1 / 2;
+    margin-top: 0;
+  }
+  .dh-option label span {
+    grid-area: 2 / 2;
+  }
+  .dh-option i {
+    grid-area: 1 / 3 / 3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-option label,
+  .dh-option svg,
+  .dh-option i::after {
+    transition: none;
+  }
+}`,
+    react: `import { useState } from "react";
+import "./option-cards.css";
+
+/* A radio group drawn as cards. Each option has a value, a title, a line of
+   description and the path of a 20 by 20 filled icon.
+
+   <OptionCards legend="What do you need?" hint="Pick one." name="service" options={options} value={value} onChange={setValue} /> */
+export function OptionCards({ legend, hint, name, options, value, onChange }) {
+  return (
+    <fieldset className="dh-option">
+      <legend>{legend}</legend>
+      {hint && <p>{hint}</p>}
+      <div>
+        {options.map((option) => (
+          <label key={option.value}>
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={option.value === value}
+              onChange={() => onChange(option.value)}
+            />
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d={option.icon} />
+            </svg>
+            <i />
+            <b>{option.title}</b>
+            <span>{option.text}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+const services = [
+  {
+    value: "website",
+    title: "Website",
+    text: "A new site, designed and built from scratch.",
+    icon: "M4.500 3A2.500 2.500 0 0 0 2 5.500V7h16V5.500A2.500 2.500 0 0 0 15.500 3h-11ZM18 8.500H2v6A2.500 2.500 0 0 0 4.500 17h11a2.500 2.500 0 0 0 2.500-2.500v-6Z",
+  },
+  {
+    value: "shop",
+    title: "Shop",
+    text: "Products, payments and orders in one place.",
+    icon: "M6 6V5a4 4 0 0 1 8 0v1h1.200a1.500 1.500 0 0 1 1.490 1.330l.900 8A1.500 1.500 0 0 1 16.100 17H3.900a1.500 1.500 0 0 1-1.490-1.670l.900-8A1.500 1.500 0 0 1 4.800 6H6Zm1.500 0h5V5a2.500 2.500 0 0 0-5 0v1Z",
+  },
+  {
+    value: "hosting",
+    title: "Hosting",
+    text: "We keep it fast, backed up and online.",
+    icon: "M4.500 3A2.500 2.500 0 0 0 2 5.500v2A2.500 2.500 0 0 0 4.500 10h11A2.500 2.500 0 0 0 18 7.500v-2A2.500 2.500 0 0 0 15.500 3h-11Zm1 2.500a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM2 13.500A2.500 2.500 0 0 1 4.500 11h11a2.500 2.500 0 0 1 2.500 2.500v1a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 2 14.500v-1Zm3.500-.500a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z",
+  },
+];
+
+export function Example() {
+  const [service, setService] = useState("website");
+  return (
+    <OptionCards
+      legend="What do you need?"
+      hint="Pick the one to start with. You can add more later."
+      name="dh-option-service"
+      options={services}
+      value={service}
+      onChange={setService}
+    />
+  );
+}`,
+  },
+  {
+    slug: 'range-slider',
+    name: 'Range slider',
+    group: 'Forms',
+    description: 'A slider with two handles for a lowest and a highest value, such as a budget, with the range written out above it. It is two real range inputs over one track, so the keyboard works as usual.',
+    hasAccent: true,
+    html: `<div class="dh-range" role="group" aria-labelledby="dh-range-label" data-prefix="$" style="--lo: 0.2; --hi: 0.8">
+  <p><span id="dh-range-label">Budget</span><output>$2,000 to $8,000</output></p>
+  <div>
+    <input type="range" min="0" max="10000" step="500" value="2000" aria-label="Lowest budget" />
+    <input type="range" min="0" max="10000" step="500" value="8000" aria-label="Highest budget" />
+  </div>
+  <p aria-hidden="true"><small>$0</small><small>$5,000</small><small>$10,000</small></p>
+</div>`,
+    css: `/* A slider with two handles for a lowest and a highest value, in a small card.
+   It is two real range inputs laid over one ruled track; --lo and --hi are
+   where the handles sit, from 0 to 1. */
+.dh-range {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --thumb: 1.25em;
+  width: 21em;
+  max-width: 100%;
+  padding: 0.95em 1.1em 0.85em;
+  border-radius: 0.9em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-size: 1em;
+  line-height: 1.5;
+  text-align: left;
+}
+.dh-range p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+.dh-range p span {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dh-range output {
+  padding: 0.1em 0.5em;
+  border-radius: 0.4em;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: color-mix(in srgb, var(--accent) 80%, var(--dh-fg, #171717));
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+/* The track, with the part between the handles filled. */
+.dh-range div {
+  position: relative;
+  height: var(--thumb);
+  margin: 1em 0 0.35em;
+}
+.dh-range div::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.2em) 0 auto;
+  height: 0.4em;
+  border-radius: 1em;
+  background: linear-gradient(
+    90deg,
+    var(--dh-well, #ededeb) calc(var(--lo) * (100% - var(--thumb)) + var(--thumb) / 2),
+    var(--accent) 0,
+    color-mix(in srgb, var(--accent) 84%, #fff) calc(var(--hi) * (100% - var(--thumb)) + var(--thumb) / 2),
+    var(--dh-well, #ededeb) 0
+  );
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.dh-range input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;
+  outline: none;
+}
+.dh-range input::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+}
+.dh-range input::-moz-range-track {
+  height: 100%;
+  background: none;
+}
+.dh-range input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.1),
+    0 1px 2px rgb(0 0 0 / 0.25),
+    inset 0 0 0 0.3em #fff,
+    inset 0 0 0 1em var(--accent);
+  cursor: grab;
+  pointer-events: auto;
+  transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-range input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.1),
+    0 1px 2px rgb(0 0 0 / 0.25),
+    inset 0 0 0 0.3em #fff,
+    inset 0 0 0 1em var(--accent);
+  cursor: grab;
+  pointer-events: auto;
+}
+.dh-range input:active::-webkit-slider-thumb {
+  scale: 0.92;
+  cursor: grabbing;
+}
+.dh-range input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+.dh-range input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+/* A ruler under the track, with the ends and the middle written out. */
+.dh-range p:last-child {
+  padding-top: 0.55em;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - var(--thumb) - 1px) / 20)) calc(var(--thumb) / 2) 0 / calc(100% - var(--thumb)) 0.3em no-repeat;
+}
+.dh-range small {
+  color: var(--dh-faint, #8a8a8a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72em;
+  font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) {
+  .dh-range {
+    --thumb: 1.75em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-range input::-webkit-slider-thumb {
+    transition: none;
+  }
+}`,
+    js: `/* Keeps the two handles from crossing, fills the track between them and
+   writes the range out in words. */
+document.querySelectorAll(".dh-range").forEach((range) => {
+  const [low, high] = range.querySelectorAll("input");
+  const output = range.querySelector("output");
+  const prefix = range.dataset.prefix || "";
+  const min = Number(low.min);
+  const max = Number(low.max);
+  const gap = Number(low.step) || 1;
+  const money = (value) => prefix + Number(value).toLocaleString("en-US");
+
+  const paint = (moved) => {
+    if (Number(high.value) - Number(low.value) < gap) {
+      if (moved === low) low.value = Number(high.value) - gap;
+      else high.value = Number(low.value) + gap;
+    }
+    range.style.setProperty("--lo", (low.value - min) / (max - min));
+    range.style.setProperty("--hi", (high.value - min) / (max - min));
+    output.textContent = money(low.value) + " to " + money(high.value);
+    low.setAttribute("aria-valuetext", money(low.value));
+    high.setAttribute("aria-valuetext", money(high.value));
+  };
+
+  low.addEventListener("input", () => paint(low));
+  high.addEventListener("input", () => paint(high));
+  paint();
+});`,
+    react: `import { useId, useState } from "react";
+import "./range-slider.css";
+
+/* A slider with two handles. value is [lowest, highest].
+
+   <RangeSlider label="Budget" min={0} max={10000} step={500} prefix="$" value={budget} onChange={setBudget} /> */
+export function RangeSlider({ label, min = 0, max = 100, step = 1, prefix = "", value, onChange }) {
+  const id = useId();
+  const [low, high] = value;
+  const share = (amount) => (amount - min) / (max - min);
+  const text = (amount) => prefix + amount.toLocaleString("en-US");
+
+  /* The handles stop one step short of each other. */
+  const setLow = (amount) => onChange([Math.min(amount, high - step), high]);
+  const setHigh = (amount) => onChange([low, Math.max(amount, low + step)]);
+
+  return (
+    <div
+      className="dh-range"
+      role="group"
+      aria-labelledby={id}
+      style={{ "--lo": share(low), "--hi": share(high) }}
+    >
+      <p>
+        <span id={id}>{label}</span>
+        <output>
+          {text(low)} to {text(high)}
+        </output>
+      </p>
+      <div>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={low}
+          aria-label={"Lowest " + label.toLowerCase()}
+          aria-valuetext={text(low)}
+          onChange={(event) => setLow(Number(event.target.value))}
+        />
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={high}
+          aria-label={"Highest " + label.toLowerCase()}
+          aria-valuetext={text(high)}
+          onChange={(event) => setHigh(Number(event.target.value))}
+        />
+      </div>
+      <p aria-hidden="true">
+        <small>{text(min)}</small>
+        <small>{text((min + max) / 2)}</small>
+        <small>{text(max)}</small>
+      </p>
+    </div>
+  );
+}
+
+export function Example() {
+  const [budget, setBudget] = useState([2000, 8000]);
+  return <RangeSlider label="Budget" min={0} max={10000} step={500} prefix="$" value={budget} onChange={setBudget} />;
+}`,
+  },
+  {
+    slug: 'input-affix',
+    name: 'Input with prefix and suffix',
+    group: 'Forms',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'An input with a fixed piece before or after it: a currency sign, a unit, a web address or a phone country code. The whole row is one well and takes the focus ring.',
+    hasAccent: true,
+    html: `<section class="dh-affix-card">
+  <h3>Project settings</h3>
+  <div class="dh-affix-stack">
+    <div class="dh-affix">
+      <label for="dh-affix-budget">Budget</label>
+      <div>
+        <b>$</b>
+        <input id="dh-affix-budget" type="text" inputmode="decimal" value="4,500" />
+        <b>USD</b>
+      </div>
+    </div>
+    <div class="dh-affix">
+      <label for="dh-affix-site">Site address</label>
+      <div>
+        <b>https://</b>
+        <input id="dh-affix-site" type="text" placeholder="studio" />
+        <b>.example.com</b>
+      </div>
+    </div>
+    <div class="dh-affix">
+      <label for="dh-affix-phone">Phone</label>
+      <div>
+        <select aria-label="Country code">
+          <option>+44</option>
+          <option>+1</option>
+          <option>+49</option>
+          <option>+61</option>
+        </select>
+        <input id="dh-affix-phone" type="tel" placeholder="7700 900123" />
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span>Prices are shown without tax.</span>
+    <button type="button">Save</button>
+  </footer>
+</section>`,
+    css: `/* An input with a fixed piece before or after it: a currency sign, a unit, a
+   web address or a phone country code. The whole row is one well and takes the
+   focus ring. Shown here as three rows of a small settings card. */
+.dh-affix {
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--dh-fg, #171717);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-affix > label {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 11px;
+  line-height: 16px;
+}
+.dh-affix > div {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border-radius: 7px;
+  background: var(--dh-well, #ededeb);
+  transition: box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-affix > div:has(input:focus-visible) {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-affix input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.dh-affix input::placeholder {
+  color: var(--dh-faint, #8a8a8a);
+}
+/* The fixed pieces. One before the input reads as part of the value; one after
+   it is a quiet tag behind a hairline. */
+.dh-affix b {
+  flex: none;
+  color: var(--dh-faint, #8a8a8a);
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.dh-affix b:first-child {
+  padding-left: 10px;
+}
+.dh-affix b:first-child + input {
+  padding-left: 3px;
+}
+.dh-affix input + b {
+  margin: 6px 0;
+  padding: 0 10px;
+  border-left: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 20px;
+}
+/* The country code is a small raised select inside the well. */
+.dh-affix select {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0 20px 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--dh-raised, #fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238a8a8a' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 4.75 6 7.25l2.5-2.5'/%3E%3C/svg%3E") right 5px center / 12px no-repeat;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+}
+.dh-affix select:focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-affix select + input {
+  padding-left: 8px;
+}
+
+/* The card around them in the example. */
+.dh-affix-card {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  width: 340px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-affix-card h3 {
+  margin: 0;
+  padding: 14px 16px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.015em;
+}
+.dh-affix-stack {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+.dh-affix-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+}
+.dh-affix-card button {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-affix-card button:active {
+  transform: scale(0.97);
+}
+.dh-affix-card button:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .dh-affix > div {
+    height: 44px;
+  }
+  .dh-affix input {
+    font-size: 16px;
+  }
+  .dh-affix select {
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-affix > div,
+  .dh-affix-card button {
+    transition: none;
+  }
+}`,
+    react: `import { useId } from "react";
+import "./input-affix.css";
+
+/* An input with a fixed piece before or after it.
+   prefix and suffix are text; codes turns the prefix into a country code picker.
+
+   <AffixInput label="Budget" prefix="$" suffix="USD" defaultValue="4,500" /> */
+export function AffixInput({ label, prefix, suffix, codes, code, onCode, ...props }) {
+  const id = useId();
+  return (
+    <div className="dh-affix">
+      <label htmlFor={id}>{label}</label>
+      <div>
+        {codes ? (
+          <select aria-label="Country code" value={code} onChange={(event) => onCode?.(event.target.value)}>
+            {codes.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+        ) : (
+          prefix && <b>{prefix}</b>
+        )}
+        <input id={id} type="text" {...props} />
+        {suffix && <b>{suffix}</b>}
+      </div>
+    </div>
+  );
+}
+
+export function Example() {
+  return (
+    <section className="dh-affix-card">
+      <h3>Project settings</h3>
+      <div className="dh-affix-stack">
+        <AffixInput label="Budget" prefix="$" suffix="USD" inputMode="decimal" defaultValue="4,500" />
+        <AffixInput label="Site address" prefix="https://" suffix=".example.com" placeholder="studio" />
+        <AffixInput label="Phone" codes={["+44", "+1", "+49", "+61"]} type="tel" placeholder="7700 900123" />
+      </div>
+      <footer>
+        <span>Prices are shown without tax.</span>
+        <button type="button">Save</button>
+      </footer>
+    </section>
+  );
+}`,
+  },
+  {
+    slug: 'field-states',
+    name: 'Field states',
+    group: 'Forms',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'One text field in four states: with helper text, with an error, confirmed and switched off. The message keeps its place under the field, so nothing jumps when a field is checked.',
+    hasAccent: true,
+    html: `<section class="dh-state-card">
+  <h3>Account details</h3>
+  <div class="dh-state-stack">
+    <label class="dh-state">
+      <span>Company</span>
+      <input type="text" value="Logoipsum" aria-describedby="dh-state-help" />
+      <small id="dh-state-help">As it should appear on invoices.</small>
+    </label>
+    <label class="dh-state" data-state="error">
+      <span>Email</span>
+      <input type="email" value="maya@example" aria-invalid="true" aria-describedby="dh-state-error" />
+      <small id="dh-state-error" role="alert">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 8 4.5Zm0 5.5a.9.9 0 1 1 0 1.800.9.9 0 0 1 0-1.800Z" /></svg>
+        Enter a full email address, like name@example.com.
+      </small>
+    </label>
+    <label class="dh-state" data-state="success">
+      <span>Username</span>
+      <input type="text" value="maya-okafor" aria-describedby="dh-state-good" />
+      <small id="dh-state-good">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm3.030 4.970a.75.75 0 0 1 0 1.060l-3.500 3.500a.75.75 0 0 1-1.060 0l-1.500-1.500a.75.75 0 1 1 1.060-1.060l.970.970 2.970-2.970a.75.75 0 0 1 1.060 0Z" /></svg>
+        This name is free.
+      </small>
+    </label>
+    <label class="dh-state">
+      <span>Plan</span>
+      <input type="text" value="Team, yearly" disabled aria-describedby="dh-state-off" />
+      <small id="dh-state-off">Ask an owner to change the plan.</small>
+    </label>
+  </div>
+  <footer>
+    <button type="button">Cancel</button>
+    <button type="button">Save changes</button>
+  </footer>
+</section>`,
+    css: `/* One text field in four states: with helper text, with an error, confirmed
+   and switched off. The message keeps its place under the field, so nothing
+   jumps when a field is checked. Shown here as a small account card. */
+.dh-state {
+  --hue: var(--dh-muted, #5c5c5c);
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  color: var(--dh-fg, #171717);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-state > span {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 11px;
+  line-height: 16px;
+}
+.dh-state input {
+  width: 100%;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--dh-well, #ededeb);
+  color: inherit;
+  font: inherit;
+  outline: none;
+  transition:
+    box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-state input::placeholder {
+  color: var(--dh-faint, #8a8a8a);
+}
+.dh-state input:focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-state small {
+  display: flex;
+  gap: 5px;
+  min-height: 16px;
+  color: var(--hue);
+  font-size: 11px;
+  line-height: 16px;
+}
+.dh-state small svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  fill: currentColor;
+  animation: dh-state-in 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-state[data-state="error"] {
+  --hue: #d92d20;
+}
+.dh-state[data-state="error"] input {
+  background: color-mix(in srgb, #d92d20 7%, var(--dh-well, #ededeb));
+  box-shadow: 0 0 0 1px #d92d20;
+}
+.dh-state[data-state="error"] input:focus-visible {
+  box-shadow:
+    0 0 0 1px #d92d20,
+    0 0 0 3px color-mix(in srgb, #d92d20 28%, transparent);
+}
+.dh-state[data-state="success"] {
+  --hue: #1fa750;
+}
+.dh-state[data-state="success"] small {
+  color: color-mix(in srgb, #1fa750 80%, var(--dh-fg, #171717));
+}
+.dh-state[data-state="error"] small {
+  color: color-mix(in srgb, #d92d20 88%, var(--dh-fg, #171717));
+}
+.dh-state:has(input:disabled) > span,
+.dh-state:has(input:disabled) small {
+  color: var(--dh-faint, #8a8a8a);
+}
+.dh-state input:disabled {
+  color: var(--dh-faint, #8a8a8a);
+  background: color-mix(in srgb, var(--dh-well, #ededeb) 55%, transparent);
+  cursor: not-allowed;
+}
+@keyframes dh-state-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-4px);
+  }
+}
+
+/* The card around them in the example. */
+.dh-state-card {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  container: dh-state-card / inline-size;
+  width: 460px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-state-card h3 {
+  margin: 0;
+  padding: 14px 16px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.015em;
+}
+.dh-state-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding: 0 16px 14px;
+}
+@container dh-state-card (max-width: 380px) {
+  .dh-state-stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.dh-state-card footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+}
+.dh-state-card button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dh-raised, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-state-card button:last-child {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+.dh-state-card button:active {
+  transform: scale(0.97);
+}
+.dh-state-card button:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .dh-state input {
+    height: 44px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-state input,
+  .dh-state-card button {
+    transition: none;
+  }
+  .dh-state small svg {
+    animation: none;
+  }
+}`,
+    react: `import { useId } from "react";
+import "./field-states.css";
+
+const marks = {
+  error:
+    "M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 8 4.5Zm0 5.5a.9.9 0 1 1 0 1.800.9.9 0 0 1 0-1.800Z",
+  success:
+    "M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm3.030 4.970a.75.75 0 0 1 0 1.060l-3.500 3.500a.75.75 0 0 1-1.060 0l-1.500-1.500a.75.75 0 1 1 1.060-1.060l.970.970 2.970-2.970a.75.75 0 0 1 1.060 0Z",
+};
+
+/* A field with a message under it. state is "error", "success" or left out;
+   message is the helper text, the error or the confirmation.
+
+   <Field label="Email" state="error" message="Enter a full email address." /> */
+export function Field({ label, state, message, ...props }) {
+  const id = useId();
+  return (
+    <label className="dh-state" data-state={state}>
+      <span>{label}</span>
+      <input type="text" aria-invalid={state === "error" || undefined} aria-describedby={id} {...props} />
+      <small id={id} role={state === "error" ? "alert" : undefined}>
+        {marks[state] && (
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d={marks[state]} />
+          </svg>
+        )}
+        {message}
+      </small>
+    </label>
+  );
+}
+
+export function Example() {
+  return (
+    <section className="dh-state-card">
+      <h3>Account details</h3>
+      <div className="dh-state-stack">
+        <Field label="Company" defaultValue="Logoipsum" message="As it should appear on invoices." />
+        <Field
+          label="Email"
+          type="email"
+          defaultValue="maya@example"
+          state="error"
+          message="Enter a full email address, like name@example.com."
+        />
+        <Field label="Username" defaultValue="maya-okafor" state="success" message="This name is free." />
+        <Field label="Plan" defaultValue="Team, yearly" disabled message="Ask an owner to change the plan." />
+      </div>
+      <footer>
+        <button type="button">Cancel</button>
+        <button type="button">Save changes</button>
+      </footer>
+    </section>
+  );
+}`,
+  },
+  {
+    slug: 'contact-form',
+    name: 'Contact form',
+    group: 'Forms',
+    kind: 'block',
+    fit: 720,
+    description: 'A contact form under a dithered band of your accent: name, email, subject and message. Each field checks itself when you leave it, and the card shows a confirmation in place once the message is sent.',
+    hasAccent: true,
+    html: `<section class="dh-contact">
+  <form class="dh-contact-card" novalidate>
+    <div class="dh-contact-top">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 4A2.500 2.500 0 0 0 1 6.500v.4l8.300 4.400a1.500 1.500 0 0 0 1.400 0L19 6.900v-.4A2.500 2.500 0 0 0 16.500 4h-13ZM19 8.600l-7.600 4a3 3 0 0 1-2.800 0L1 8.600v4.900A2.500 2.500 0 0 0 3.500 16h13a2.500 2.500 0 0 0 2.500-2.500V8.600Z" /></svg>
+    </div>
+    <div class="dh-contact-body">
+      <h2>Get in touch</h2>
+      <p class="dh-contact-lead">Tell us what you need and we will reply within one working day.</p>
+      <div class="dh-contact-grid">
+        <div class="dh-contact-field">
+          <label for="dh-contact-name">Name</label>
+          <input id="dh-contact-name" name="name" type="text" autocomplete="name" placeholder="Maya Okafor" aria-describedby="dh-contact-name-note" />
+          <small id="dh-contact-name-note" aria-live="polite"></small>
+        </div>
+        <div class="dh-contact-field">
+          <label for="dh-contact-email">Email</label>
+          <input id="dh-contact-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="dh-contact-email-note" />
+          <small id="dh-contact-email-note" aria-live="polite"></small>
+        </div>
+        <div class="dh-contact-field dh-contact-wide">
+          <label for="dh-contact-subject">Subject</label>
+          <input id="dh-contact-subject" name="subject" type="text" placeholder="A new website" aria-describedby="dh-contact-subject-note" />
+          <small id="dh-contact-subject-note" aria-live="polite"></small>
+        </div>
+        <div class="dh-contact-field dh-contact-wide">
+          <label for="dh-contact-message">Message <span class="dh-contact-count">0 / 500</span></label>
+          <textarea id="dh-contact-message" name="message" rows="4" maxlength="500" placeholder="What are you working on?" aria-describedby="dh-contact-message-note"></textarea>
+          <small id="dh-contact-message-note" aria-live="polite"></small>
+        </div>
+      </div>
+      <div class="dh-contact-foot">
+        <p>We only use this to reply to you.</p>
+        <button class="dh-contact-send" type="submit"><i aria-hidden="true"></i><span>Send message</span></button>
+      </div>
+    </div>
+    <div class="dh-contact-done" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm3.7 6.3a.9.9 0 0 0-1.3-1.2L9 10.700 7.600 9.300a.9.9 0 0 0-1.300 1.300l2.100 2a.9.9 0 0 0 1.300 0l4-4.300Z" fill-rule="evenodd" /></svg>
+      <h2 tabindex="-1">Message sent</h2>
+      <p>Thanks, <span data-fill="name">Maya</span>. We will reply to <span data-fill="email">name@example.com</span> within one working day.</p>
+      <button class="dh-contact-again" type="button">Send another message</button>
+    </div>
+  </form>
+</section>`,
+    css: `/* A contact form on a raised card under a dithered band of the accent. Each
+   field checks itself when you leave it, and the card shows a confirmation in
+   place once the message is sent. */
+.dh-contact {
+  container: dh-contact / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 440px);
+  justify-content: center;
+  padding: 56px 20px;
+  background: var(--dh-bg, #f7f7f6);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.dh-contact *,
+.dh-contact *::before,
+.dh-contact *::after {
+  box-sizing: border-box;
+}
+
+/* The form and the confirmation share one grid cell, so the card keeps its
+   size when one takes the place of the other. */
+.dh-contact-card {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+}
+
+.dh-contact-top {
+  height: 76px;
+  padding: 18px 20px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #000), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  -webkit-mask-image: linear-gradient(#000 46%, transparent), radial-gradient(circle, #000 1.3px, transparent 1.6px);
+  mask-image: linear-gradient(#000 46%, transparent), radial-gradient(circle, #000 1.3px, transparent 1.6px);
+  -webkit-mask-size: auto, 5px 5px;
+  mask-size: auto, 5px 5px;
+}
+
+.dh-contact-top svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.dh-contact-body,
+.dh-contact-done {
+  grid-area: 2 / 1;
+  min-width: 0;
+}
+
+.dh-contact :is(h2, p) {
+  margin: 0;
+}
+
+.dh-contact h2 {
+  padding: 0 20px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+}
+
+.dh-contact-lead {
+  margin-top: 2px !important;
+  padding: 0 20px;
+  color: var(--dh-muted, #5c5c5c);
+}
+
+.dh-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+  padding: 16px 20px 4px;
+}
+
+.dh-contact-field {
+  display: grid;
+  min-width: 0;
+}
+
+.dh-contact-wide {
+  grid-column: 1 / -1;
+}
+
+.dh-contact-field label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.dh-contact-count {
+  color: var(--dh-faint, #8a8a8a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-contact-field :is(input, textarea) {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--dh-well, #ededeb);
+  color: inherit;
+  font: inherit;
+  outline: none;
+  transition: box-shadow 150ms var(--ease);
+}
+
+.dh-contact-field textarea {
+  display: block;
+  height: auto;
+  min-height: 84px;
+  padding: 6px 10px;
+  resize: vertical;
+}
+
+.dh-contact-field ::placeholder {
+  color: var(--dh-faint, #8a8a8a);
+}
+
+.dh-contact-field :is(input, textarea):focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+
+.dh-contact-field [aria-invalid="true"] {
+  box-shadow: 0 0 0 1px #d92d20;
+}
+
+.dh-contact-field [aria-invalid="true"]:focus-visible {
+  box-shadow:
+    0 0 0 1px #d92d20,
+    0 0 0 3px color-mix(in srgb, #d92d20 30%, transparent);
+}
+
+/* The message line keeps its height when empty, so nothing jumps. */
+.dh-contact-field small {
+  min-height: 16px;
+  margin: 3px 0 4px;
+  color: color-mix(in srgb, #d92d20 82%, var(--dh-fg, #171717));
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* The foot is a quiet strip: a note on the left, the one action on the right. */
+.dh-contact-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 20px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+}
+
+.dh-contact-foot p {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+}
+
+.dh-contact :is(.dh-contact-send, .dh-contact-again) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms var(--ease),
+    opacity 150ms var(--ease);
+}
+
+.dh-contact :is(.dh-contact-send, .dh-contact-again):active {
+  transform: scale(0.97);
+}
+
+.dh-contact :is(.dh-contact-send, .dh-contact-again):focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+
+.dh-contact-send {
+  min-width: 112px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+
+/* While sending, the label gives way to a spinner and "Sending…". */
+.dh-contact-send i {
+  display: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: dh-contact-spin 0.7s linear infinite;
+}
+
+.dh-contact-card[data-state="busy"] .dh-contact-send {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.dh-contact-card[data-state="busy"] .dh-contact-send i {
+  display: block;
+}
+
+.dh-contact-card[data-state="done"] .dh-contact-body {
+  visibility: hidden;
+}
+
+.dh-contact-done {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 0 20px 20px;
+  text-align: center;
+  animation: dh-contact-in 280ms var(--ease) both;
+}
+
+.dh-contact-done[hidden] {
+  display: none;
+}
+
+/* The tick sits in a small tinted tile, like an app icon. */
+.dh-contact-done svg {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #1fa750 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #1fa750 18%, transparent);
+  fill: #1fa750;
+}
+
+.dh-contact-done h2 {
+  outline: none;
+}
+
+.dh-contact-done p {
+  max-width: 300px;
+  color: var(--dh-muted, #5c5c5c);
+}
+
+.dh-contact-done p span {
+  color: var(--dh-fg, #171717);
+  overflow-wrap: anywhere;
+}
+
+.dh-contact-again {
+  margin-top: 16px;
+  background: var(--dh-raised, #fff);
+  color: inherit;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+}
+
+/* In a narrow space the fields stack and grow to a thumb's height. */
+@container dh-contact (max-width: 440px) {
+  .dh-contact {
+    padding: 16px 12px;
+  }
+
+  .dh-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dh-contact-field :is(input, textarea) {
+    font-size: 16px;
+  }
+
+  .dh-contact-field input,
+  .dh-contact :is(.dh-contact-send, .dh-contact-again) {
+    height: 44px;
+  }
+
+  .dh-contact-foot {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 12px 20px;
+    text-align: center;
+  }
+}
+
+@keyframes dh-contact-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes dh-contact-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-contact-done {
+    animation: dh-contact-fade 200ms both;
+  }
+
+  .dh-contact :is(.dh-contact-send, .dh-contact-again) {
+    transition: none;
+  }
+}
+
+@keyframes dh-contact-fade {
+  from {
+    opacity: 0;
+  }
+}`,
+    js: `/* Each field is checked when you leave it and again when you send. Nothing is
+   sent anywhere: the send is faked with a short wait, so put your own request
+   where the timer is. */
+document.querySelectorAll(".dh-contact-card").forEach((form) => {
+  const fields = [...form.querySelectorAll(".dh-contact-field")];
+  const body = form.querySelector(".dh-contact-body");
+  const done = form.querySelector(".dh-contact-done");
+  const send = form.querySelector(".dh-contact-send span");
+  const message = form.elements.message;
+  const count = form.querySelector(".dh-contact-count");
+
+  const rules = {
+    name: (value) => (value ? "" : "Enter your name."),
+    email: (value) => {
+      if (!value) return "Enter your email.";
+      return /^[^ @]+@[^ @]+[.][^ @]+$/.test(value) ? "" : "That email looks incomplete.";
+    },
+    subject: (value) => (value ? "" : "Add a subject."),
+    message: (value) => {
+      if (!value) return "Write a short message.";
+      return value.length < 10 ? "Add a little more detail." : "";
+    },
+  };
+
+  const check = (field) => {
+    const input = field.querySelector("input, textarea");
+    const problem = rules[input.name](input.value.trim());
+    field.querySelector("small").textContent = problem;
+    input.setAttribute("aria-invalid", String(Boolean(problem)));
+    return !problem;
+  };
+
+  fields.forEach((field) => {
+    const input = field.querySelector("input, textarea");
+    input.addEventListener("blur", () => check(field));
+    /* A field already marked wrong clears as soon as it is put right. */
+    input.addEventListener("input", () => {
+      if (input.getAttribute("aria-invalid") === "true") check(field);
+    });
+  });
+
+  message.addEventListener("input", () => {
+    count.textContent = message.value.length + " / " + message.maxLength;
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (form.dataset.state) return;
+    const wrong = fields.filter((field) => !check(field));
+    if (wrong.length) {
+      wrong[0].querySelector("input, textarea").focus();
+      return;
+    }
+    form.dataset.state = "busy";
+    send.textContent = "Sending…";
+    setTimeout(() => {
+      done.querySelector('[data-fill="name"]').textContent = form.elements.name.value.trim().split(" ")[0];
+      done.querySelector('[data-fill="email"]').textContent = form.elements.email.value.trim();
+      form.dataset.state = "done";
+      send.textContent = "Send message";
+      body.inert = true;
+      done.hidden = false;
+      done.querySelector("h2").focus();
+    }, 900);
+  });
+
+  form.querySelector(".dh-contact-again").addEventListener("click", () => {
+    form.reset();
+    count.textContent = "0 / " + message.maxLength;
+    delete form.dataset.state;
+    body.inert = false;
+    done.hidden = true;
+    form.elements.name.focus();
+  });
+});`,
+    react: `import { useId, useRef, useState } from "react";
+import "./contact-form.css";
+
+/* A contact form on a raised card. Each field checks itself when you leave it,
+   and the card shows a confirmation in place once the message is sent.
+
+   <ContactForm onSend={(values) => fetch("/api/contact", { method: "POST", body: JSON.stringify(values) })} /> */
+const rules = {
+  name: (value) => (value ? "" : "Enter your name."),
+  email: (value) => {
+    if (!value) return "Enter your email.";
+    return /^[^ @]+@[^ @]+[.][^ @]+$/.test(value) ? "" : "That email looks incomplete.";
+  },
+  subject: (value) => (value ? "" : "Add a subject."),
+  message: (value) => {
+    if (!value) return "Write a short message.";
+    return value.length < 10 ? "Add a little more detail." : "";
+  },
+};
+
+const empty = { name: "", email: "", subject: "", message: "" };
+
+/* With no onSend, the send is faked with a short wait. */
+const pretend = () => new Promise((resolve) => setTimeout(resolve, 900));
+
+export function ContactForm({
+  title = "Get in touch",
+  lead = "Tell us what you need and we will reply within one working day.",
+  note = "We only use this to reply to you.",
+  limit = 500,
+  onSend = pretend,
+}) {
+  const id = useId();
+  const form = useRef(null);
+  const heading = useRef(null);
+  const [values, setValues] = useState(empty);
+  const [problems, setProblems] = useState({});
+  const [state, setState] = useState("");
+
+  const check = (name) => {
+    const problem = rules[name](values[name].trim());
+    setProblems((now) => ({ ...now, [name]: problem }));
+    return !problem;
+  };
+
+  const change = (event) => {
+    const { name, value } = event.target;
+    setValues((now) => ({ ...now, [name]: value }));
+    /* A field already marked wrong clears as soon as it is put right. */
+    if (problems[name]) setProblems((now) => ({ ...now, [name]: rules[name](value.trim()) }));
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (state) return;
+    const wrong = Object.keys(rules).filter((name) => !check(name));
+    if (wrong.length) {
+      form.current.elements[wrong[0]].focus();
+      return;
+    }
+    setState("busy");
+    await onSend(values);
+    setState("done");
+    requestAnimationFrame(() => heading.current && heading.current.focus());
+  };
+
+  const again = () => {
+    setValues(empty);
+    setProblems({});
+    setState("");
+    requestAnimationFrame(() => form.current.elements.name.focus());
+  };
+
+  const field = (name, label, props) => ({
+    label: { htmlFor: id + name, children: label },
+    input: {
+      id: id + name,
+      name,
+      value: values[name],
+      onChange: change,
+      onBlur: () => check(name),
+      "aria-invalid": name in problems ? Boolean(problems[name]) : undefined,
+      "aria-describedby": id + name + "note",
+      ...props,
+    },
+    note: { id: id + name + "note", "aria-live": "polite", children: problems[name] },
+  });
+
+  const name = field("name", "Name", { type: "text", autoComplete: "name", placeholder: "Maya Okafor" });
+  const email = field("email", "Email", { type: "email", autoComplete: "email", placeholder: "name@example.com" });
+  const subject = field("subject", "Subject", { type: "text", placeholder: "A new website" });
+  const message = field("message", "Message", { rows: 4, maxLength: limit, placeholder: "What are you working on?" });
+
+  return (
+    <section className="dh-contact">
+      <form className="dh-contact-card" noValidate ref={form} data-state={state || undefined} onSubmit={submit}>
+        <div className="dh-contact-top">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3.500 4A2.500 2.500 0 0 0 1 6.500v.4l8.300 4.400a1.500 1.500 0 0 0 1.400 0L19 6.900v-.4A2.500 2.500 0 0 0 16.500 4h-13ZM19 8.600l-7.600 4a3 3 0 0 1-2.800 0L1 8.600v4.900A2.500 2.500 0 0 0 3.500 16h13a2.500 2.500 0 0 0 2.500-2.500V8.600Z" />
+          </svg>
+        </div>
+        <div className="dh-contact-body" inert={state === "done" ? "" : undefined}>
+          <h2>{title}</h2>
+          <p className="dh-contact-lead">{lead}</p>
+          <div className="dh-contact-grid">
+            <div className="dh-contact-field">
+              <label {...name.label} />
+              <input {...name.input} />
+              <small {...name.note} />
+            </div>
+            <div className="dh-contact-field">
+              <label {...email.label} />
+              <input {...email.input} />
+              <small {...email.note} />
+            </div>
+            <div className="dh-contact-field dh-contact-wide">
+              <label {...subject.label} />
+              <input {...subject.input} />
+              <small {...subject.note} />
+            </div>
+            <div className="dh-contact-field dh-contact-wide">
+              <label htmlFor={message.label.htmlFor}>
+                Message{" "}
+                <span className="dh-contact-count">
+                  {values.message.length} / {limit}
+                </span>
+              </label>
+              <textarea {...message.input} />
+              <small {...message.note} />
+            </div>
+          </div>
+          <div className="dh-contact-foot">
+            <p>{note}</p>
+            <button className="dh-contact-send" type="submit">
+              <i aria-hidden="true" />
+              <span>{state === "busy" ? "Sending…" : "Send message"}</span>
+            </button>
+          </div>
+        </div>
+        {state === "done" && (
+          <div className="dh-contact-done">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm3.7 6.3a.9.9 0 0 0-1.3-1.2L9 10.700 7.600 9.300a.9.9 0 0 0-1.300 1.300l2.100 2a.9.9 0 0 0 1.300 0l4-4.300Z"
+                fillRule="evenodd"
+              />
+            </svg>
+            <h2 tabIndex={-1} ref={heading}>
+              Message sent
+            </h2>
+            <p>
+              Thanks, <span>{values.name.trim().split(" ")[0]}</span>. We will reply to <span>{values.email.trim()}</span> within one
+              working day.
+            </p>
+            <button className="dh-contact-again" type="button" onClick={again}>
+              Send another message
+            </button>
+          </div>
+        )}
+      </form>
+    </section>
+  );
+}
+
+export function Example() {
+  return <ContactForm />;
+}`,
+  },
+  {
+    slug: 'stepper',
+    name: 'Stepper',
+    group: 'Status',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'The steps of a longer flow: a tick for the ones done, a ring around the one you are on and a quiet number for the rest. The line between two steps fills as you move on.',
+    hasAccent: true,
+    html: `<section class="dh-stepper-card">
+  <ol class="dh-stepper" aria-label="Progress">
+    <li data-state="done">
+      <i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.500 6.300 5 8.700l4.500-5.200" /></svg></i>
+      <span>Services <small>Completed</small></span>
+    </li>
+    <li data-state="done">
+      <i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.500 6.300 5 8.700l4.500-5.200" /></svg></i>
+      <span>Budget <small>Completed</small></span>
+    </li>
+    <li data-state="active" aria-current="step">
+      <i>3</i>
+      <span>Timeline <small>Current step</small></span>
+    </li>
+    <li>
+      <i>4</i>
+      <span>Details <small>Up next</small></span>
+    </li>
+  </ol>
+  <div>
+    <h3>When should we start?</h3>
+    <p>Pick a rough date. We confirm the exact week once the brief is agreed.</p>
+  </div>
+  <footer>
+    <button type="button">Back</button>
+    <button type="button">Continue</button>
+  </footer>
+</section>`,
+    css: `/* The steps of a longer flow, shown at the top of a small card: a glossy tick
+   for the steps done, an accent ring around the one you are on and a quiet
+   number for the rest. The line between two steps fills as you move on. */
+.dh-stepper {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  container: dh-stepper / inline-size;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--dh-fg, #171717);
+  font-size: 13px;
+  line-height: 20px;
+}
+.dh-stepper li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--dh-faint, #8a8a8a);
+  white-space: nowrap;
+}
+.dh-stepper li:last-child {
+  flex: none;
+}
+/* The line to the next step. */
+.dh-stepper li:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  min-width: 12px;
+  height: 1.5px;
+  margin-right: 8px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--accent) 50%, color-mix(in srgb, var(--dh-fg, #171717) 12%, transparent) 0) 100% 0 / 200% 100%;
+  transition: background-position 400ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-stepper li[data-state="done"]::after {
+  background-position: 0 0;
+}
+.dh-stepper i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--dh-well, #ededeb);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+  transition:
+    background-color 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-stepper svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: var(--dh-on-accent, #fff);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dh-stepper span {
+  overflow: hidden;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+}
+/* The state in words, for screen readers only. */
+.dh-stepper small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.dh-stepper li[data-state="done"] {
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-stepper li[data-state="done"] i {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+.dh-stepper li[data-state="active"] {
+  color: var(--dh-fg, #171717);
+}
+.dh-stepper li[data-state="active"] i {
+  background: var(--dh-raised, #fff);
+  color: color-mix(in srgb, var(--accent) 85%, var(--dh-fg, #171717));
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+/* In a narrow space only the step you are on keeps its name. */
+@container dh-stepper (max-width: 380px) {
+  .dh-stepper li:not([data-state="active"]) span {
+    display: none;
+  }
+}
+
+/* The card around it in the example. */
+.dh-stepper-card {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  width: 480px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-stepper-card .dh-stepper {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.dh-stepper-card > div {
+  padding: 16px 16px 20px;
+}
+.dh-stepper-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.015em;
+}
+.dh-stepper-card p {
+  margin: 2px 0 0;
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-stepper-card footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+}
+.dh-stepper-card button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dh-raised, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-stepper-card button:last-child {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+.dh-stepper-card button:active {
+  transform: scale(0.97);
+}
+.dh-stepper-card button:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-stepper li::after,
+  .dh-stepper i,
+  .dh-stepper-card button {
+    transition: none;
+  }
+}`,
+    react: `import "./stepper.css";
+
+const words = { done: "Completed", active: "Current step", next: "Up next" };
+
+/* The steps of a longer flow. steps is a list of names, and current is the
+   number of the step the person is on, counting from 0.
+
+   <Stepper steps={["Services", "Budget", "Timeline", "Details"]} current={2} /> */
+export function Stepper({ steps, current, label = "Progress" }) {
+  return (
+    <ol className="dh-stepper" aria-label={label}>
+      {steps.map((step, index) => {
+        const state = index < current ? "done" : index === current ? "active" : "next";
+        return (
+          <li
+            key={step}
+            data-state={state === "next" ? undefined : state}
+            aria-current={state === "active" ? "step" : undefined}
+          >
+            <i>
+              {state === "done" ? (
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M2.500 6.300 5 8.700l4.500-5.200" />
+                </svg>
+              ) : (
+                index + 1
+              )}
+            </i>
+            <span>
+              {step} <small>{words[state]}</small>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function Example() {
+  return (
+    <section className="dh-stepper-card">
+      <Stepper steps={["Services", "Budget", "Timeline", "Details"]} current={2} />
+      <div>
+        <h3>When should we start?</h3>
+        <p>Pick a rough date. We confirm the exact week once the brief is agreed.</p>
+      </div>
+      <footer>
+        <button type="button">Back</button>
+        <button type="button">Continue</button>
+      </footer>
+    </section>
+  );
+}`,
+  },
+  {
+    slug: 'toast',
+    name: 'Toast',
+    group: 'Status',
+    description: 'A short message that rises in at the bottom and leaves by itself, for success, an error or plain news, with room for one action such as Undo.',
+    hasAccent: true,
+    html: `<div class="dh-toast-demo">
+  <div class="dh-toast-card">
+    <header>
+      <h3>Workspace</h3>
+      <em>Draft</em>
+    </header>
+    <label>
+      <span>Name</span>
+      <input type="text" value="Logoipsum studio" />
+    </label>
+    <footer>
+      <button class="dh-toast-btn" type="button" data-kind="info" data-text="Invite sent to Maya Okafor" data-action="Undo">Invite</button>
+      <button class="dh-toast-btn" type="button" data-kind="bad" data-text="Could not publish" data-action="Try again">Publish</button>
+      <button class="dh-toast-btn" type="button" data-tone="primary" data-kind="good" data-text="Changes saved">Save</button>
+    </footer>
+  </div>
+  <div class="dh-toast-area" aria-live="polite">
+    <div class="dh-toast" data-kind="good" role="status">
+      <span>Changes saved</span>
+    </div>
+  </div>
+</div>`,
+    css: `/* A toast: a short message that rises in under what you were doing and leaves
+   by itself. Here a small settings card fires one from each of its buttons.
+   Sizes are in em, 1em to the em at the usual 1.2308em. */
+.dh-toast-demo {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ring: 0 0 0 1px var(--line), 0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  position: relative;
+  width: 23.0769em;
+  max-width: 100%;
+  padding-bottom: 4em;
+  color: var(--dh-fg, #171717);
+  font-size: 0.8125em;
+  line-height: 1.5385em;
+  text-align: left;
+}
+.dh-toast-card {
+  overflow: hidden;
+  border-radius: 0.9231em;
+  background: var(--dh-raised, #fff);
+  box-shadow: var(--ring);
+}
+.dh-toast-card header {
+  display: flex;
+  align-items: center;
+  gap: 0.6154em;
+  padding: 0.9231em 1.2308em 0.7692em;
+}
+.dh-toast-card h3 {
+  margin: 0;
+  font-size: 1.0769em;
+  font-weight: 500;
+  line-height: 1.5385em;
+  letter-spacing: -0.015em;
+}
+.dh-toast-card em {
+  padding: 0.0769em 0.3846em;
+  border-radius: 0.3077em;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: color-mix(in srgb, var(--accent) 80%, var(--dh-fg, #171717));
+  font-size: 0.8462em;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.2308em;
+}
+.dh-toast-card label {
+  display: grid;
+  gap: 0.3846em;
+  padding: 0 1.2308em 1.2308em;
+}
+.dh-toast-card label span {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 0.8462em;
+  line-height: 1.2308em;
+}
+.dh-toast-card input {
+  min-width: 0;
+  height: 2.4615em;
+  padding: 0 0.7692em;
+  border: 0;
+  border-radius: 0.5385em;
+  background: var(--dh-well, #ededeb);
+  color: inherit;
+  font: inherit;
+  outline: none;
+  transition: box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-toast-card input:focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-toast-card footer {
+  display: flex;
+  gap: 0.6154em;
+  padding: 0.7692em 0.9231em;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+}
+.dh-toast-btn {
+  height: 2.1538em;
+  padding: 0 0.7692em;
+  border: 0;
+  border-radius: 0.5385em;
+  background: var(--dh-raised, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: var(--ring);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-toast-btn[data-tone="primary"] {
+  margin-left: auto;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000), 0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+.dh-toast-btn:active,
+.dh-toast button:active {
+  transform: scale(0.97);
+}
+.dh-toast-demo button:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 1px;
+}
+
+/* For a real page, make the area position: fixed at the bottom of the window. */
+.dh-toast-area {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.dh-toast {
+  --hue: var(--accent);
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6923em;
+  height: 2.4615em;
+  padding: 0 0.9231em 0 1em;
+  border-radius: 0.7692em;
+  background: var(--dh-fg, #171717);
+  color: var(--dh-bg, #f7f7f6);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: auto;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 24px -12px rgb(0 0 0 / 0.45);
+  animation: dh-toast-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dh-toast::before {
+  content: "";
+  flex: none;
+  width: 0.4615em;
+  height: 0.4615em;
+  border-radius: 50%;
+  background: var(--hue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hue) 32%, transparent);
+}
+.dh-toast[data-kind="good"] {
+  --hue: #1fa750;
+}
+.dh-toast[data-kind="bad"] {
+  --hue: #d92d20;
+}
+.dh-toast:has(button) {
+  padding-right: 0.3077em;
+}
+.dh-toast button {
+  height: 1.8462em;
+  margin-left: 0.1538em;
+  padding: 0 0.6154em;
+  border: 0;
+  border-radius: 0.5385em;
+  background: color-mix(in srgb, var(--dh-bg, #f7f7f6) 16%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-toast[data-leaving] {
+  animation: dh-toast-out 150ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dh-toast button:hover {
+    background: color-mix(in srgb, var(--dh-bg, #f7f7f6) 26%, transparent);
+  }
+}
+@keyframes dh-toast-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(0.6154em) scale(0.97);
+  }
+}
+@keyframes dh-toast-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(0.3077em) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-toast,
+  .dh-toast[data-leaving] {
+    animation: dh-toast-fade 150ms both;
+  }
+  .dh-toast[data-leaving] {
+    animation-direction: reverse;
+  }
+  .dh-toast-btn,
+  .dh-toast button {
+    transition: none;
+  }
+}
+@keyframes dh-toast-fade {
+  from {
+    opacity: 0;
+  }
+}`,
+    js: `/* Each button shows one toast. A new toast replaces the one on screen, and a
+   toast leaves after four seconds unless the pointer or keyboard is on it. */
+document.querySelectorAll(".dh-toast-demo").forEach((demo) => {
+  const area = demo.querySelector(".dh-toast-area");
+  let timer;
+
+  const leave = (toast) => {
+    if (!toast || toast.hasAttribute("data-leaving")) return;
+    toast.setAttribute("data-leaving", "");
+    setTimeout(() => toast.remove(), 150);
+  };
+
+  const wait = (toast) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => leave(toast), 4000);
+  };
+
+  const show = ({ kind, text, action }) => {
+    area.querySelectorAll(".dh-toast").forEach(leave);
+    const toast = document.createElement("div");
+    toast.className = "dh-toast";
+    toast.dataset.kind = kind;
+    toast.setAttribute("role", kind === "bad" ? "alert" : "status");
+    const words = document.createElement("span");
+    words.textContent = text;
+    toast.append(words);
+    if (action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = action;
+      button.addEventListener("click", () => leave(toast));
+      toast.append(button);
+    }
+    toast.addEventListener("pointerenter", () => clearTimeout(timer));
+    toast.addEventListener("pointerleave", () => wait(toast));
+    toast.addEventListener("focusin", () => clearTimeout(timer));
+    toast.addEventListener("focusout", () => wait(toast));
+    area.append(toast);
+    wait(toast);
+  };
+
+  demo.querySelectorAll(".dh-toast-btn").forEach((button) => {
+    button.addEventListener("click", () => show(button.dataset));
+  });
+});`,
+    react: `import { useEffect, useState } from "react";
+import "./toast.css";
+
+/* One toast. It calls onDone after four seconds, unless the pointer or the
+   keyboard is on it.
+
+   <Toast kind="bad" action="Try again" onAction={retry} onDone={clear}>Could not save</Toast> */
+export function Toast({ kind = "info", action, onAction, onDone, children }) {
+  const [held, setHeld] = useState(false);
+
+  useEffect(() => {
+    if (held || !onDone) return;
+    const timer = setTimeout(onDone, 4000);
+    return () => clearTimeout(timer);
+  }, [held, onDone]);
+
+  return (
+    <div
+      className="dh-toast"
+      data-kind={kind}
+      role={kind === "bad" ? "alert" : "status"}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      <span>{children}</span>
+      {action && (
+        <button type="button" onClick={onAction}>
+          {action}
+        </button>
+      )}
+    </div>
+  );
+}
+
+const samples = [
+  { label: "Invite", kind: "info", text: "Invite sent to Maya Okafor", action: "Undo" },
+  { label: "Publish", kind: "bad", text: "Could not publish", action: "Try again" },
+  { label: "Save", kind: "good", text: "Changes saved", tone: "primary" },
+];
+
+export function Example() {
+  const [toast, setToast] = useState({ id: 0, kind: "good", text: "Changes saved", stay: true });
+  const clear = () => setToast(null);
+
+  return (
+    <div className="dh-toast-demo">
+      <div className="dh-toast-card">
+        <header>
+          <h3>Workspace</h3>
+          <em>Draft</em>
+        </header>
+        <label>
+          <span>Name</span>
+          <input type="text" defaultValue="Logoipsum studio" />
+        </label>
+        <footer>
+          {samples.map((sample) => (
+            <button
+              className="dh-toast-btn"
+              type="button"
+              data-tone={sample.tone}
+              key={sample.label}
+              onClick={() => setToast({ ...sample, id: Date.now() })}
+            >
+              {sample.label}
+            </button>
+          ))}
+        </footer>
+      </div>
+      <div className="dh-toast-area" aria-live="polite">
+        {toast && (
+          <Toast
+            key={toast.id}
+            kind={toast.kind}
+            action={toast.action}
+            onAction={clear}
+            onDone={toast.stay ? undefined : clear}
+          >
+            {toast.text}
+          </Toast>
+        )}
+      </div>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'alert',
+    name: 'Alert',
+    group: 'Status',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'A banner that sits in the page with a title, a line of text and room for one action, marked and faintly tinted for success, a warning, an error or plain news. The cross dismisses it.',
+    hasAccent: true,
+    html: `<div class="dh-alert-stack">
+  <div class="dh-alert" data-kind="good" role="status">
+    <div>
+      <strong>Payment received</strong>
+      <p>Invoice 1042 is paid. Your receipt is on its way.</p>
+    </div>
+    <button type="button" aria-label="Dismiss">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+    </button>
+  </div>
+  <div class="dh-alert" data-kind="warn" role="status">
+    <div>
+      <strong>Your trial ends in 3 days</strong>
+      <p>Add a card to keep your projects.</p>
+    </div>
+    <a href="#">Add a card</a>
+    <button type="button" aria-label="Dismiss">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+    </button>
+  </div>
+  <div class="dh-alert" data-kind="bad" role="alert">
+    <div>
+      <strong>We could not reach your domain</strong>
+      <p>Check the DNS records for example.com.</p>
+    </div>
+    <a href="#">Try again</a>
+  </div>
+  <div class="dh-alert" data-kind="info" role="status">
+    <div>
+      <strong>A new version is ready</strong>
+      <p>Reload the page to get it.</p>
+    </div>
+    <a href="#">Reload</a>
+    <button type="button" aria-label="Dismiss">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+    </button>
+  </div>
+</div>`,
+    css: `/* An alert: a banner that sits in the page, with a title, a line of text, room
+   for one action and a cross to dismiss it. The bar and the faint tint take
+   the colour of its kind: good, warn, bad or info (the accent). */
+.dh-alert-stack {
+  display: grid;
+  gap: 8px;
+  width: 440px;
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-alert {
+  --hue: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 22px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--hue) 5%, var(--dh-raised, #fff));
+  color: var(--dh-fg, #171717);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--hue) 16%, var(--line)),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  animation: dh-alert-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dh-alert::before {
+  content: "";
+  position: absolute;
+  inset: 10px auto 10px 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--hue);
+}
+.dh-alert[data-kind="good"] {
+  --hue: #1fa750;
+}
+.dh-alert[data-kind="warn"] {
+  --hue: #e39b0b;
+}
+.dh-alert[data-kind="bad"] {
+  --hue: #d92d20;
+}
+.dh-alert > div {
+  flex: 1;
+  min-width: 0;
+}
+.dh-alert strong {
+  display: block;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.dh-alert p {
+  margin: 0;
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-alert > a {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--dh-raised, #fff);
+  color: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-alert > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--dh-faint, #8a8a8a);
+  cursor: pointer;
+  transition:
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-alert svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.dh-alert > a:active,
+.dh-alert > button:active {
+  transform: scale(0.96);
+}
+.dh-alert :is(a, button):focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 1px;
+}
+.dh-alert[data-leaving] {
+  animation: dh-alert-out 150ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dh-alert > button:hover {
+    background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+    color: var(--dh-fg, #171717);
+  }
+}
+@keyframes dh-alert-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-4px);
+  }
+}
+@keyframes dh-alert-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-alert,
+  .dh-alert[data-leaving] {
+    animation: none;
+  }
+  .dh-alert > a,
+  .dh-alert > button {
+    transition: none;
+  }
+}`,
+    js: `/* The cross fades its alert out, then takes it off the page. */
+document.querySelectorAll(".dh-alert > button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const alert = button.closest(".dh-alert");
+    alert.setAttribute("data-leaving", "");
+    setTimeout(() => alert.remove(), 150);
+  });
+});`,
+    react: `import { useState } from "react";
+import "./alert.css";
+
+/* An inline banner. kind is "good", "warn", "bad" or "info". Give it an action
+   to show a small button, and onDismiss to show the cross.
+
+   <Alert kind="warn" title="Your trial ends in 3 days" action="Add a card" href="/billing" onDismiss={hide}>Add a card to keep your projects.</Alert> */
+export function Alert({ kind = "info", title, action, href = "#", onDismiss, children }) {
+  return (
+    <div className="dh-alert" data-kind={kind} role={kind === "bad" ? "alert" : "status"}>
+      <div>
+        <strong>{title}</strong>
+        <p>{children}</p>
+      </div>
+      {action && <a href={href}>{action}</a>}
+      {onDismiss && (
+        <button type="button" aria-label="Dismiss" onClick={onDismiss}>
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3 3l6 6M9 3l-6 6" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function Example() {
+  const [hidden, setHidden] = useState([]);
+  const hide = (name) => () => setHidden((list) => [...list, name]);
+  const shown = (name) => !hidden.includes(name);
+
+  return (
+    <div className="dh-alert-stack">
+      {shown("paid") && (
+        <Alert kind="good" title="Payment received" onDismiss={hide("paid")}>
+          Invoice 1042 is paid. Your receipt is on its way.
+        </Alert>
+      )}
+      {shown("trial") && (
+        <Alert kind="warn" title="Your trial ends in 3 days" action="Add a card" onDismiss={hide("trial")}>
+          Add a card to keep your projects.
+        </Alert>
+      )}
+      <Alert kind="bad" title="We could not reach your domain" action="Try again">
+        Check the DNS records for example.com.
+      </Alert>
+      {shown("version") && (
+        <Alert kind="info" title="A new version is ready" action="Reload" onDismiss={hide("version")}>
+          Reload the page to get it.
+        </Alert>
+      )}
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'tooltip',
+    name: 'Tooltip and popover',
+    group: 'Controls',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'A small toolbar with both: a dark hint that shows on hover and on keyboard focus, and a floating card that opens on a click and closes on Escape or a click outside.',
+    hasAccent: true,
+    html: `<div class="dh-tip-demo">
+  <div class="dh-tip-bar">
+    <i aria-hidden="true"></i>
+    <p><b>Q4 launch plan</b><span>Edited 2 minutes ago</span></p>
+    <span class="dh-tip" data-peek>
+      <button class="dh-tip-btn" type="button" data-icon aria-label="Copy link" aria-describedby="dh-tip-copy">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.500 2A2.500 2.500 0 0 0 5 4.500V5h6.500A3.500 3.500 0 0 1 15 8.500V15h.500a2.500 2.500 0 0 0 2.500-2.500v-8A2.500 2.500 0 0 0 15.500 2h-8Z" /><path d="M2 8.500A2.500 2.500 0 0 1 4.500 6h7A2.500 2.500 0 0 1 14 8.500v7a2.500 2.500 0 0 1-2.500 2.500h-7A2.500 2.500 0 0 1 2 15.500v-7Z" /></svg>
+      </button>
+      <span class="dh-tip-bubble" role="tooltip" id="dh-tip-copy">Copy link <kbd>C</kbd></span>
+    </span>
+    <span class="dh-pop">
+      <button class="dh-tip-btn" type="button" data-tone="primary" aria-expanded="true" aria-controls="dh-pop-share">Share</button>
+      <div class="dh-pop-panel" id="dh-pop-share" role="dialog" aria-label="Share this page" data-open>
+        <strong>Share this page</strong>
+        <p>Send the link to anyone who should see it.</p>
+        <div class="dh-pop-row">
+          <input type="text" value="example.com/q4-plan" readonly aria-label="Link" />
+          <button class="dh-pop-copy" type="button">Copy</button>
+        </div>
+        <footer>Anyone with the link <em>Can view</em></footer>
+      </div>
+    </span>
+  </div>
+</div>`,
+    css: `/* A tooltip and a popover on one small toolbar. The tooltip is a dark hint
+   that shows on hover and on keyboard focus, with no script. The popover is a
+   floating card that opens on a click. */
+.dh-tip-demo {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ring: 0 0 0 1px var(--line), 0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  width: 400px;
+  max-width: 100%;
+  padding: 36px 0 180px;
+  color: var(--dh-fg, #171717);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-tip-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 12px;
+  background: var(--dh-raised, #fff);
+  box-shadow: var(--ring);
+}
+/* The page's picture: a small accent tile that thins out into dots. */
+.dh-tip-bar > i {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #000), var(--accent));
+  -webkit-mask-image: linear-gradient(#000 30%, transparent), radial-gradient(circle, #000 1.1px, transparent 1.4px);
+  mask-image: linear-gradient(#000 30%, transparent), radial-gradient(circle, #000 1.1px, transparent 1.4px);
+  -webkit-mask-size: auto, 4px 4px;
+  mask-size: auto, 4px 4px;
+}
+.dh-tip-bar > p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 2px;
+}
+.dh-tip-bar b {
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-tip-bar p span {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+  line-height: 16px;
+}
+.dh-tip,
+.dh-pop {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.dh-tip-btn,
+.dh-pop-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dh-raised, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: var(--ring);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-tip-btn[data-icon] {
+  width: 32px;
+  padding: 0;
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-tip-btn[data-tone="primary"] {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+.dh-tip-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.dh-tip-btn:active,
+.dh-pop-copy:active {
+  transform: scale(0.97);
+}
+.dh-tip-demo :is(button, input):focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 1px;
+}
+
+/* The tooltip sits above its button and never takes the pointer. */
+.dh-tip-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 4px 0 8px;
+  border-radius: 7px;
+  background: var(--dh-fg, #171717);
+  color: var(--dh-bg, #f7f7f6);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(2px) scale(0.97);
+  transform-origin: 50% 100%;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 16px -8px rgb(0 0 0 / 0.4);
+  transition:
+    opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-tip-bubble kbd {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dh-bg, #f7f7f6) 18%, transparent);
+  font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+/* data-peek shows the hint before anyone has pointed at the toolbar. */
+.dh-tip:focus-within .dh-tip-bubble,
+.dh-tip[data-peek] .dh-tip-bubble {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition-duration: 150ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dh-tip:hover .dh-tip-bubble {
+    opacity: 1;
+    transform: translateX(-50%);
+    transition-duration: 150ms;
+    transition-delay: 300ms;
+  }
+}
+
+/* The popover hangs from the right edge of its button. */
+.dh-pop-panel {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+  z-index: 1;
+  overflow: hidden;
+  width: 264px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--dh-raised, #fff);
+  box-shadow: var(--ring), 0 14px 28px -14px rgb(0 0 0 / 0.28);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.97);
+  transform-origin: 100% 0;
+  transition:
+    opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s 120ms;
+}
+.dh-pop-panel[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-duration: 150ms, 150ms, 0s;
+  transition-delay: 0s;
+}
+.dh-pop-panel strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dh-pop-panel p {
+  margin: 0 0 10px;
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-pop-row {
+  display: flex;
+  gap: 8px;
+}
+.dh-pop-row input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--dh-well, #ededeb);
+  color: var(--dh-muted, #5c5c5c);
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.dh-pop-copy {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+}
+.dh-pop-panel footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px -12px -12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+  line-height: 16px;
+}
+.dh-pop-panel em {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: color-mix(in srgb, var(--accent) 80%, var(--dh-fg, #171717));
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-tip-bubble,
+  .dh-tip:focus-within .dh-tip-bubble,
+  .dh-tip[data-peek] .dh-tip-bubble {
+    transform: translateX(-50%);
+  }
+  .dh-pop-panel,
+  .dh-pop-panel[data-open] {
+    transform: none;
+  }
+  .dh-tip-btn,
+  .dh-pop-copy {
+    transition: none;
+  }
+}`,
+    js: `/* The tooltip needs no script, apart from hiding the one shown as an example
+   once someone points at the toolbar. The rest opens and closes the popover,
+   and makes its Copy button work. */
+document.querySelectorAll(".dh-tip-demo").forEach((demo) => {
+  demo.addEventListener(
+    "pointerenter",
+    () => demo.querySelectorAll("[data-peek]").forEach((tip) => tip.removeAttribute("data-peek")),
+    { once: true },
+  );
+});
+
+document.querySelectorAll(".dh-pop").forEach((pop) => {
+  const button = pop.querySelector(".dh-tip-btn");
+  const panel = pop.querySelector(".dh-pop-panel");
+  const copy = pop.querySelector(".dh-pop-copy");
+
+  const set = (open) => {
+    panel.toggleAttribute("data-open", open);
+    button.setAttribute("aria-expanded", String(open));
+  };
+
+  button.addEventListener("click", () => {
+    const open = !panel.hasAttribute("data-open");
+    set(open);
+    if (open) panel.querySelector("input").select();
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (!pop.contains(event.target)) set(false);
+  });
+
+  pop.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !panel.hasAttribute("data-open")) return;
+    set(false);
+    button.focus();
+  });
+
+  /* The label changes on the click, before the clipboard answers. */
+  copy.addEventListener("click", () => {
+    copy.textContent = "Copied";
+    const failed = () => (copy.textContent = "Copy failed");
+    try {
+      navigator.clipboard.writeText(panel.querySelector("input").value).catch(failed);
+    } catch {
+      failed();
+    }
+    setTimeout(() => (copy.textContent = "Copy"), 1600);
+  });
+});`,
+    react: `import { cloneElement, useEffect, useId, useRef, useState } from "react";
+import "./tooltip.css";
+
+/* A hint for one control. It shows on hover and on keyboard focus.
+
+   peek shows it without a hover, as an example.
+
+   <Tooltip text="Copy link"><button aria-label="Copy link">…</button></Tooltip> */
+export function Tooltip({ text, keys, peek = false, children }) {
+  const id = useId();
+  return (
+    <span className="dh-tip" data-peek={peek ? "" : undefined}>
+      {cloneElement(children, { "aria-describedby": id })}
+      <span className="dh-tip-bubble" role="tooltip" id={id}>
+        {text} {keys && <kbd>{keys}</kbd>}
+      </span>
+    </span>
+  );
+}
+
+/* A small panel under a button. It closes on Escape or a click outside.
+
+   <Popover label="Share" title="Share this page">…</Popover> */
+export function Popover({ label, title, note, defaultOpen = false, children }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const root = useRef(null);
+  const button = useRef(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (event) => {
+      if (!root.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+
+  const keys = (event) => {
+    if (event.key !== "Escape" || !open) return;
+    setOpen(false);
+    button.current.focus();
+  };
+
+  return (
+    <span className="dh-pop" ref={root} onKeyDown={keys}>
+      <button
+        className="dh-tip-btn"
+        type="button"
+        data-tone="primary"
+        ref={button}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+      >
+        {label}
+      </button>
+      <div className="dh-pop-panel" id={id} role="dialog" aria-label={title} data-open={open ? "" : undefined}>
+        <strong>{title}</strong>
+        {children}
+        {note && <footer>{note}</footer>}
+      </div>
+    </span>
+  );
+}
+
+export function Example() {
+  const link = "example.com/q4-plan";
+  const [label, setLabel] = useState("Copy");
+  const [peek, setPeek] = useState(true);
+
+  /* The label changes on the click, before the clipboard answers. */
+  const copy = () => {
+    setLabel("Copied");
+    const failed = () => setLabel("Copy failed");
+    try {
+      navigator.clipboard.writeText(link).catch(failed);
+    } catch {
+      failed();
+    }
+    setTimeout(() => setLabel("Copy"), 1600);
+  };
+
+  return (
+    <div className="dh-tip-demo" onPointerEnter={() => setPeek(false)}>
+      <div className="dh-tip-bar">
+        <i aria-hidden="true" />
+        <p>
+          <b>Q4 launch plan</b>
+          <span>Edited 2 minutes ago</span>
+        </p>
+        <Tooltip text="Copy link" keys="C" peek={peek}>
+          <button className="dh-tip-btn" type="button" data-icon="" aria-label="Copy link">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M7.500 2A2.500 2.500 0 0 0 5 4.500V5h6.500A3.500 3.500 0 0 1 15 8.500V15h.500a2.500 2.500 0 0 0 2.500-2.500v-8A2.500 2.500 0 0 0 15.500 2h-8Z" />
+              <path d="M2 8.500A2.500 2.500 0 0 1 4.500 6h7A2.500 2.500 0 0 1 14 8.500v7a2.500 2.500 0 0 1-2.500 2.500h-7A2.500 2.500 0 0 1 2 15.500v-7Z" />
+            </svg>
+          </button>
+        </Tooltip>
+        <Popover
+          label="Share"
+          title="Share this page"
+          note={
+            <>
+              Anyone with the link <em>Can view</em>
+            </>
+          }
+          defaultOpen
+        >
+          <p>Send the link to anyone who should see it.</p>
+          <div className="dh-pop-row">
+            <input type="text" value={link} readOnly aria-label="Link" />
+            <button className="dh-pop-copy" type="button" onClick={copy}>
+              {label}
+            </button>
+          </div>
+        </Popover>
+      </div>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'dialog',
+    name: 'Dialog',
+    group: 'Controls',
+    description: 'A modal with a header, content and two actions, plus a small one that asks before deleting, both opened from a project row. It is built on the dialog element, so focus stays inside and Escape closes it, and on a phone it becomes a bottom sheet.',
+    hasAccent: true,
+    html: `<div class="dh-dialog-demo">
+  <div class="dh-dialog-card">
+    <i aria-hidden="true"></i>
+    <p><b>Q4 launch plan</b><span>12 files · Edited 2 days ago</span></p>
+    <button class="dh-dialog-btn" type="button" data-opens="dh-dialog-edit">Rename</button>
+    <button class="dh-dialog-btn" type="button" data-tone="quiet-danger" data-opens="dh-dialog-delete">Delete</button>
+  </div>
+
+  <dialog class="dh-dialog" id="dh-dialog-edit" aria-labelledby="dh-dialog-edit-title">
+    <form method="dialog">
+      <header>
+        <h2 id="dh-dialog-edit-title">Rename project</h2>
+        <p>The new name shows up for everyone on your team.</p>
+      </header>
+      <label>
+        <span>Name</span>
+        <input type="text" value="Q4 launch plan" autofocus />
+      </label>
+      <footer>
+        <button class="dh-dialog-btn" type="button" data-close>Cancel</button>
+        <button class="dh-dialog-btn" type="submit" data-tone="primary">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dh-dialog" id="dh-dialog-delete" data-size="small" role="alertdialog" aria-labelledby="dh-dialog-delete-title" aria-describedby="dh-dialog-delete-text">
+    <form method="dialog">
+      <header>
+        <h2 id="dh-dialog-delete-title">Delete this project?</h2>
+        <p id="dh-dialog-delete-text">Q4 launch plan and its 12 files will be gone for good. This cannot be undone.</p>
+      </header>
+      <footer>
+        <button class="dh-dialog-btn" type="button" data-close autofocus>Cancel</button>
+        <button class="dh-dialog-btn" type="submit" data-tone="danger">Delete project</button>
+      </footer>
+    </form>
+  </dialog>
+</div>`,
+    css: `/* A modal built on the dialog element, so the browser keeps focus inside it
+   and Escape closes it. A project row opens two: one with a field, and a small
+   one that asks before deleting. On a phone it becomes a sheet at the bottom
+   of the screen. Sizes are in em, 1em to the em at the usual 1.2308em. */
+.dh-dialog-demo {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ring: 0 0 0 1px var(--line), 0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  width: 30.7692em;
+  max-width: 100%;
+  color: var(--dh-fg, #171717);
+  font-size: 0.8125em;
+  line-height: 1.5385em;
+  text-align: left;
+}
+.dh-dialog-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6154em;
+  padding: 0.7692em 0.7692em 0.7692em 0.9231em;
+  border-radius: 0.9231em;
+  background: var(--dh-raised, #fff);
+  box-shadow: var(--ring);
+}
+/* The project's picture: a small accent tile that thins out into dots. */
+.dh-dialog-card > i {
+  flex: none;
+  width: 2.4615em;
+  height: 2.4615em;
+  border-radius: 0.6154em;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #000), var(--accent));
+  -webkit-mask-image: linear-gradient(#000 30%, transparent), radial-gradient(circle, #000 0.085em, transparent 0.108em);
+  mask-image: linear-gradient(#000 30%, transparent), radial-gradient(circle, #000 0.085em, transparent 0.108em);
+  -webkit-mask-size: auto, 0.308em 0.308em;
+  mask-size: auto, 0.308em 0.308em;
+}
+.dh-dialog-card > p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 0.1538em;
+}
+.dh-dialog-card b {
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 1.3846em;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-dialog-card span {
+  overflow: hidden;
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 0.9231em;
+  line-height: 1.2308em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-dialog-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 2.4615em;
+  padding: 0 0.9231em;
+  border: 0;
+  border-radius: 0.6154em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: var(--ring);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-dialog-btn[data-tone="quiet-danger"] {
+  color: #d92d20;
+}
+.dh-dialog-btn:is([data-tone="primary"], [data-tone="danger"]) {
+  --fill: var(--accent);
+  background: linear-gradient(color-mix(in srgb, var(--fill) 84%, #fff), var(--fill));
+  color: var(--dh-on-accent, #fff);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px color-mix(in srgb, var(--fill) 78%, #000), 0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+.dh-dialog-btn[data-tone="danger"] {
+  --fill: #d92d20;
+  color: #fff;
+}
+.dh-dialog-btn:active {
+  transform: scale(0.97);
+}
+.dh-dialog-demo :is(button, input):focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 1px;
+}
+
+.dh-dialog {
+  overflow: hidden;
+  width: 29.2308em;
+  max-width: calc(100% - 2.4615em);
+  padding: 0;
+  border: 0;
+  border-radius: 1.0769em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  font-size: 1em;
+  line-height: 1.5385em;
+  text-align: left;
+  box-shadow: var(--ring), 0 14px 28px -14px rgb(0 0 0 / 0.35);
+}
+.dh-dialog[data-size="small"] {
+  width: 26.1538em;
+}
+.dh-dialog[open] {
+  animation: dh-dialog-in 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dh-dialog::backdrop {
+  background: rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: dh-dialog-fade 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dh-dialog[data-closing] {
+  animation: dh-dialog-out 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dh-dialog[data-closing]::backdrop {
+  animation: dh-dialog-fade 200ms cubic-bezier(0.23, 1, 0.32, 1) reverse both;
+}
+.dh-dialog header {
+  padding: 1.0769em 1.2308em 1.0769em;
+}
+.dh-dialog h2 {
+  margin: 0;
+  font-size: 1.0769em;
+  font-weight: 500;
+  line-height: 1.5385em;
+  letter-spacing: -0.015em;
+}
+.dh-dialog p {
+  margin: 0.1538em 0 0;
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-dialog label {
+  display: grid;
+  gap: 0.3846em;
+  padding: 0 1.2308em 1.2308em;
+}
+.dh-dialog label span {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 0.8462em;
+  line-height: 1.2308em;
+}
+.dh-dialog input {
+  min-width: 0;
+  height: 2.4615em;
+  padding: 0 0.7692em;
+  border: 0;
+  border-radius: 0.5385em;
+  background: var(--dh-well, #ededeb);
+  color: inherit;
+  font: inherit;
+  outline: none;
+  transition: box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-dialog-demo .dh-dialog input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-dialog footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6154em;
+  padding: 0.7692em 0.9231em;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+}
+
+/* A sheet on a phone: it rises from the bottom, and the confirm goes on top. */
+@media (max-width: 480px) {
+  .dh-dialog,
+  .dh-dialog[data-size="small"] {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 0;
+    border-radius: 1.0769em 1.0769em 0 0;
+  }
+  .dh-dialog[open] {
+    animation-name: dh-dialog-up;
+    animation-duration: 320ms;
+  }
+  .dh-dialog[data-closing] {
+    animation-name: dh-dialog-down;
+  }
+  .dh-dialog footer {
+    flex-direction: column-reverse;
+    padding: 0.9231em 1.2308em max(0.9231em, env(safe-area-inset-bottom));
+  }
+  .dh-dialog footer .dh-dialog-btn,
+  .dh-dialog input {
+    height: 3.3846em;
+  }
+  .dh-dialog input {
+    font-size: 1rem;
+  }
+}
+
+@keyframes dh-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.9231em) scale(0.98);
+    filter: blur(4px);
+  }
+}
+@keyframes dh-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(0.4615em) scale(0.98);
+    filter: blur(4px);
+  }
+}
+@keyframes dh-dialog-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dh-dialog-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes dh-dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-dialog[open] {
+    animation: dh-dialog-fade 200ms both;
+  }
+  .dh-dialog[data-closing] {
+    animation: dh-dialog-fade 150ms reverse both;
+  }
+  .dh-dialog-btn,
+  .dh-dialog input {
+    transition: none;
+  }
+}`,
+    js: `/* Opens each dialog from its button, and lets it play its way out before it
+   closes. The browser handles the focus trap and gives focus back. */
+document.querySelectorAll(".dh-dialog-demo").forEach((demo) => {
+  const shut = (dialog) => {
+    if (dialog.hasAttribute("data-closing")) return;
+    dialog.setAttribute("data-closing", "");
+    setTimeout(() => {
+      dialog.removeAttribute("data-closing");
+      dialog.close();
+    }, 200);
+  };
+
+  demo.querySelectorAll("[data-opens]").forEach((button) => {
+    button.addEventListener("click", () => demo.querySelector("#" + button.dataset.opens).showModal());
+  });
+
+  demo.querySelectorAll(".dh-dialog").forEach((dialog) => {
+    /* Escape. */
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      shut(dialog);
+    });
+    /* A click on the dimmed page behind it. */
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) shut(dialog);
+    });
+    dialog.querySelectorAll("[data-close]").forEach((button) => {
+      button.addEventListener("click", () => shut(dialog));
+    });
+    /* Save or Delete: do the work here, then close. */
+    dialog.querySelector("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      shut(dialog);
+    });
+  });
+});`,
+    react: `import { useEffect, useId, useRef, useState } from "react";
+import "./dialog.css";
+
+/* A modal on the dialog element. Give it open and onClose; size="small" and
+   danger make the confirmation that asks before deleting.
+
+   <Dialog open={open} onClose={close} title="Rename project" confirm="Save" onConfirm={save}>…</Dialog> */
+export function Dialog({
+  open,
+  onClose,
+  title,
+  text,
+  size,
+  danger = false,
+  cancel = "Cancel",
+  confirm = "Save",
+  onConfirm,
+  children,
+}) {
+  const dialog = useRef(null);
+  const id = useId();
+
+  /* Opening is at once. Closing plays the way out first. */
+  useEffect(() => {
+    const element = dialog.current;
+    if (open) {
+      element.removeAttribute("data-closing");
+      if (!element.open) element.showModal();
+      return;
+    }
+    if (!element.open) return;
+    element.setAttribute("data-closing", "");
+    const timer = setTimeout(() => {
+      element.removeAttribute("data-closing");
+      element.close();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (onConfirm) onConfirm(event);
+    onClose();
+  };
+
+  return (
+    <dialog
+      className="dh-dialog"
+      ref={dialog}
+      data-size={size}
+      role={danger ? "alertdialog" : undefined}
+      aria-labelledby={id + "-title"}
+      aria-describedby={text ? id + "-text" : undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === dialog.current) onClose();
+      }}
+    >
+      <form method="dialog" onSubmit={submit}>
+        <header>
+          <h2 id={id + "-title"}>{title}</h2>
+          {text && <p id={id + "-text"}>{text}</p>}
+        </header>
+        {children}
+        <footer>
+          <button className="dh-dialog-btn" type="button" onClick={onClose}>
+            {cancel}
+          </button>
+          <button className="dh-dialog-btn" type="submit" data-tone={danger ? "danger" : "primary"}>
+            {confirm}
+          </button>
+        </footer>
+      </form>
+    </dialog>
+  );
+}
+
+export function Example() {
+  const [shown, setShown] = useState(null);
+  const close = () => setShown(null);
+
+  return (
+    <div className="dh-dialog-demo">
+      <div className="dh-dialog-card">
+        <i aria-hidden="true" />
+        <p>
+          <b>Q4 launch plan</b>
+          <span>12 files · Edited 2 days ago</span>
+        </p>
+        <button className="dh-dialog-btn" type="button" onClick={() => setShown("edit")}>
+          Rename
+        </button>
+        <button className="dh-dialog-btn" type="button" data-tone="quiet-danger" onClick={() => setShown("delete")}>
+          Delete
+        </button>
+      </div>
+
+      <Dialog
+        open={shown === "edit"}
+        onClose={close}
+        title="Rename project"
+        text="The new name shows up for everyone on your team."
+        confirm="Save"
+      >
+        <label>
+          <span>Name</span>
+          <input type="text" defaultValue="Q4 launch plan" />
+        </label>
+      </Dialog>
+
+      <Dialog
+        open={shown === "delete"}
+        onClose={close}
+        size="small"
+        danger
+        title="Delete this project?"
+        text="Q4 launch plan and its 12 files will be gone for good. This cannot be undone."
+        confirm="Delete project"
+      />
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'drawer',
+    name: 'Drawer',
+    group: 'Controls',
+    description: 'A panel that slides in from the side for filters or settings, opened from a project list. On a narrow screen it becomes a sheet that rises from the bottom, with a handle to close it.',
+    hasAccent: true,
+    html: `<div class="dh-drawer-demo">
+  <div class="dh-drawer-card">
+    <header>
+      <h3>Projects</h3>
+      <button class="dh-drawer-btn" type="button" data-opens="dh-drawer-filters">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.750A.75.750 0 0 1 3.750 5h12.500a.75.750 0 0 1 0 1.500H3.750A.75.750 0 0 1 3 5.750Zm2.500 4.250a.75.750 0 0 1 .75-.75h7.500a.75.750 0 0 1 0 1.500h-7.500A.75.750 0 0 1 5.500 10Zm2.500 4.250a.75.750 0 0 1 .75-.75h2.500a.75.750 0 0 1 0 1.500h-2.500a.75.750 0 0 1-.75-.75Z" /></svg>
+        Filters
+        <em>2</em>
+      </button>
+    </header>
+    <ul>
+      <li><b>Q4 launch plan</b><span>Maya Okafor</span><small data-kind="good">Active</small></li>
+      <li><b>Brand refresh</b><span>Jonas Weber</span><small data-kind="good">Active</small></li>
+      <li><b>Help centre</b><span>Maya Okafor</span><small data-kind="warn">Paused</small></li>
+    </ul>
+  </div>
+
+  <dialog class="dh-drawer" id="dh-drawer-filters" aria-labelledby="dh-drawer-filters-title">
+    <form method="dialog">
+      <button class="dh-drawer-grab" type="button" data-close aria-label="Close"></button>
+      <header>
+        <h2 id="dh-drawer-filters-title" tabindex="-1" autofocus>Filters</h2>
+        <button class="dh-drawer-x" type="button" data-close aria-label="Close">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+        </button>
+      </header>
+      <div class="dh-drawer-body">
+        <fieldset>
+          <legend>Status</legend>
+          <label><input type="checkbox" checked /> Active <small>24</small></label>
+          <label><input type="checkbox" checked /> Paused <small>6</small></label>
+          <label><input type="checkbox" /> Archived <small>112</small></label>
+        </fieldset>
+        <fieldset>
+          <legend>Owner</legend>
+          <label><input type="radio" name="dh-drawer-owner" checked /> Anyone</label>
+          <label><input type="radio" name="dh-drawer-owner" /> Maya Okafor</label>
+          <label><input type="radio" name="dh-drawer-owner" /> My team</label>
+        </fieldset>
+      </div>
+      <footer>
+        <button class="dh-drawer-btn" type="reset">Reset</button>
+        <button class="dh-drawer-btn" type="submit" data-tone="primary">Show results</button>
+      </footer>
+    </form>
+  </dialog>
+</div>`,
+    css: `/* A drawer: a panel that slides in from the side for filters or settings,
+   built on the dialog element so focus stays inside and Escape closes it.
+   A project list opens it. On a narrow screen it becomes a sheet that rises
+   from the bottom, with a handle. Sizes are in em, 1em to the em at the
+   usual 1.2308em. */
+.dh-drawer-demo {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ring: 0 0 0 1px var(--line), 0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  --gloss: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000), 0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+  width: 27.6923em;
+  max-width: 100%;
+  color: var(--dh-fg, #171717);
+  font-size: 0.8125em;
+  line-height: 1.5385em;
+  text-align: left;
+}
+.dh-drawer-card {
+  overflow: hidden;
+  border-radius: 0.9231em;
+  background: var(--dh-raised, #fff);
+  box-shadow: var(--ring);
+}
+.dh-drawer-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7692em 0.7692em 0.7692em 1.2308em;
+}
+.dh-drawer-card h3,
+.dh-drawer h2 {
+  margin: 0;
+  font-size: 1.0769em;
+  font-weight: 500;
+  line-height: 1.5385em;
+  letter-spacing: -0.015em;
+}
+.dh-drawer-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dh-drawer-card li {
+  display: flex;
+  align-items: center;
+  gap: 0.6154em;
+  height: 2.9231em;
+  padding: 0 1.2308em;
+  border-top: 1px solid var(--line);
+}
+.dh-drawer-card b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-drawer-card li span {
+  width: 7.3846em;
+  color: var(--dh-muted, #5c5c5c);
+  white-space: nowrap;
+}
+/* A status is a dot in its colour, then the word. */
+.dh-drawer-card li small {
+  --hue: #1fa750;
+  display: flex;
+  align-items: center;
+  gap: 0.4615em;
+  width: 4.4615em;
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 0.9231em;
+}
+.dh-drawer-card li small::before {
+  content: "";
+  width: 0.4615em;
+  height: 0.4615em;
+  border-radius: 50%;
+  background: var(--hue);
+}
+.dh-drawer-card li small[data-kind="warn"] {
+  --hue: #e39b0b;
+}
+
+.dh-drawer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4615em;
+  height: 2.4615em;
+  padding: 0 0.9231em;
+  border: 0;
+  border-radius: 0.6154em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: var(--ring);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-drawer-card .dh-drawer-btn {
+  height: 2.1538em;
+  padding: 0 0.4615em 0 0.6154em;
+  border-radius: 0.5385em;
+}
+.dh-drawer-btn svg {
+  width: 1.0769em;
+  height: 1.0769em;
+  fill: var(--dh-faint, #8a8a8a);
+}
+.dh-drawer-btn em {
+  min-width: 1.2308em;
+  padding: 0 0.3077em;
+  border-radius: 0.3077em;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: color-mix(in srgb, var(--accent) 80%, var(--dh-fg, #171717));
+  font: 500 0.8462em/1.2308em ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+}
+.dh-drawer-btn[data-tone="primary"] {
+  flex: 1;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  color: var(--dh-on-accent, #fff);
+  box-shadow: var(--gloss);
+}
+.dh-drawer-btn:active,
+.dh-drawer-x:active {
+  transform: scale(0.97);
+}
+.dh-drawer-demo :is(button, input, h2):focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 1px;
+}
+.dh-drawer-demo h2:focus-visible {
+  outline: none;
+}
+
+/* The panel floats a little off the edges of the window. */
+.dh-drawer {
+  inset: 0.6154em 0.6154em 0.6154em auto;
+  overflow: hidden;
+  width: 23.0769em;
+  max-width: calc(100% - 1.2308em);
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1.0769em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  font-size: 1em;
+  line-height: 1.5385em;
+  text-align: left;
+  box-shadow: var(--ring), 0 14px 28px -14px rgb(0 0 0 / 0.35);
+}
+.dh-drawer[open] {
+  animation: dh-drawer-in 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dh-drawer[data-closing] {
+  animation: dh-drawer-out 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dh-drawer::backdrop {
+  background: rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: dh-drawer-fade 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dh-drawer[data-closing]::backdrop {
+  animation: dh-drawer-fade 200ms cubic-bezier(0.23, 1, 0.32, 1) reverse both;
+}
+.dh-drawer form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.dh-drawer header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.0769em 0.9231em 0.9231em 1.2308em;
+}
+.dh-drawer-x {
+  display: grid;
+  place-items: center;
+  width: 1.8462em;
+  height: 1.8462em;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5385em;
+  background: none;
+  color: var(--dh-faint, #8a8a8a);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-drawer-x svg {
+  width: 0.9231em;
+  height: 0.9231em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.dh-drawer-grab {
+  display: none;
+}
+.dh-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+.dh-drawer fieldset {
+  display: grid;
+  gap: 0.1538em;
+  margin: 0;
+  padding: 0.9231em 0.6154em 0.6154em;
+  border: 0;
+}
+.dh-drawer fieldset + fieldset {
+  border-top: 1px solid var(--line);
+}
+.dh-drawer legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.3077em;
+  padding: 0 0.6154em;
+  color: var(--dh-faint, #8a8a8a);
+  font-size: 0.8462em;
+  font-weight: 500;
+  line-height: 1.2308em;
+}
+.dh-drawer label {
+  display: flex;
+  align-items: center;
+  gap: 0.7692em;
+  min-height: 2.4615em;
+  padding: 0 0.6154em;
+  border-radius: 0.6154em;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-drawer label small {
+  margin-left: auto;
+  color: var(--dh-faint, #8a8a8a);
+  font: 0.8462em/1.2308em ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+/* The boxes are wells that fill with the accent when ticked. */
+.dh-drawer input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.2308em;
+  height: 1.2308em;
+  margin: 0;
+  border-radius: 0.3846em;
+  background: var(--dh-well, #ededeb);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-drawer input[type="radio"] {
+  border-radius: 50%;
+}
+.dh-drawer input::before {
+  content: "";
+  width: 0.7692em;
+  height: 0.7692em;
+  background: var(--dh-on-accent, #fff);
+  clip-path: polygon(14% 52%, 26% 40%, 42% 56%, 74% 22%, 86% 34%, 42% 80%);
+  transform: scale(0);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-drawer input[type="radio"]::before {
+  width: 0.4615em;
+  height: 0.4615em;
+  border-radius: 50%;
+  clip-path: none;
+}
+.dh-drawer input:checked {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000), inset 0 1px 0 1px rgb(255 255 255 / 0.25);
+}
+.dh-drawer input:checked::before {
+  transform: none;
+}
+.dh-drawer input:active {
+  transform: scale(0.92);
+}
+.dh-drawer footer {
+  display: flex;
+  gap: 0.6154em;
+  padding: 0.7692em 0.9231em;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, var(--dh-raised, #fff));
+}
+@media (hover: hover) and (pointer: fine) {
+  .dh-drawer label:hover,
+  .dh-drawer-x:hover {
+    background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+  }
+}
+
+/* A sheet on a narrow screen. */
+@media (max-width: 640px) {
+  .dh-drawer {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 85%;
+    border-radius: 1.0769em 1.0769em 0 0;
+  }
+  .dh-drawer[open] {
+    animation-name: dh-drawer-up;
+  }
+  .dh-drawer[data-closing] {
+    animation-name: dh-drawer-down;
+  }
+  .dh-drawer-x {
+    display: none;
+  }
+  /* The handle is small, but the button around it is easy to hit. */
+  .dh-drawer-grab {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: 4.9231em;
+    height: 1.8462em;
+    margin-bottom: -0.7692em;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .dh-drawer-grab::before {
+    content: "";
+    width: 2.7692em;
+    height: 0.3846em;
+    border-radius: 0.2308em;
+    background: var(--dh-raised, #fff);
+    box-shadow: var(--ring);
+  }
+  .dh-drawer label {
+    min-height: 3.3846em;
+  }
+  .dh-drawer footer {
+    flex-direction: column-reverse;
+    padding: 0.9231em 1.2308em max(0.9231em, env(safe-area-inset-bottom));
+  }
+  .dh-drawer footer .dh-drawer-btn {
+    flex: none;
+    height: 3.3846em;
+  }
+}
+
+@keyframes dh-drawer-in {
+  from {
+    transform: translateX(calc(100% + 1.2308em));
+  }
+}
+@keyframes dh-drawer-out {
+  to {
+    transform: translateX(calc(100% + 1.2308em));
+  }
+}
+@keyframes dh-drawer-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dh-drawer-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes dh-drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-drawer[open] {
+    animation: dh-drawer-fade 200ms both;
+  }
+  .dh-drawer[data-closing] {
+    animation: dh-drawer-fade 150ms reverse both;
+  }
+  .dh-drawer-btn,
+  .dh-drawer-x,
+  .dh-drawer label,
+  .dh-drawer input,
+  .dh-drawer input::before {
+    transition: none;
+  }
+}`,
+    js: `/* Opens the drawer from its button, and lets it slide away before it closes.
+   The browser handles the focus trap and gives focus back to the button. */
+document.querySelectorAll(".dh-drawer-demo").forEach((demo) => {
+  const shut = (drawer) => {
+    if (drawer.hasAttribute("data-closing")) return;
+    drawer.setAttribute("data-closing", "");
+    setTimeout(() => {
+      drawer.removeAttribute("data-closing");
+      drawer.close();
+    }, 200);
+  };
+
+  demo.querySelectorAll("[data-opens]").forEach((button) => {
+    button.addEventListener("click", () => demo.querySelector("#" + button.dataset.opens).showModal());
+  });
+
+  demo.querySelectorAll(".dh-drawer").forEach((drawer) => {
+    /* Escape. */
+    drawer.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      shut(drawer);
+    });
+    /* A click on the dimmed page behind it. */
+    drawer.addEventListener("click", (event) => {
+      if (event.target === drawer) shut(drawer);
+    });
+    drawer.querySelectorAll("[data-close]").forEach((button) => {
+      button.addEventListener("click", () => shut(drawer));
+    });
+    /* Show results: read the form here, then close. */
+    drawer.querySelector("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      shut(drawer);
+    });
+  });
+});`,
+    react: `import { useEffect, useId, useRef, useState } from "react";
+import "./drawer.css";
+
+/* A panel that slides in from the right, and from the bottom on a narrow
+   screen. Give it open and onClose; children go in the scrolling middle.
+
+   <Drawer open={open} onClose={close} title="Filters" confirm="Show results" onConfirm={apply}>…</Drawer> */
+export function Drawer({ open, onClose, title, reset = "Reset", confirm = "Show results", onConfirm, children }) {
+  const drawer = useRef(null);
+  const id = useId();
+
+  /* Opening is at once. Closing slides away first. */
+  useEffect(() => {
+    const element = drawer.current;
+    if (open) {
+      element.removeAttribute("data-closing");
+      if (!element.open) element.showModal();
+      /* Focus starts on the title, not on the first button. */
+      element.querySelector("h2").focus();
+      return;
+    }
+    if (!element.open) return;
+    element.setAttribute("data-closing", "");
+    const timer = setTimeout(() => {
+      element.removeAttribute("data-closing");
+      element.close();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (onConfirm) onConfirm(new FormData(event.currentTarget));
+    onClose();
+  };
+
+  return (
+    <dialog
+      className="dh-drawer"
+      ref={drawer}
+      aria-labelledby={id}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === drawer.current) onClose();
+      }}
+    >
+      <form method="dialog" onSubmit={submit}>
+        <button className="dh-drawer-grab" type="button" aria-label="Close" onClick={onClose} />
+        <header>
+          <h2 id={id} tabIndex={-1}>{title}</h2>
+          <button className="dh-drawer-x" type="button" aria-label="Close" onClick={onClose}>
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M3 3l6 6M9 3l-6 6" />
+            </svg>
+          </button>
+        </header>
+        <div className="dh-drawer-body">{children}</div>
+        <footer>
+          <button className="dh-drawer-btn" type="reset">
+            {reset}
+          </button>
+          <button className="dh-drawer-btn" type="submit" data-tone="primary">
+            {confirm}
+          </button>
+        </footer>
+      </form>
+    </dialog>
+  );
+}
+
+const projects = [
+  { name: "Q4 launch plan", owner: "Maya Okafor", status: "Active", kind: "good" },
+  { name: "Brand refresh", owner: "Jonas Weber", status: "Active", kind: "good" },
+  { name: "Help centre", owner: "Maya Okafor", status: "Paused", kind: "warn" },
+];
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="dh-drawer-demo">
+      <div className="dh-drawer-card">
+        <header>
+          <h3>Projects</h3>
+          <button className="dh-drawer-btn" type="button" onClick={() => setOpen(true)}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 5.750A.75.750 0 0 1 3.750 5h12.500a.75.750 0 0 1 0 1.500H3.750A.75.750 0 0 1 3 5.750Zm2.500 4.250a.75.750 0 0 1 .75-.75h7.500a.75.750 0 0 1 0 1.500h-7.500A.75.750 0 0 1 5.500 10Zm2.500 4.250a.75.750 0 0 1 .75-.75h2.500a.75.750 0 0 1 0 1.500h-2.500a.75.750 0 0 1-.75-.75Z" />
+            </svg>
+            Filters
+            <em>2</em>
+          </button>
+        </header>
+        <ul>
+          {projects.map((project) => (
+            <li key={project.name}>
+              <b>{project.name}</b>
+              <span>{project.owner}</span>
+              <small data-kind={project.kind}>{project.status}</small>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <Drawer open={open} onClose={() => setOpen(false)} title="Filters">
+        <fieldset>
+          <legend>Status</legend>
+          <label>
+            <input type="checkbox" name="status" value="active" defaultChecked /> Active <small>24</small>
+          </label>
+          <label>
+            <input type="checkbox" name="status" value="paused" defaultChecked /> Paused <small>6</small>
+          </label>
+          <label>
+            <input type="checkbox" name="status" value="archived" /> Archived <small>112</small>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Owner</legend>
+          <label>
+            <input type="radio" name="owner" value="anyone" defaultChecked /> Anyone
+          </label>
+          <label>
+            <input type="radio" name="owner" value="maya" /> Maya Okafor
+          </label>
+          <label>
+            <input type="radio" name="owner" value="team" /> My team
+          </label>
+        </fieldset>
+      </Drawer>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'tabs',
+    name: 'Tabs',
+    group: 'Controls',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'Tabs in two looks on one project card: a raised pill that slides inside a soft track, and an accent line that slides under the chosen tab. The arrow keys move between them.',
+    hasAccent: true,
+    html: `<div class="dh-tabs-card">
+  <div class="dh-tabs" data-kind="pill">
+    <header>
+      <p><b>Website redesign</b><span>example.com</span></p>
+      <div class="dh-tabs-list" role="tablist" aria-label="Period">
+        <button type="button" role="tab" id="dh-tabs-pill-1" aria-controls="dh-tabs-pill-panel-1" aria-selected="true">Week</button>
+        <button type="button" role="tab" id="dh-tabs-pill-2" aria-controls="dh-tabs-pill-panel-2" aria-selected="false" tabindex="-1">Month</button>
+        <button type="button" role="tab" id="dh-tabs-pill-3" aria-controls="dh-tabs-pill-panel-3" aria-selected="false" tabindex="-1">Year</button>
+        <i class="dh-tabs-mark" aria-hidden="true"></i>
+      </div>
+    </header>
+    <div class="dh-tabs-panel" role="tabpanel" id="dh-tabs-pill-panel-1" aria-labelledby="dh-tabs-pill-1" tabindex="0"><p class="dh-tabs-figure"><b>1,284</b><span>visits this week</span><em>+12%</em></p></div>
+    <div class="dh-tabs-panel" role="tabpanel" id="dh-tabs-pill-panel-2" aria-labelledby="dh-tabs-pill-2" tabindex="0" hidden><p class="dh-tabs-figure"><b>5,902</b><span>visits this month</span><em>+8%</em></p></div>
+    <div class="dh-tabs-panel" role="tabpanel" id="dh-tabs-pill-panel-3" aria-labelledby="dh-tabs-pill-3" tabindex="0" hidden><p class="dh-tabs-figure"><b>61,340</b><span>visits this year</span><em>+31%</em></p></div>
+  </div>
+  <div class="dh-tabs" data-kind="line">
+    <div class="dh-tabs-list" role="tablist" aria-label="Project">
+      <button type="button" role="tab" id="dh-tabs-line-1" aria-controls="dh-tabs-line-panel-1" aria-selected="true">Pages</button>
+      <button type="button" role="tab" id="dh-tabs-line-2" aria-controls="dh-tabs-line-panel-2" aria-selected="false" tabindex="-1">Activity</button>
+      <button type="button" role="tab" id="dh-tabs-line-3" aria-controls="dh-tabs-line-panel-3" aria-selected="false" tabindex="-1">Members</button>
+      <button type="button" role="tab" id="dh-tabs-line-4" aria-controls="dh-tabs-line-panel-4" aria-selected="false" tabindex="-1">Settings</button>
+      <i class="dh-tabs-mark" aria-hidden="true"></i>
+    </div>
+    <div class="dh-tabs-panel" role="tabpanel" id="dh-tabs-line-panel-1" aria-labelledby="dh-tabs-line-1" tabindex="0"><ul class="dh-tabs-rows"><li><span>Home</span><em data-dot="good">Live</em></li><li><span>Pricing</span><em data-dot="warn">In review</em></li><li><span>Journal</span><em data-dot="none">Draft</em></li></ul></div>
+    <div class="dh-tabs-panel" role="tabpanel" id="dh-tabs-line-panel-2" aria-labelledby="dh-tabs-line-2" tabindex="0" hidden><ul class="dh-tabs-rows"><li><span>Maya Okafor changed Home</span><em>2h</em></li><li><span>Sam Jensen left a note on Pricing</span><em>5h</em></li><li><span>Maya Okafor added Journal</span><em>1d</em></li></ul></div>
+    <div class="dh-tabs-panel" role="tabpanel" id="dh-tabs-line-panel-3" aria-labelledby="dh-tabs-line-3" tabindex="0" hidden><ul class="dh-tabs-rows"><li><span>Maya Okafor</span><em>Owner</em></li><li><span>Sam Jensen</span><em>Editor</em></li><li><span>Ella Marsh</span><em>Viewer</em></li></ul></div>
+    <div class="dh-tabs-panel" role="tabpanel" id="dh-tabs-line-panel-4" aria-labelledby="dh-tabs-line-4" tabindex="0" hidden><ul class="dh-tabs-rows"><li><span>Address</span><em>example.com</em></li><li><span>Language</span><em>English</em></li><li><span>Search engines</span><em>Allowed</em></li></ul></div>
+  </div>
+</div>`,
+    css: `/* Tabs in two looks, shown on one project card: a raised pill that slides
+   inside a soft track, and an accent line that slides under the chosen tab.
+   The script sets --x and --w on the list to the chosen tab's place. */
+.dh-tabs-card {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  overflow: hidden;
+  width: min(400px, 100%);
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-tabs-card :is(p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dh-tabs header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 0 16px;
+}
+.dh-tabs header p {
+  display: grid;
+  min-width: 0;
+}
+.dh-tabs header b {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dh-tabs header span {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.dh-tabs-list {
+  position: relative;
+  display: flex;
+}
+.dh-tabs-list button {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: none;
+  color: var(--dh-muted, #5c5c5c);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms var(--ease);
+}
+.dh-tabs-list button[aria-selected="true"] {
+  color: var(--dh-fg, #171717);
+}
+.dh-tabs-list button:focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-tabs-mark {
+  position: absolute;
+  left: 0;
+  width: calc(var(--w, 0) * 1px);
+  opacity: var(--on, 0);
+  pointer-events: none;
+  translate: calc(var(--x, 0) * 1px) 0;
+}
+.dh-tabs-list[data-ready] .dh-tabs-mark {
+  transition:
+    translate 320ms var(--ease),
+    width 320ms var(--ease);
+}
+
+/* The pill: a raised chip in a sunk track. */
+.dh-tabs[data-kind="pill"] .dh-tabs-list {
+  flex: none;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--dh-well, #ededeb);
+}
+.dh-tabs[data-kind="pill"] .dh-tabs-list button {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.dh-tabs[data-kind="pill"] .dh-tabs-mark {
+  top: 2px;
+  bottom: 2px;
+  border-radius: 6px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 14%, transparent);
+}
+
+/* The line: an accent bar on the list's bottom edge. */
+.dh-tabs[data-kind="line"] .dh-tabs-list {
+  gap: 18px;
+  padding: 0 16px;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.dh-tabs[data-kind="line"] .dh-tabs-list button {
+  height: 36px;
+  padding: 0;
+  border-radius: 4px;
+}
+.dh-tabs[data-kind="line"] .dh-tabs-mark {
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+
+.dh-tabs-panel {
+  outline: none;
+  animation: dh-tabs-in 280ms var(--ease);
+}
+.dh-tabs-panel:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-tabs-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 12px 16px 14px !important;
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-tabs-figure b {
+  color: var(--dh-fg, #171717);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.dh-tabs-figure em {
+  align-self: center;
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #1fa750 14%, transparent);
+  color: color-mix(in srgb, #1fa750 70%, var(--dh-fg, #171717));
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 16px;
+}
+.dh-tabs-rows {
+  padding: 4px 0 6px !important;
+}
+.dh-tabs-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 16px;
+  padding: 7px 0;
+}
+.dh-tabs-rows li + li {
+  border-top: 1px solid var(--line);
+}
+.dh-tabs-rows span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-tabs-rows em {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+  font-style: normal;
+}
+.dh-tabs-rows em[data-dot]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dh-faint, #8a8a8a);
+}
+.dh-tabs-rows em[data-dot="good"]::before {
+  background: #1fa750;
+}
+.dh-tabs-rows em[data-dot="warn"]::before {
+  background: #e39b0b;
+}
+
+@keyframes dh-tabs-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-4px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dh-tabs-list button:hover {
+    color: var(--dh-fg, #171717);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-tabs-list[data-ready] .dh-tabs-mark {
+    transition: none;
+  }
+  .dh-tabs-panel {
+    animation: dh-tabs-fade 150ms;
+  }
+}
+@keyframes dh-tabs-fade {
+  from {
+    opacity: 0;
+  }
+}`,
+    js: `/* Choosing a tab shows its panel and slides the mark under it.
+   The arrow keys, Home and End move between tabs. */
+document.querySelectorAll(".dh-tabs").forEach((root) => {
+  const list = root.querySelector(".dh-tabs-list");
+  const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+
+  const place = () => {
+    const tab = tabs.find((item) => item.getAttribute("aria-selected") === "true");
+    list.style.setProperty("--x", tab.offsetLeft);
+    list.style.setProperty("--w", tab.offsetWidth);
+    list.style.setProperty("--on", 1);
+  };
+
+  const choose = (tab) => {
+    tabs.forEach((item) => {
+      const chosen = item === tab;
+      item.setAttribute("aria-selected", String(chosen));
+      item.tabIndex = chosen ? 0 : -1;
+      document.getElementById(item.getAttribute("aria-controls")).hidden = !chosen;
+    });
+    place();
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => choose(tab));
+    tab.addEventListener("keydown", (event) => {
+      const last = tabs.length - 1;
+      const to = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+      if (to === undefined) return;
+      event.preventDefault();
+      tabs[to].focus();
+      choose(tabs[to]);
+    });
+  });
+
+  /* The mark is placed again whenever the list changes size. */
+  new ResizeObserver(place).observe(list);
+  place();
+  requestAnimationFrame(() => requestAnimationFrame(() => list.setAttribute("data-ready", "")));
+});`,
+    react: `import { useEffect, useId, useRef, useState } from "react";
+import "./tabs.css";
+
+/* Tabs with a mark that slides to the chosen one. Anything passed as children
+   sits beside the tabs, in a header row.
+
+   <Tabs kind="pill" label="Period" items={[{ label: "Week", content: <p>1,284 visits</p> }]} /> */
+export function Tabs({ kind = "line", label, items, initial = 0, children }) {
+  const id = useId();
+  const list = useRef(null);
+  const [chosen, setChosen] = useState(initial);
+  const [ready, setReady] = useState(false);
+
+  /* Sets the chosen tab's left edge and width on the list, and again when the list changes size. */
+  useEffect(() => {
+    const place = () => {
+      const tab = list.current.querySelector('[aria-selected="true"]');
+      list.current.style.setProperty("--x", tab.offsetLeft);
+      list.current.style.setProperty("--w", tab.offsetWidth);
+      list.current.style.setProperty("--on", 1);
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(list.current);
+    return () => watch.disconnect();
+  }, [chosen]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const move = (event, index) => {
+    const last = items.length - 1;
+    const to = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    list.current.querySelectorAll('[role="tab"]')[to].focus();
+    setChosen(to);
+  };
+
+  const tabs = (
+    <div className="dh-tabs-list" role="tablist" aria-label={label} ref={list} data-ready={ready ? "" : undefined}>
+      {items.map((item, index) => (
+        <button
+          type="button"
+          role="tab"
+          key={item.label}
+          id={id + "tab" + index}
+          aria-controls={id + "panel" + index}
+          aria-selected={index === chosen}
+          tabIndex={index === chosen ? 0 : -1}
+          onClick={() => setChosen(index)}
+          onKeyDown={(event) => move(event, index)}
+        >
+          {item.label}
+        </button>
+      ))}
+      <i className="dh-tabs-mark" aria-hidden="true" />
+    </div>
+  );
+
+  return (
+    <div className="dh-tabs" data-kind={kind}>
+      {children ? (
+        <header>
+          {children}
+          {tabs}
+        </header>
+      ) : (
+        tabs
+      )}
+      {items.map((item, index) => (
+        <div
+          className="dh-tabs-panel"
+          role="tabpanel"
+          key={item.label}
+          id={id + "panel" + index}
+          aria-labelledby={id + "tab" + index}
+          tabIndex={0}
+          hidden={index !== chosen}
+        >
+          {item.content}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Figure({ value, label, change }) {
+  return (
+    <p className="dh-tabs-figure">
+      <b>{value}</b>
+      <span>{label}</span>
+      <em>{change}</em>
+    </p>
+  );
+}
+
+function Rows({ rows }) {
+  return (
+    <ul className="dh-tabs-rows">
+      {rows.map(([name, value, dot]) => (
+        <li key={name}>
+          <span>{name}</span>
+          <em data-dot={dot}>{value}</em>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Example() {
+  return (
+    <div className="dh-tabs-card">
+      <Tabs
+        kind="pill"
+        label="Period"
+        items={[
+          { label: "Week", content: <Figure value="1,284" label="visits this week" change="+12%" /> },
+          { label: "Month", content: <Figure value="5,902" label="visits this month" change="+8%" /> },
+          { label: "Year", content: <Figure value="61,340" label="visits this year" change="+31%" /> },
+        ]}
+      >
+        <p>
+          <b>Website redesign</b>
+          <span>example.com</span>
+        </p>
+      </Tabs>
+      <Tabs
+        label="Project"
+        items={[
+          { label: "Pages", content: <Rows rows={[["Home", "Live", "good"], ["Pricing", "In review", "warn"], ["Journal", "Draft", "none"]]} /> },
+          { label: "Activity", content: <Rows rows={[["Maya Okafor changed Home", "2h"], ["Sam Jensen left a note on Pricing", "5h"], ["Maya Okafor added Journal", "1d"]]} /> },
+          { label: "Members", content: <Rows rows={[["Maya Okafor", "Owner"], ["Sam Jensen", "Editor"], ["Ella Marsh", "Viewer"]]} /> },
+          { label: "Settings", content: <Rows rows={[["Address", "example.com"], ["Language", "English"], ["Search engines", "Allowed"]]} /> },
+        ]}
+      />
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'breadcrumbs',
+    name: 'Breadcrumbs',
+    group: 'Controls',
+    description: 'A breadcrumb path at the top of a file card. It keeps its first and last levels and folds the rest into a "…" button, which opens the hidden levels as a small menu.',
+    hasAccent: false,
+    html: `<div class="dh-crumbs-card">
+  <nav class="dh-crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="#">Home</a></li>
+      <li class="dh-crumbs-more">
+        <button type="button" aria-label="Show 3 more levels" aria-expanded="false" aria-controls="dh-crumbs-menu">…</button>
+        <ul id="dh-crumbs-menu">
+          <li><a href="#">Clients</a></li>
+          <li><a href="#">Logoipsum</a></li>
+          <li><a href="#">Projects</a></li>
+        </ul>
+      </li>
+      <li><a href="#">Brand refresh</a></li>
+      <li><a href="#" aria-current="page">Logo files</a></li>
+    </ol>
+  </nav>
+  <ul class="dh-crumbs-files">
+    <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.500h4.500V5a1.500 1.500 0 0 0 1.500 1.500h3.500V13a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 13V3A1.500 1.500 0 0 1 4 1.500Zm6 .400 3.100 3.100H10V1.900Z" /></svg><span>logo-mark.svg</span><em>12 KB</em></li>
+    <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.500h4.500V5a1.500 1.500 0 0 0 1.500 1.500h3.500V13a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 13V3A1.500 1.500 0 0 1 4 1.500Zm6 .400 3.100 3.100H10V1.900Z" /></svg><span>logo-wordmark.svg</span><em>18 KB</em></li>
+    <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.500h4.500V5a1.500 1.500 0 0 0 1.500 1.500h3.500V13a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 13V3A1.500 1.500 0 0 1 4 1.500Zm6 .400 3.100 3.100H10V1.900Z" /></svg><span>brand-guide.pdf</span><em>2.4 MB</em></li>
+  </ul>
+  <p class="dh-crumbs-foot">3 files<span>Changed 2 hours ago</span></p>
+</div>`,
+    css: `/* A breadcrumb path at the top of a small file card. It keeps its first and
+   last levels and folds the rest into a "…" button, which opens them as a menu.
+   Sizes are in em, on a base a little under the text around it. */
+.dh-crumbs-card {
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  width: 26em;
+  max-width: 100%;
+  border-radius: 1em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 0.8125em;
+  line-height: 1.54;
+  text-align: left;
+}
+.dh-crumbs-card :is(ol, ul, p) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-crumbs {
+  padding: 0.62em 0.62em 0.62em 0.77em;
+  border-bottom: 1px solid var(--line);
+}
+.dh-crumbs ol {
+  display: flex;
+  align-items: center;
+}
+.dh-crumbs ol > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+/* The slash between levels. */
+.dh-crumbs ol > li + li::before {
+  content: "/";
+  margin: 0 0.15em;
+  color: color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+.dh-crumbs :is(a, button) {
+  border-radius: 0.46em;
+  color: var(--dh-muted, #5c5c5c);
+  font: inherit;
+  text-decoration: none;
+  outline: none;
+  transition:
+    color 150ms var(--ease),
+    background-color 150ms var(--ease);
+}
+.dh-crumbs ol > li > a {
+  overflow: hidden;
+  max-width: 11em;
+  padding: 0.15em 0.46em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-crumbs a[aria-current="page"] {
+  color: var(--dh-fg, #171717);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.dh-crumbs :is(a, button):focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-crumbs button {
+  width: 1.85em;
+  height: 1.54em;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dh-crumbs button:active {
+  transform: scale(0.94);
+}
+.dh-crumbs button[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--dh-fg, #171717) 12%, transparent);
+  color: var(--dh-fg, #171717);
+}
+
+/* The folded levels, opening from the button. */
+.dh-crumbs ul {
+  position: absolute;
+  top: calc(100% + 0.46em);
+  left: 0.9em;
+  z-index: 10;
+  display: grid;
+  gap: 1px;
+  min-width: 10.8em;
+  padding: 0.31em;
+  border-radius: 0.77em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent),
+    0 1.08em 2.15em -1.08em color-mix(in srgb, var(--dh-fg, #171717) 28%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.97);
+  transform-origin: 0 0;
+  transition:
+    opacity 120ms var(--ease),
+    transform 120ms var(--ease),
+    visibility 0s 120ms;
+}
+.dh-crumbs button[aria-expanded="true"] + ul {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-duration: 150ms, 150ms, 0s;
+  transition-delay: 0s;
+}
+.dh-crumbs ul a {
+  display: flex;
+  align-items: center;
+  height: 2.15em;
+  padding: 0 0.62em;
+  color: var(--dh-fg, #171717);
+  white-space: nowrap;
+}
+.dh-crumbs ul a:focus-visible {
+  background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+  box-shadow: none;
+}
+
+/* The folder's files, to give the path somewhere to lead. */
+.dh-crumbs-files {
+  padding: 0.31em !important;
+}
+.dh-crumbs-files li {
+  display: flex;
+  align-items: center;
+  gap: 0.62em;
+  height: 2.46em;
+  padding: 0 0.62em 0 0.46em;
+  border-radius: 0.54em;
+}
+.dh-crumbs-files svg {
+  flex: none;
+  width: 1.08em;
+  height: 1.08em;
+  fill: var(--dh-faint, #8a8a8a);
+}
+.dh-crumbs-files span {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-crumbs-files em,
+.dh-crumbs-foot {
+  color: var(--dh-faint, #8a8a8a);
+  font-size: 0.846em;
+  font-style: normal;
+}
+.dh-crumbs-files em {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.dh-crumbs-foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.73em 1.1em !important;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 1.18em 1.18em;
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, transparent);
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-crumbs-foot span {
+  color: var(--dh-faint, #8a8a8a);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dh-crumbs ol > li > a:hover,
+  .dh-crumbs button:hover {
+    color: var(--dh-fg, #171717);
+  }
+  .dh-crumbs ul a:hover {
+    background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-crumbs ul,
+  .dh-crumbs button:active {
+    transform: none;
+  }
+}`,
+    js: `/* The "…" button opens the folded levels. Escape or a click anywhere else
+   closes them, and the arrow keys move through them. */
+document.querySelectorAll(".dh-crumbs-more").forEach((more) => {
+  const button = more.querySelector("button");
+  const links = Array.from(more.querySelectorAll("ul a"));
+  const set = (open) => button.setAttribute("aria-expanded", String(open));
+
+  button.addEventListener("click", () => set(button.getAttribute("aria-expanded") !== "true"));
+
+  more.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      set(false);
+      button.focus();
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      set(true);
+      const at = links.indexOf(document.activeElement);
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      links[(at + step + links.length) % links.length].focus();
+    }
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (!more.contains(event.target)) set(false);
+  });
+  more.addEventListener("focusout", (event) => {
+    if (!more.contains(event.relatedTarget)) set(false);
+  });
+});`,
+    react: `import { useEffect, useId, useRef, useState } from "react";
+import "./breadcrumbs.css";
+
+/* A breadcrumb path. When there are more than "max" levels, the middle ones
+   fold into a "…" button that opens them as a small menu.
+
+   <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Logo files", href: "/files" }]} /> */
+export function Breadcrumbs({ items, max = 3 }) {
+  const id = useId();
+  const more = useRef(null);
+  const [open, setOpen] = useState(false);
+  const fold = items.length > max;
+  const folded = fold ? items.slice(1, items.length - (max - 1)) : [];
+  const shown = fold ? items.slice(items.length - (max - 1)) : items.slice(1);
+  const last = items[items.length - 1];
+
+  useEffect(() => {
+    const away = (event) => {
+      if (more.current && !more.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, []);
+
+  const keys = (event) => {
+    const links = Array.from(more.current.querySelectorAll("ul a"));
+    if (event.key === "Escape") {
+      setOpen(false);
+      more.current.querySelector("button").focus();
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setOpen(true);
+      const at = links.indexOf(document.activeElement);
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      links[(at + step + links.length) % links.length].focus();
+    }
+  };
+
+  const link = (item) => (
+    <li key={item.label}>
+      <a href={item.href} aria-current={item === last ? "page" : undefined}>
+        {item.label}
+      </a>
+    </li>
+  );
+
+  return (
+    <nav className="dh-crumbs" aria-label="Breadcrumb">
+      <ol>
+        {link(items[0])}
+        {fold && (
+          <li
+            className="dh-crumbs-more"
+            ref={more}
+            onKeyDown={keys}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+            }}
+          >
+            <button
+              type="button"
+              aria-label={"Show " + folded.length + " more levels"}
+              aria-expanded={open}
+              aria-controls={id}
+              onClick={() => setOpen(!open)}
+            >
+              …
+            </button>
+            <ul id={id}>{folded.map(link)}</ul>
+          </li>
+        )}
+        {shown.map(link)}
+      </ol>
+    </nav>
+  );
+}
+
+const file = "M4 1.500h4.500V5a1.500 1.500 0 0 0 1.500 1.500h3.500V13a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 13V3A1.500 1.500 0 0 1 4 1.500Zm6 .400 3.100 3.100H10V1.900Z";
+
+export function Example() {
+  const files = [
+    ["logo-mark.svg", "12 KB"],
+    ["logo-wordmark.svg", "18 KB"],
+    ["brand-guide.pdf", "2.4 MB"],
+  ];
+
+  return (
+    <div className="dh-crumbs-card">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "#" },
+          { label: "Clients", href: "#" },
+          { label: "Logoipsum", href: "#" },
+          { label: "Projects", href: "#" },
+          { label: "Brand refresh", href: "#" },
+          { label: "Logo files", href: "#" },
+        ]}
+      />
+      <ul className="dh-crumbs-files">
+        {files.map(([name, size]) => (
+          <li key={name}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d={file} />
+            </svg>
+            <span>{name}</span>
+            <em>{size}</em>
+          </li>
+        ))}
+      </ul>
+      <p className="dh-crumbs-foot">
+        3 files<span>Changed 2 hours ago</span>
+      </p>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'pagination',
+    name: 'Pagination',
+    group: 'Controls',
+    description: 'Pagination on a small table card: page numbers in a soft track with a raised pill that slides to the current page, previous and next, and a compact "5 of 12" in the header.',
+    hasAccent: false,
+    html: `<div class="dh-pages-card" data-pages>
+  <header>
+    <b>Invoices</b>
+    <nav class="dh-pages" aria-label="Pagination, compact" data-total="12" data-page="5">
+      <button type="button" class="dh-pages-step" data-step="-1" aria-label="Previous page">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.72 3.22a.75.75 0 0 1 1.06 1.06L7.06 8l3.72 3.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25Z" /></svg>
+      </button>
+      <p class="dh-pages-count" aria-live="polite"><b>5</b> of 12</p>
+      <button type="button" class="dh-pages-step" data-step="1" aria-label="Next page">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.28 3.22a.75.75 0 0 0-1.06 1.06L8.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06l4.25-4.25a.75.75 0 0 0 0-1.06L6.28 3.22Z" /></svg>
+      </button>
+    </nav>
+  </header>
+  <ul class="dh-pages-rows">
+    <li><code>INV-1042</code><span>Maya Okafor</span><em>$4,800.00</em></li>
+    <li><code>INV-1041</code><span>Sam Jensen</span><em>$1,250.00</em></li>
+    <li><code>INV-1040</code><span>Ella Marsh</span><em>$980.00</em></li>
+    <li><code>INV-1039</code><span>Logoipsum Inc.</span><em>$3,400.00</em></li>
+  </ul>
+  <footer>
+    <p data-range="4">17 to 20 of 48</p>
+    <nav class="dh-pages" aria-label="Pagination" data-total="12" data-page="5" style="--i: 3">
+      <button type="button" class="dh-pages-step" data-step="-1" aria-label="Previous page">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.72 3.22a.75.75 0 0 1 1.06 1.06L7.06 8l3.72 3.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25Z" /></svg>
+      </button>
+      <div class="dh-pages-list">
+        <i class="dh-pages-mark" aria-hidden="true"></i>
+        <button type="button" aria-label="Page 1">1</button>
+        <button type="button" disabled aria-hidden="true">…</button>
+        <button type="button" aria-label="Page 4">4</button>
+        <button type="button" aria-label="Page 5" aria-current="page">5</button>
+        <button type="button" aria-label="Page 6">6</button>
+        <button type="button" disabled aria-hidden="true">…</button>
+        <button type="button" aria-label="Page 12">12</button>
+      </div>
+      <button type="button" class="dh-pages-step" data-step="1" aria-label="Next page">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.28 3.22a.75.75 0 0 0-1.06 1.06L8.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06l4.25-4.25a.75.75 0 0 0 0-1.06L6.28 3.22Z" /></svg>
+      </button>
+    </nav>
+  </footer>
+</div>`,
+    css: `/* Pagination on a small table card: page numbers in a soft track with a
+   raised pill that slides to the current page, and a compact "5 of 12" in
+   the header. Sizes are in em, on a base a little under the text around it. */
+.dh-pages-card {
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  overflow: hidden;
+  width: 30em;
+  max-width: 100%;
+  border-radius: 1em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 0.8125em;
+  line-height: 1.54;
+  text-align: left;
+}
+.dh-pages-card :is(ul, p) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dh-pages-card > header,
+.dh-pages-card > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9em;
+}
+.dh-pages-card > header {
+  padding: 0.77em 0.77em 0.77em 1.23em;
+}
+.dh-pages-card > header > b {
+  font-size: 1.077em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dh-pages-card > footer {
+  padding: 0.62em 0.77em 0.62em 1.23em;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, transparent);
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 1em;
+}
+.dh-pages-card > footer > p {
+  font-size: 0.846em;
+  white-space: nowrap;
+}
+
+.dh-pages-rows li {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  height: 2.77em;
+  margin: 0 1.23em;
+  border-top: 1px solid var(--line);
+}
+.dh-pages-rows code {
+  color: var(--dh-faint, #8a8a8a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.846em;
+}
+.dh-pages-rows span {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-pages-rows em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-pages {
+  display: flex;
+  align-items: center;
+  gap: 0.46em;
+}
+.dh-pages button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dh-muted, #5c5c5c);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dh-pages button:focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+
+/* Previous and next: small raised buttons. */
+.dh-pages .dh-pages-step {
+  width: 2em;
+  height: 2em;
+  border-radius: 0.54em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  transition:
+    transform 150ms var(--ease),
+    opacity 150ms var(--ease);
+}
+.dh-pages-step svg {
+  width: 0.92em;
+  height: 0.92em;
+  fill: currentColor;
+}
+.dh-pages-step:active {
+  transform: scale(0.94);
+}
+.dh-pages-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The numbers: seven equal slots in a track, and a pill under the current one. */
+.dh-pages-list {
+  --slot: 2em;
+  position: relative;
+  display: flex;
+  padding: 2px;
+  border-radius: 0.62em;
+  background: var(--dh-well, #ededeb);
+}
+.dh-pages-list button {
+  position: relative;
+  z-index: 1;
+  width: 2.167em;
+  height: 2.167em;
+  border-radius: 0.5em;
+  font-size: 0.923em;
+  transition: color 150ms var(--ease);
+}
+.dh-pages-list button[aria-current="page"] {
+  color: var(--dh-fg, #171717);
+  font-weight: 500;
+}
+.dh-pages-list button:disabled {
+  color: var(--dh-faint, #8a8a8a);
+  cursor: default;
+}
+.dh-pages-mark {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: var(--slot);
+  border-radius: 0.46em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 14%, transparent);
+  translate: calc(var(--i, 0) * var(--slot)) 0;
+  transition: translate 320ms var(--ease);
+}
+
+.dh-pages-count {
+  min-width: 4.4em;
+  color: var(--dh-faint, #8a8a8a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.846em;
+  text-align: center;
+  white-space: nowrap;
+}
+.dh-pages-count b {
+  color: var(--dh-fg, #171717);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dh-pages-list button:not(:disabled):hover {
+    color: var(--dh-fg, #171717);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-pages-mark {
+    transition: none;
+  }
+  .dh-pages-step:active {
+    transform: none;
+  }
+}`,
+    js: `/* Works out which numbers to show for the current page, fills the slots,
+   and slides the pill to the slot the current page is in. Pagers inside the
+   same [data-pages] element stay on the same page. */
+document.querySelectorAll(".dh-pages").forEach((nav) => {
+  const total = Number(nav.dataset.total);
+  const slots = Array.from(nav.querySelectorAll(".dh-pages-list button"));
+  const count = nav.querySelector(".dh-pages-count b");
+  const group = nav.closest("[data-pages]");
+  let page = Number(nav.dataset.page);
+
+  /* Up to seven slots: the first and last page, the pages around the current one, and gaps (0). */
+  const around = () => {
+    if (total <= 7) return Array.from({ length: total }, (unused, index) => index + 1);
+    if (page <= 4) return [1, 2, 3, 4, 5, 0, total];
+    if (page >= total - 3) return [1, 0, total - 4, total - 3, total - 2, total - 1, total];
+    return [1, 0, page - 1, page, page + 1, 0, total];
+  };
+
+  const draw = () => {
+    around().forEach((number, index) => {
+      const slot = slots[index];
+      if (!slot) return;
+      slot.textContent = number || "…";
+      slot.disabled = !number;
+      slot.dataset.page = number;
+      if (number) {
+        slot.removeAttribute("aria-hidden");
+        slot.setAttribute("aria-label", "Page " + number);
+      } else {
+        slot.setAttribute("aria-hidden", "true");
+        slot.removeAttribute("aria-label");
+      }
+      if (number === page) {
+        slot.setAttribute("aria-current", "page");
+        nav.style.setProperty("--i", index);
+      } else {
+        slot.removeAttribute("aria-current");
+      }
+    });
+    if (count) count.textContent = page;
+    const range = group && group.querySelector("[data-range]");
+    if (range) {
+      const each = Number(range.dataset.range);
+      range.textContent = (page - 1) * each + 1 + " to " + page * each + " of " + total * each;
+    }
+    nav.querySelector('[data-step="-1"]').disabled = page === 1;
+    nav.querySelector('[data-step="1"]').disabled = page === total;
+  };
+
+  nav.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled) return;
+    page = button.dataset.step ? page + Number(button.dataset.step) : Number(button.dataset.page);
+    draw();
+    if (group) group.dispatchEvent(new CustomEvent("dh-page", { detail: { page: page, from: nav } }));
+  });
+
+  if (group) {
+    group.addEventListener("dh-page", (event) => {
+      if (event.detail.from === nav) return;
+      page = event.detail.page;
+      draw();
+    });
+  }
+
+  draw();
+});`,
+    react: `import { useState } from "react";
+import "./pagination.css";
+
+const back = "M9.72 3.22a.75.75 0 0 1 1.06 1.06L7.06 8l3.72 3.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25Z";
+const on = "M6.28 3.22a.75.75 0 0 0-1.06 1.06L8.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06l4.25-4.25a.75.75 0 0 0 0-1.06L6.28 3.22Z";
+
+/* Up to seven slots: the first and last page, the pages around the current one, and gaps (0). */
+function around(page, total) {
+  if (total <= 7) return Array.from({ length: total }, (unused, index) => index + 1);
+  if (page <= 4) return [1, 2, 3, 4, 5, 0, total];
+  if (page >= total - 3) return [1, 0, total - 4, total - 3, total - 2, total - 1, total];
+  return [1, 0, page - 1, page, page + 1, 0, total];
+}
+
+/* Page numbers with a pill that slides to the current page, or a compact "5 of 12".
+
+   <Pagination total={12} page={page} onChange={setPage} /> */
+export function Pagination({ total, page, onChange, compact = false, label = "Pagination" }) {
+  const slots = around(page, total);
+
+  const step = (by, name, path) => (
+    <button
+      type="button"
+      className="dh-pages-step"
+      aria-label={name}
+      disabled={by < 0 ? page === 1 : page === total}
+      onClick={() => onChange(page + by)}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d={path} />
+      </svg>
+    </button>
+  );
+
+  return (
+    <nav className="dh-pages" aria-label={label} style={compact ? undefined : { "--i": slots.indexOf(page) }}>
+      {step(-1, "Previous page", back)}
+      {compact ? (
+        <p className="dh-pages-count" aria-live="polite">
+          <b>{page}</b> of {total}
+        </p>
+      ) : (
+        <div className="dh-pages-list">
+          <i className="dh-pages-mark" aria-hidden="true" />
+          {slots.map((number, index) =>
+            number ? (
+              <button
+                type="button"
+                key={index}
+                aria-label={"Page " + number}
+                aria-current={number === page ? "page" : undefined}
+                onClick={() => onChange(number)}
+              >
+                {number}
+              </button>
+            ) : (
+              <button type="button" key={index} disabled aria-hidden="true">
+                …
+              </button>
+            ),
+          )}
+        </div>
+      )}
+      {step(1, "Next page", on)}
+    </nav>
+  );
+}
+
+export function Example() {
+  const [page, setPage] = useState(5);
+  const rows = [
+    ["INV-1042", "Maya Okafor", "$4,800.00"],
+    ["INV-1041", "Sam Jensen", "$1,250.00"],
+    ["INV-1040", "Ella Marsh", "$980.00"],
+    ["INV-1039", "Logoipsum Inc.", "$3,400.00"],
+  ];
+
+  return (
+    <div className="dh-pages-card">
+      <header>
+        <b>Invoices</b>
+        <Pagination total={12} page={page} onChange={setPage} compact label="Pagination, compact" />
+      </header>
+      <ul className="dh-pages-rows">
+        {rows.map(([id, name, amount]) => (
+          <li key={id}>
+            <code>{id}</code>
+            <span>{name}</span>
+            <em>{amount}</em>
+          </li>
+        ))}
+      </ul>
+      <footer>
+        <p>
+          {(page - 1) * 4 + 1} to {page * 4} of 48
+        </p>
+        <Pagination total={12} page={page} onChange={setPage} />
+      </footer>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'dropdown-menu',
+    name: 'Dropdown menu',
+    group: 'Controls',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'A "more" button on a project card that opens a menu of actions, with icons, shortcut keys, dividers, a nested menu and a red delete. It works with the arrow keys and closes on Escape.',
+    hasAccent: true,
+    html: `<div class="dh-drop-demo">
+  <div class="dh-drop-card">
+    <header>
+      <i aria-hidden="true">W</i>
+      <p><b>Website redesign</b><span>example.com</span></p>
+      <div class="dh-drop">
+        <button type="button" class="dh-drop-trigger" aria-label="Project options" aria-haspopup="menu" aria-expanded="true" aria-controls="dh-drop-menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.250 6.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Zm4.750 0a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Zm4.750 0a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Z" /></svg></button>
+        <div class="dh-drop-menu" id="dh-drop-menu" role="menu" aria-label="Project options">
+          <button type="button" role="menuitem" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 1.8a1.6 1.6 0 0 1 2.3 0l.4.4a1.6 1.6 0 0 1 0 2.3L6.1 12.6a1 1 0 0 1-.4.25l-3 1a.6.6 0 0 1-.76-.76l1-3a1 1 0 0 1 .25-.4l8.3-8.3Z" /></svg><span>Rename</span><kbd>R</kbd></button>
+          <button type="button" role="menuitem" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M5.5 1.5h6A2.5 2.5 0 0 1 14 4v6a1 1 0 0 1-1 1h-.5V5.5a2 2 0 0 0-2-2H4.5v-1a1 1 0 0 1 1-1ZM2 6.5A1.5 1.5 0 0 1 3.5 5h6A1.5 1.5 0 0 1 11 6.5v6A1.5 1.5 0 0 1 9.5 14h-6A1.5 1.5 0 0 1 2 12.5v-6Z" /></svg><span>Duplicate</span><kbd>⌘D</kbd></button>
+          <div class="dh-drop-sub">
+            <button type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M14.3 1.7a.6.6 0 0 1 .1.63l-4.6 11.5a.6.6 0 0 1-1.1.03L6.6 9.4 2.14 7.3a.6.6 0 0 1 .03-1.1l11.5-4.6a.6.6 0 0 1 .63.1Z" /></svg><span>Share</span><svg class="dh-drop-arrow" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.280 3.220a.75.75 0 0 0-1.060 1.060L8.940 8l-3.720 3.720a.75.75 0 1 0 1.060 1.060l4.250-4.250a.75.75 0 0 0 0-1.060L6.280 3.220Z" /></svg></button>
+            <div class="dh-drop-menu" role="menu" aria-label="Share">
+              <button type="button" role="menuitem" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 4.5a.75.75 0 0 1 0 1.5H5a2 2 0 1 0 0 4h1.5a.75.75 0 0 1 0 1.5H5a3.5 3.5 0 1 1 0-7h1.5Zm3 0H11a3.5 3.5 0 1 1 0 7H9.5a.75.75 0 0 1 0-1.5H11a2 2 0 1 0 0-4H9.5a.75.75 0 0 1 0-1.5ZM5.250 8A.75.75 0 0 1 6 7.250h4a.75.75 0 0 1 0 1.500H6A.75.75 0 0 1 5.250 8Z" /></svg><span>Copy link</span></button>
+              <button type="button" role="menuitem" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1.5 4.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v.3L8 8.600 1.500 4.800v-.3Zm0 2.050V11.500a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V6.550L8.380 10.100a.75.75 0 0 1-.76 0L1.500 6.550Z" /></svg><span>Send by email</span></button>
+              <button type="button" role="menuitem" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M7 2a2.750 2.750 0 1 1 0 5.500A2.750 2.750 0 0 1 7 2ZM2 12.500C2 10.500 4.200 9 7 9c1 0 1.900.2 2.700.5v1.250a1.750 1.750 0 0 0 .8 3.250H3a1 1 0 0 1-1-1v-.5Zm10.250-3.500a.75.75 0 0 1 .75.75v1h1a.75.75 0 0 1 0 1.500h-1v1a.75.75 0 0 1-1.500 0v-1h-1a.75.75 0 0 1 0-1.500h1v-1a.75.75 0 0 1 .75-.75Z" /></svg><span>Invite people</span></button>
+            </div>
+          </div>
+          <hr />
+          <button type="button" role="menuitem" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1.5 3a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v1.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V3Zm1 3.5h11v5A2.5 2.5 0 0 1 11 14H5a2.5 2.5 0 0 1-2.5-2.5v-5Zm3.750 1.750a.75.75 0 0 0 0 1.500h3.500a.75.75 0 0 0 0-1.500h-3.500Z" /></svg><span>Archive</span><kbd>E</kbd></button>
+          <hr />
+          <button type="button" role="menuitem" tabindex="-1" data-kind="danger"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 1.5h3a1 1 0 0 1 1 1V3H13a.75.75 0 0 1 0 1.5h-.3l-.55 8.2a1.5 1.5 0 0 1-1.5 1.400H5.350a1.5 1.5 0 0 1-1.500-1.400L3.300 4.500H3A.75.75 0 0 1 3 3h2.500v-.5a1 1 0 0 1 1-1Z" /></svg><span>Delete</span><kbd>⌫</kbd></button>
+        </div>
+      </div>
+    </header>
+    <dl>
+      <div><dt>Status</dt><dd><em>Live</em></dd></div>
+      <div><dt>Owner</dt><dd>Maya Okafor</dd></div>
+      <div><dt>Updated</dt><dd>2 hours ago</dd></div>
+    </dl>
+  </div>
+</div>`,
+    css: `/* A "more" button that opens a menu of actions beside the card, with a nested menu.
+   A menu is open while the button before it has aria-expanded="true".
+   The card and the room beside it are only there to show the menu in use. */
+.dh-drop-demo {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  container: dh-drop / inline-size;
+  width: min(524px, 100%);
+  min-height: 200px;
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-drop-demo :is(p, dl, dd) {
+  margin: 0;
+}
+.dh-drop-card {
+  width: min(300px, 100%);
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+}
+.dh-drop-card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+}
+.dh-drop-card header > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000);
+  color: var(--dh-on-accent, #fff);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+.dh-drop-card header p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.dh-drop-card header b {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.015em;
+}
+.dh-drop-card header span {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 11px;
+  line-height: 16px;
+}
+.dh-drop-card dl {
+  padding: 2px 14px 6px;
+  border-top: 1px solid var(--line);
+}
+.dh-drop-card dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+}
+.dh-drop-card dl div + div {
+  border-top: 1px solid var(--line);
+}
+.dh-drop-card dt {
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-drop-card dd em {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #1fa750 14%, transparent);
+  color: color-mix(in srgb, #1fa750 70%, var(--dh-fg, #171717));
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.dh-drop {
+  position: relative;
+  flex: none;
+}
+.dh-drop button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dh-drop svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.dh-drop .dh-drop-trigger {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 7px;
+  color: var(--dh-faint, #8a8a8a);
+  transition:
+    transform 150ms var(--ease),
+    background-color 150ms var(--ease),
+    color 150ms var(--ease);
+}
+.dh-drop .dh-drop-trigger:active {
+  transform: scale(0.94);
+}
+.dh-drop .dh-drop-trigger[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--dh-fg, #171717) 8%, transparent);
+  color: var(--dh-fg, #171717);
+}
+.dh-drop .dh-drop-trigger:focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+
+.dh-drop-menu {
+  position: absolute;
+  top: -4px;
+  left: calc(100% + 20px);
+  z-index: 10;
+  display: grid;
+  gap: 1px;
+  width: 200px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent),
+    0 14px 28px -14px color-mix(in srgb, var(--dh-fg, #171717) 28%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.97);
+  transform-origin: 0 0;
+  transition:
+    opacity 120ms var(--ease),
+    transform 120ms var(--ease),
+    visibility 0s 120ms;
+}
+.dh-drop [aria-expanded="true"] + .dh-drop-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-duration: 150ms, 150ms, 0s;
+  transition-delay: 0s;
+}
+.dh-drop-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 6px 0 8px;
+  border-radius: 6px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease);
+}
+.dh-drop-menu [role="menuitem"] > svg:first-child {
+  color: var(--dh-faint, #8a8a8a);
+}
+.dh-drop-menu [role="menuitem"] span {
+  flex: 1;
+}
+.dh-drop-menu [role="menuitem"]:focus-visible,
+.dh-drop-menu [role="menuitem"][aria-expanded="true"] {
+  background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+}
+.dh-drop-menu [data-kind="danger"],
+.dh-drop-menu [data-kind="danger"] > svg:first-child {
+  color: #d92d20;
+}
+.dh-drop-menu [data-kind="danger"]:focus-visible {
+  background: color-mix(in srgb, #d92d20 10%, transparent);
+}
+.dh-drop kbd {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--dh-faint, #8a8a8a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1;
+}
+.dh-drop hr {
+  width: auto;
+  height: 0;
+  margin: 3px -4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* The nested menu opens beside its item, over the card. */
+.dh-drop-sub {
+  position: relative;
+}
+.dh-drop-sub > .dh-drop-menu {
+  top: -4px;
+  right: calc(100% + 6px);
+  left: auto;
+  width: 164px;
+  transform-origin: 100% 0;
+}
+/* Covers the gap, so the pointer can cross to the nested menu without closing it. */
+.dh-drop-sub > .dh-drop-menu::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 10px;
+}
+.dh-drop .dh-drop-arrow {
+  width: 12px;
+  height: 12px;
+  color: var(--dh-faint, #8a8a8a);
+}
+
+/* With no room beside the card, the menu hangs from the button's right edge
+   and the nested menu opens under its item. */
+@container dh-drop (max-width: 480px) {
+  .dh-drop > .dh-drop-menu {
+    top: calc(100% + 6px);
+    right: 0;
+    left: auto;
+    transform-origin: 100% 0;
+  }
+  .dh-drop-sub > .dh-drop-menu {
+    top: calc(100% + 2px);
+    right: 8px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dh-drop .dh-drop-trigger:hover {
+    background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+    color: var(--dh-fg, #171717);
+  }
+  .dh-drop-menu [role="menuitem"]:hover {
+    background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+  }
+  .dh-drop-menu [data-kind="danger"]:hover {
+    background: color-mix(in srgb, #d92d20 10%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-drop-menu,
+  .dh-drop .dh-drop-trigger:active {
+    transform: none;
+  }
+}`,
+    js: `/* Opens and closes the menu and its nested menu. The arrow keys move through
+   the items, right and left go into and out of the nested menu, and Escape
+   or a click anywhere else closes everything. */
+document.querySelectorAll(".dh-drop").forEach((drop) => {
+  const trigger = drop.querySelector(".dh-drop-trigger");
+  const menu = drop.querySelector(".dh-drop-menu");
+  const subs = Array.from(drop.querySelectorAll(".dh-drop-sub"));
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+
+  const items = (list) => Array.from(list.children).map((child) => (child.matches(".dh-drop-sub") ? child.firstElementChild : child)).filter((child) => child.matches('[role="menuitem"]'));
+  const setSub = (sub, open) => sub.firstElementChild.setAttribute("aria-expanded", String(open));
+  const set = (open) => {
+    trigger.setAttribute("aria-expanded", String(open));
+    if (!open) subs.forEach((sub) => setSub(sub, false));
+  };
+
+  trigger.addEventListener("click", () => set(trigger.getAttribute("aria-expanded") !== "true"));
+  trigger.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown") return;
+    event.preventDefault();
+    set(true);
+    items(menu)[0].focus();
+  });
+
+  menu.addEventListener("click", (event) => {
+    const item = event.target.closest('[role="menuitem"]');
+    if (!item) return;
+    if (item.hasAttribute("aria-haspopup")) {
+      setSub(item.parentElement, item.getAttribute("aria-expanded") !== "true");
+      return;
+    }
+    set(false);
+    trigger.focus();
+  });
+
+  menu.addEventListener("keydown", (event) => {
+    const item = event.target.closest('[role="menuitem"]');
+    if (!item) return;
+    const list = items(item.closest(".dh-drop-menu"));
+    const at = list.indexOf(item);
+    const sub = item.closest(".dh-drop-sub");
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      list[(at + (event.key === "ArrowDown" ? 1 : -1) + list.length) % list.length].focus();
+    }
+    if (event.key === "ArrowRight" && item.hasAttribute("aria-haspopup")) {
+      setSub(sub, true);
+      items(item.nextElementSibling)[0].focus();
+    }
+    if (event.key === "ArrowLeft" && sub && item !== sub.firstElementChild) {
+      setSub(sub, false);
+      sub.firstElementChild.focus();
+    }
+    if (event.key === "Escape") {
+      set(false);
+      trigger.focus();
+    }
+  });
+
+  /* With a mouse, the nested menu opens while the pointer is over its item. */
+  subs.forEach((sub) => {
+    sub.addEventListener("pointerenter", () => fine.matches && setSub(sub, true));
+    sub.addEventListener("pointerleave", () => fine.matches && setSub(sub, false));
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (!drop.contains(event.target)) set(false);
+  });
+});`,
+    react: `import { useEffect, useId, useRef, useState } from "react";
+import "./dropdown-menu.css";
+
+/* Filled 16px icons, as SVG paths. */
+const icons = {
+  edit: "M11.5 1.8a1.6 1.6 0 0 1 2.3 0l.4.4a1.6 1.6 0 0 1 0 2.3L6.1 12.6a1 1 0 0 1-.4.25l-3 1a.6.6 0 0 1-.76-.76l1-3a1 1 0 0 1 .25-.4l8.3-8.3Z",
+  copy: "M5.5 1.5h6A2.5 2.5 0 0 1 14 4v6a1 1 0 0 1-1 1h-.5V5.5a2 2 0 0 0-2-2H4.5v-1a1 1 0 0 1 1-1ZM2 6.5A1.5 1.5 0 0 1 3.5 5h6A1.5 1.5 0 0 1 11 6.5v6A1.5 1.5 0 0 1 9.5 14h-6A1.5 1.5 0 0 1 2 12.5v-6Z",
+  share: "M14.3 1.7a.6.6 0 0 1 .1.63l-4.6 11.5a.6.6 0 0 1-1.1.03L6.6 9.4 2.14 7.3a.6.6 0 0 1 .03-1.1l11.5-4.6a.6.6 0 0 1 .63.1Z",
+  archive: "M1.5 3a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v1.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V3Zm1 3.5h11v5A2.5 2.5 0 0 1 11 14H5a2.5 2.5 0 0 1-2.5-2.5v-5Zm3.750 1.750a.75.75 0 0 0 0 1.500h3.500a.75.75 0 0 0 0-1.500h-3.500Z",
+  trash: "M6.5 1.5h3a1 1 0 0 1 1 1V3H13a.75.75 0 0 1 0 1.5h-.3l-.55 8.2a1.5 1.5 0 0 1-1.5 1.400H5.350a1.5 1.5 0 0 1-1.500-1.400L3.300 4.500H3A.75.75 0 0 1 3 3h2.500v-.5a1 1 0 0 1 1-1Z",
+  link: "M6.5 4.5a.75.75 0 0 1 0 1.5H5a2 2 0 1 0 0 4h1.5a.75.75 0 0 1 0 1.5H5a3.5 3.5 0 1 1 0-7h1.5Zm3 0H11a3.5 3.5 0 1 1 0 7H9.5a.75.75 0 0 1 0-1.5H11a2 2 0 1 0 0-4H9.5a.75.75 0 0 1 0-1.5ZM5.250 8A.75.75 0 0 1 6 7.250h4a.75.75 0 0 1 0 1.500H6A.75.75 0 0 1 5.250 8Z",
+  mail: "M1.5 4.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v.3L8 8.600 1.500 4.800v-.3Zm0 2.050V11.500a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V6.550L8.380 10.100a.75.75 0 0 1-.76 0L1.500 6.550Z",
+  invite: "M7 2a2.750 2.750 0 1 1 0 5.500A2.750 2.750 0 0 1 7 2ZM2 12.500C2 10.500 4.200 9 7 9c1 0 1.900.2 2.700.5v1.250a1.750 1.750 0 0 0 .8 3.250H3a1 1 0 0 1-1-1v-.5Zm10.250-3.500a.75.75 0 0 1 .75.75v1h1a.75.75 0 0 1 0 1.500h-1v1a.75.75 0 0 1-1.500 0v-1h-1a.75.75 0 0 1 0-1.500h1v-1a.75.75 0 0 1 .75-.75Z",
+  dots: "M3.250 6.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Zm4.750 0a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Zm4.750 0a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Z",
+  right: "M6.280 3.220a.75.75 0 0 0-1.060 1.060L8.940 8l-3.720 3.720a.75.75 0 1 0 1.060 1.060l4.250-4.250a.75.75 0 0 0 0-1.060L6.280 3.220Z",
+};
+
+function Icon({ name, className }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true">
+      <path fillRule="evenodd" d={icons[name]} />
+    </svg>
+  );
+}
+
+/* One menu, and any menus nested inside it. */
+function Menu({ label, items, id, onDone }) {
+  const [openSub, setOpenSub] = useState(null);
+
+  const keys = (event, index) => {
+    const list = Array.from(event.currentTarget.closest(".dh-drop-menu").children)
+      .map((child) => (child.matches(".dh-drop-sub") ? child.firstElementChild : child))
+      .filter((child) => child.matches('[role="menuitem"]'));
+    const at = list.indexOf(event.currentTarget);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      event.stopPropagation();
+      list[(at + (event.key === "ArrowDown" ? 1 : -1) + list.length) % list.length].focus();
+    }
+    if (event.key === "ArrowRight" && items[index].items) {
+      event.stopPropagation();
+      setOpenSub(index);
+      event.currentTarget.nextElementSibling.querySelector('[role="menuitem"]').focus();
+    }
+  };
+
+  return (
+    <div className="dh-drop-menu" id={id} role="menu" aria-label={label}>
+      {items.map((item, index) => {
+        if (item === "divider") return <hr key={index} />;
+        if (item.items) {
+          return (
+            <div
+              className="dh-drop-sub"
+              key={index}
+              onPointerEnter={(event) => event.pointerType === "mouse" && setOpenSub(index)}
+              onPointerLeave={(event) => event.pointerType === "mouse" && setOpenSub(null)}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowLeft" || event.target === event.currentTarget.firstElementChild) return;
+                event.stopPropagation();
+                setOpenSub(null);
+                event.currentTarget.firstElementChild.focus();
+              }}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                aria-haspopup="menu"
+                aria-expanded={openSub === index}
+                onClick={() => setOpenSub(openSub === index ? null : index)}
+                onKeyDown={(event) => keys(event, index)}
+              >
+                <Icon name={item.icon} />
+                <span>{item.label}</span>
+                <Icon name="right" className="dh-drop-arrow" />
+              </button>
+              <Menu label={item.label} items={item.items} onDone={onDone} />
+            </div>
+          );
+        }
+        return (
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            key={index}
+            data-kind={item.danger ? "danger" : undefined}
+            onKeyDown={(event) => keys(event, index)}
+            onClick={() => {
+              if (item.onSelect) item.onSelect();
+              onDone();
+            }}
+          >
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+            {item.shortcut && <kbd>{item.shortcut}</kbd>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* A "more" button that opens a menu of actions. The label is read out, not shown.
+
+   <DropdownMenu label="Project options" items={[{ label: "Rename", icon: "edit", shortcut: "R", onSelect: rename }, "divider", { label: "Delete", icon: "trash", danger: true }]} /> */
+export function DropdownMenu({ label, items, defaultOpen = false }) {
+  const id = useId();
+  const drop = useRef(null);
+  const [open, setOpen] = useState(defaultOpen);
+
+  useEffect(() => {
+    const away = (event) => {
+      if (!drop.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, []);
+
+  const close = () => {
+    setOpen(false);
+    drop.current.querySelector(".dh-drop-trigger").focus();
+  };
+
+  return (
+    <div
+      className="dh-drop"
+      ref={drop}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") close();
+      }}
+    >
+      <button
+        type="button"
+        className="dh-drop-trigger"
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown") return;
+          event.preventDefault();
+          setOpen(true);
+          drop.current.querySelector('[role="menuitem"]').focus();
+        }}
+      >
+        <Icon name="dots" />
+      </button>
+      {/* The key closes any nested menu when the menu itself closes. */}
+      <Menu key={open ? "open" : "closed"} id={id} label={label} items={items} onDone={close} />
+    </div>
+  );
+}
+
+export function Example() {
+  return (
+    <div className="dh-drop-demo">
+      <div className="dh-drop-card">
+        <header>
+          <i aria-hidden="true">W</i>
+          <p>
+            <b>Website redesign</b>
+            <span>example.com</span>
+          </p>
+            <DropdownMenu
+              label="Project options"
+              defaultOpen
+              items={[
+                { label: "Rename", icon: "edit", shortcut: "R" },
+                { label: "Duplicate", icon: "copy", shortcut: "⌘D" },
+                {
+                  label: "Share",
+                  icon: "share",
+                  items: [
+                    { label: "Copy link", icon: "link" },
+                    { label: "Send by email", icon: "mail" },
+                    { label: "Invite people", icon: "invite" },
+                  ],
+                },
+                "divider",
+                { label: "Archive", icon: "archive", shortcut: "E" },
+                "divider",
+                { label: "Delete", icon: "trash", shortcut: "⌫", danger: true },
+              ]}
+            />
+        </header>
+        <dl>
+          <div>
+            <dt>Status</dt>
+            <dd>
+              <em>Live</em>
+            </dd>
+          </div>
+          <div>
+            <dt>Owner</dt>
+            <dd>Maya Okafor</dd>
+          </div>
+          <div>
+            <dt>Updated</dt>
+            <dd>2 hours ago</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'accordion',
+    name: 'Accordion',
+    group: 'Controls',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'Questions on a card that fold open to show their answers, with a chevron that turns. One stays open at a time, or several if you prefer.',
+    hasAccent: true,
+    html: `<div class="dh-acc-card">
+  <header><b>Licence questions</b><span>4</span></header>
+  <div class="dh-acc">
+    <div class="dh-acc-item">
+      <h3>
+        <button type="button" id="dh-acc-q1" aria-expanded="true" aria-controls="dh-acc-a1">
+          Can I use the designs in client work?
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.220 5.720a.75.75 0 0 1 1.060 0L8 9.440l3.720-3.720a.75.75 0 1 1 1.060 1.060L8.530 11.030a.75.75 0 0 1-1.060 0L3.220 6.780a.75.75 0 0 1 0-1.060Z" /></svg>
+        </button>
+      </h3>
+      <div class="dh-acc-panel" id="dh-acc-a1" role="region" aria-labelledby="dh-acc-q1">
+        <div><p>Yes. Use them in as many personal and client projects as you like. You only can't resell them as a design kit.</p></div>
+      </div>
+    </div>
+    <div class="dh-acc-item">
+      <h3>
+        <button type="button" id="dh-acc-q2" aria-expanded="false" aria-controls="dh-acc-a2">
+          Which frameworks do they work with?
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.220 5.720a.75.75 0 0 1 1.060 0L8 9.440l3.720-3.720a.75.75 0 1 1 1.060 1.060L8.530 11.030a.75.75 0 0 1-1.060 0L3.220 6.780a.75.75 0 0 1 0-1.060Z" /></svg>
+        </button>
+      </h3>
+      <div class="dh-acc-panel" id="dh-acc-a2" role="region" aria-labelledby="dh-acc-q2">
+        <div><p>Every design comes as React and as plain HTML and CSS, so it drops into any stack.</p></div>
+      </div>
+    </div>
+    <div class="dh-acc-item">
+      <h3>
+        <button type="button" id="dh-acc-q3" aria-expanded="false" aria-controls="dh-acc-a3">
+          Do I need to credit Logoipsum?
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.220 5.720a.75.75 0 0 1 1.060 0L8 9.440l3.720-3.720a.75.75 0 1 1 1.060 1.060L8.530 11.030a.75.75 0 0 1-1.060 0L3.220 6.780a.75.75 0 0 1 0-1.060Z" /></svg>
+        </button>
+      </h3>
+      <div class="dh-acc-panel" id="dh-acc-a3" role="region" aria-labelledby="dh-acc-q3">
+        <div><p>No. A link back is welcome, but it is never required.</p></div>
+      </div>
+    </div>
+    <div class="dh-acc-item">
+      <h3>
+        <button type="button" id="dh-acc-q4" aria-expanded="false" aria-controls="dh-acc-a4">
+          How do I get help?
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.220 5.720a.75.75 0 0 1 1.060 0L8 9.440l3.720-3.720a.75.75 0 1 1 1.060 1.060L8.530 11.030a.75.75 0 0 1-1.060 0L3.220 6.780a.75.75 0 0 1 0-1.060Z" /></svg>
+        </button>
+      </h3>
+      <div class="dh-acc-panel" id="dh-acc-a4" role="region" aria-labelledby="dh-acc-q4">
+        <div><p>Write to hello@example.com and Maya Okafor will reply within a working day.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="dh-acc-foot">Something else? <a href="#">Write to us</a></p>
+</div>`,
+    css: `/* Questions that fold open to show their answers, on a card. A question is
+   open while its button has aria-expanded="true"; the answer's height is
+   animated with a grid row that grows from 0fr to 1fr. */
+.dh-acc-card {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  overflow: hidden;
+  width: min(400px, 100%);
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-acc-card :is(h3, p) {
+  margin: 0;
+  font: inherit;
+}
+.dh-acc-card > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 12px;
+}
+.dh-acc-card > header b {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dh-acc-card > header span {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: color-mix(in srgb, var(--accent) 80%, var(--dh-fg, #171717));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.dh-acc-item {
+  border-top: 1px solid var(--line);
+}
+.dh-acc h3 button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 12px 10px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms var(--ease);
+}
+.dh-acc h3 button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+.dh-acc h3 svg {
+  flex: none;
+  box-sizing: content-box;
+  width: 12px;
+  height: 12px;
+  padding: 4px;
+  border-radius: 6px;
+  fill: var(--dh-faint, #8a8a8a);
+  transition:
+    rotate 300ms var(--ease),
+    background-color 150ms var(--ease),
+    fill 150ms var(--ease);
+}
+.dh-acc h3 button[aria-expanded="true"] svg {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  fill: color-mix(in srgb, var(--accent) 80%, var(--dh-fg, #171717));
+  rotate: 180deg;
+}
+
+.dh-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 300ms var(--ease),
+    visibility 0s 300ms;
+}
+.dh-acc-panel > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.dh-acc-panel p {
+  padding: 0 44px 14px 16px;
+  color: var(--dh-muted, #5c5c5c);
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(-4px);
+  transition:
+    opacity 200ms var(--ease),
+    filter 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+.dh-acc-item:has(h3 button[aria-expanded="true"]) .dh-acc-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.dh-acc-item:has(h3 button[aria-expanded="true"]) .dh-acc-panel p {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition-duration: 300ms;
+}
+
+.dh-acc-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--dh-fg, #171717) 3%, transparent);
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px !important;
+}
+.dh-acc-foot a {
+  color: var(--dh-fg, #171717);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--dh-fg, #171717) 30%, transparent);
+  text-underline-offset: 3px;
+  border-radius: 3px;
+  outline: none;
+}
+.dh-acc-foot a:focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dh-acc h3 button:hover {
+    background: color-mix(in srgb, var(--dh-fg, #171717) 3%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-acc-panel,
+  .dh-acc h3 svg {
+    transition: none;
+  }
+  .dh-acc-panel p {
+    filter: none;
+    transform: none;
+  }
+}`,
+    js: `/* Pressing a question opens its answer and closes the others.
+   With data-many on the accordion, the others stay as they are. */
+document.querySelectorAll(".dh-acc").forEach((accordion) => {
+  const buttons = Array.from(accordion.querySelectorAll("h3 button"));
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      if (!accordion.hasAttribute("data-many")) buttons.forEach((other) => other.setAttribute("aria-expanded", "false"));
+      button.setAttribute("aria-expanded", String(open));
+    });
+  });
+});`,
+    react: `import { useId, useState } from "react";
+import "./accordion.css";
+
+/* Sections that fold open and shut. One stays open at a time, unless "many" is set.
+
+   <Accordion items={[{ title: "Can I use the designs in client work?", content: "Yes." }]} /> */
+export function Accordion({ items, many = false, initial = [0] }) {
+  const id = useId();
+  const [open, setOpen] = useState(initial);
+
+  const toggle = (index) => {
+    if (open.includes(index)) setOpen(open.filter((other) => other !== index));
+    else setOpen(many ? [...open, index] : [index]);
+  };
+
+  return (
+    <div className="dh-acc" data-many={many ? "" : undefined}>
+      {items.map((item, index) => (
+        <div className="dh-acc-item" key={item.title}>
+          <h3>
+            <button
+              type="button"
+              id={id + "q" + index}
+              aria-expanded={open.includes(index)}
+              aria-controls={id + "a" + index}
+              onClick={() => toggle(index)}
+            >
+              {item.title}
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.220 5.720a.75.75 0 0 1 1.060 0L8 9.440l3.720-3.720a.75.75 0 1 1 1.060 1.060L8.530 11.030a.75.75 0 0 1-1.060 0L3.220 6.780a.75.75 0 0 1 0-1.060Z" />
+              </svg>
+            </button>
+          </h3>
+          <div className="dh-acc-panel" id={id + "a" + index} role="region" aria-labelledby={id + "q" + index}>
+            <div>
+              <p>{item.content}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Example() {
+  return (
+    <div className="dh-acc-card">
+      <header>
+        <b>Licence questions</b>
+        <span>4</span>
+      </header>
+      <Accordion
+        items={[
+          { title: "Can I use the designs in client work?", content: "Yes. Use them in as many personal and client projects as you like. You only can't resell them as a design kit." },
+          { title: "Which frameworks do they work with?", content: "Every design comes as React and as plain HTML and CSS, so it drops into any stack." },
+          { title: "Do I need to credit Logoipsum?", content: "No. A link back is welcome, but it is never required." },
+          { title: "How do I get help?", content: "Write to hello@example.com and Maya Okafor will reply within a working day." },
+        ]}
+      />
+      <p className="dh-acc-foot">
+        Something else? <a href="#">Write to us</a>
+      </p>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'mobile-nav',
+    name: 'Mobile navigation',
+    group: 'Controls',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'A phone-width top bar over a dithered accent band. Its menu button folds three lines into a close mark, and the menu drops over the page with its links coming in one after another.',
+    hasAccent: true,
+    html: `<div class="dh-mnav">
+  <header class="dh-mnav-bar">
+    <a class="dh-mnav-brand" href="#">Logoipsum</a>
+    <button type="button" class="dh-mnav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="dh-mnav-panel">
+      <i></i>
+      <i></i>
+      <i></i>
+    </button>
+  </header>
+  <nav class="dh-mnav-panel" id="dh-mnav-panel" aria-label="Main">
+    <ul>
+      <li><a href="#">Product</a></li>
+      <li><a href="#">Pricing</a></li>
+      <li><a href="#">Customers</a></li>
+      <li><a href="#">Journal</a></li>
+    </ul>
+    <div class="dh-mnav-actions">
+      <a class="dh-mnav-button" href="#">Get started</a>
+      <a class="dh-mnav-button" data-kind="quiet" href="#">Sign in</a>
+    </div>
+  </nav>
+  <div class="dh-mnav-page">
+    <p>Design that is ready to ship</p>
+    <span>Press the menu button to open the navigation.</span>
+    <a class="dh-mnav-button" href="#">Start free</a>
+  </div>
+</div>`,
+    css: `/* A phone-width top bar over a dithered accent band. The menu button's three
+   lines fold into a close mark, and the menu drops down over the page with
+   its links coming in one after another. The menu is open while the button
+   has aria-expanded="true". */
+.dh-mnav {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(300px, 100%);
+  height: 440px;
+  border-radius: 22px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent),
+    0 14px 28px -14px color-mix(in srgb, var(--dh-fg, #171717) 28%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.dh-mnav a {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+/* The band behind the bar: solid accent that breaks into dots as it fades. */
+.dh-mnav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 190px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #000), var(--accent));
+  -webkit-mask-image: linear-gradient(#000 40%, transparent), radial-gradient(circle, #000 1.3px, transparent 1.6px);
+  mask-image: linear-gradient(#000 40%, transparent), radial-gradient(circle, #000 1.3px, transparent 1.6px);
+  -webkit-mask-size: auto, 5px 5px;
+  mask-size: auto, 5px 5px;
+}
+
+.dh-mnav-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 8px 0 18px;
+  color: var(--dh-on-accent, #fff);
+  transition: color 200ms var(--ease);
+}
+.dh-mnav:has(.dh-mnav-toggle[aria-expanded="true"]) .dh-mnav-bar {
+  color: var(--dh-fg, #171717);
+}
+.dh-mnav-brand {
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* The button: three lines. The outer two meet in the middle and cross, and the middle one fades. */
+.dh-mnav-toggle {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms var(--ease);
+}
+.dh-mnav-toggle:active {
+  transform: scale(0.94);
+}
+.dh-mnav-toggle i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -8px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 400ms var(--ease),
+    opacity 200ms var(--ease);
+}
+.dh-mnav-toggle i:nth-child(1) {
+  transform: translateY(-5px);
+}
+.dh-mnav-toggle i:nth-child(3) {
+  transform: translateY(5px);
+}
+.dh-mnav-toggle[aria-expanded="true"] i:nth-child(1) {
+  transform: rotate(45deg);
+}
+.dh-mnav-toggle[aria-expanded="true"] i:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.3);
+}
+.dh-mnav-toggle[aria-expanded="true"] i:nth-child(3) {
+  transform: rotate(-45deg);
+}
+
+.dh-mnav-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 18px 18px;
+  background: var(--dh-raised, #fff);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition:
+    opacity 200ms var(--ease),
+    transform 200ms var(--ease),
+    visibility 0s 200ms;
+}
+.dh-mnav:has(.dh-mnav-toggle[aria-expanded="true"]) .dh-mnav-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-duration: 300ms, 300ms, 0s;
+  transition-delay: 0s;
+}
+.dh-mnav-panel ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dh-mnav-panel li + li {
+  border-top: 1px solid var(--line);
+}
+.dh-mnav-panel li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+/* A small arrow at the end of each link. */
+.dh-mnav-panel li a::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border: solid var(--dh-faint, #8a8a8a);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+}
+
+/* Each link and the buttons rise in a little after the one before. */
+.dh-mnav-panel li,
+.dh-mnav-actions {
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(4px);
+  transition:
+    opacity 150ms var(--ease),
+    transform 150ms var(--ease),
+    filter 150ms var(--ease);
+}
+.dh-mnav:has(.dh-mnav-toggle[aria-expanded="true"]) :is(.dh-mnav-panel li, .dh-mnav-actions) {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-duration: 450ms;
+  transition-delay: calc(60ms + var(--n, 0) * 40ms);
+}
+.dh-mnav-panel li:nth-child(2) {
+  --n: 1;
+}
+.dh-mnav-panel li:nth-child(3) {
+  --n: 2;
+}
+.dh-mnav-panel li:nth-child(4) {
+  --n: 3;
+}
+.dh-mnav-panel li:nth-child(5) {
+  --n: 4;
+}
+.dh-mnav-actions {
+  --n: 5;
+  display: grid;
+  gap: 8px;
+}
+
+/* The main button is the glossy accent one; the quiet one is raised. */
+.dh-mnav-button {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+  color: var(--dh-on-accent, #fff) !important;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: transform 150ms var(--ease);
+}
+.dh-mnav-button[data-kind="quiet"] {
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717) !important;
+}
+.dh-mnav-button:active {
+  transform: scale(0.97);
+}
+.dh-mnav :is(a, button):focus-visible {
+  box-shadow: 0 0 0 2px var(--dh-faint, #8a8a8a);
+}
+
+/* A stand-in for the page under the bar. */
+.dh-mnav-page {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 6px;
+  height: calc(100% - 52px);
+  padding: 0 18px 22px;
+}
+.dh-mnav-page p {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 26px;
+  letter-spacing: -0.03em;
+}
+.dh-mnav-page span {
+  color: var(--dh-muted, #5c5c5c);
+}
+.dh-mnav-page .dh-mnav-button {
+  height: 32px;
+  margin-top: 10px;
+  padding: 0 12px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-mnav-toggle,
+  .dh-mnav-toggle i,
+  .dh-mnav-button {
+    transition: none;
+  }
+  .dh-mnav-panel,
+  .dh-mnav-panel li,
+  .dh-mnav-actions {
+    transform: none !important;
+    filter: none !important;
+    transition-delay: 0s !important;
+  }
+}`,
+    js: `/* The button opens and closes the menu. Escape closes it and puts focus
+   back on the button, and so does choosing a link. */
+document.querySelectorAll(".dh-mnav").forEach((nav) => {
+  const toggle = nav.querySelector(".dh-mnav-toggle");
+  const set = (open) => {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Menu");
+  };
+
+  toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
+  nav.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || toggle.getAttribute("aria-expanded") !== "true") return;
+    set(false);
+    toggle.focus();
+  });
+  nav.querySelector(".dh-mnav-panel").addEventListener("click", (event) => {
+    if (event.target.closest("a")) set(false);
+  });
+});`,
+    react: `import { useId, useRef, useState } from "react";
+import "./mobile-nav.css";
+
+/* A phone-width top bar with a menu button that folds into a close mark and
+   opens the navigation over the page.
+
+   <MobileNav brand="Logoipsum" links={[{ label: "Pricing", href: "/pricing" }]} action={{ label: "Get started", href: "/start" }}>
+     the page
+   </MobileNav> */
+export function MobileNav({ brand, home = "#", links, action, second, children }) {
+  const id = useId();
+  const toggle = useRef(null);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div
+      className="dh-mnav"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        setOpen(false);
+        toggle.current.focus();
+      }}
+    >
+      <header className="dh-mnav-bar">
+        <a className="dh-mnav-brand" href={home}>
+          {brand}
+        </a>
+        <button
+          type="button"
+          className="dh-mnav-toggle"
+          ref={toggle}
+          aria-label={open ? "Close menu" : "Menu"}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+        >
+          <i />
+          <i />
+          <i />
+        </button>
+      </header>
+      <nav className="dh-mnav-panel" id={id} aria-label="Main" onClick={(event) => event.target.closest("a") && setOpen(false)}>
+        <ul>
+          {links.map((link) => (
+            <li key={link.label}>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+        <div className="dh-mnav-actions">
+          {action && (
+            <a className="dh-mnav-button" href={action.href}>
+              {action.label}
+            </a>
+          )}
+          {second && (
+            <a className="dh-mnav-button" data-kind="quiet" href={second.href}>
+              {second.label}
+            </a>
+          )}
+        </div>
+      </nav>
+      <div className="dh-mnav-page">{children}</div>
+    </div>
+  );
+}
+
+export function Example() {
+  return (
+    <MobileNav
+      brand="Logoipsum"
+      links={[
+        { label: "Product", href: "#" },
+        { label: "Pricing", href: "#" },
+        { label: "Customers", href: "#" },
+        { label: "Journal", href: "#" },
+      ]}
+      action={{ label: "Get started", href: "#" }}
+      second={{ label: "Sign in", href: "#" }}
+    >
+      <p>Design that is ready to ship</p>
+      <span>Press the menu button to open the navigation.</span>
+      <a className="dh-mnav-button" href="#">
+        Start free
+      </a>
+    </MobileNav>
+  );
+}`,
+  },
+  {
+    slug: 'avatar',
+    name: 'Avatar and avatar group',
+    group: 'Status',
+    description: 'A round photo that falls back to the person\'s initials, in three sizes and with a status dot, and a stacked group that ends with a count of who is left over. Shown in a small list of people.',
+    hasAccent: true,
+    html: `<div class="dh-avatar-card">
+  <header>
+    <h3>People with access</h3>
+    <div class="dh-avatar-group" role="group" aria-label="7 people">
+      <span class="dh-avatar" data-size="sm" role="img" aria-label="Maya Okafor">MO<img src="/blocks/dash-face-1.jpg" alt="" /></span>
+      <span class="dh-avatar" data-size="sm" role="img" aria-label="Jonas Weber">JW</span>
+      <span class="dh-avatar" data-size="sm" role="img" aria-label="Priya Nair">PN<img src="/blocks/dash-face-3.jpg" alt="" /></span>
+      <span class="dh-avatar" data-size="sm" role="img" aria-label="Tom Hale">TH<img src="/blocks/dash-face-4.jpg" alt="" /></span>
+      <span class="dh-avatar dh-avatar-more" data-size="sm" role="img" aria-label="3 more">+3</span>
+    </div>
+  </header>
+  <ul>
+    <li>
+      <span class="dh-avatar" data-status="online" role="img" aria-label="Maya Okafor, online">MO<img src="/blocks/dash-face-1.jpg" alt="" /></span>
+      <p><b>Maya Okafor</b><span>maya@example.com</span></p>
+      <em>Owner</em>
+    </li>
+    <li>
+      <span class="dh-avatar" role="img" aria-label="Jonas Weber">JW</span>
+      <p><b>Jonas Weber</b><span>jonas@example.com</span></p>
+      <em>Admin</em>
+    </li>
+    <li>
+      <span class="dh-avatar" data-status="away" role="img" aria-label="Priya Nair, away">PN<img src="/blocks/dash-face-3.jpg" alt="" /></span>
+      <p><b>Priya Nair</b><span>priya@example.com</span></p>
+      <em>Member</em>
+    </li>
+  </ul>
+</div>`,
+    css: `/* An avatar: a round photo that falls back to the person's initials, in three
+   sizes, with an optional status dot. A group stacks avatars and ends with a
+   count of who is left over. Shown here in a small list of people. */
+.dh-avatar {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75em;
+  height: 2.75em;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dh-accent, #2563ff) 12%, var(--dh-well, #ededeb));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  color: color-mix(in srgb, var(--dh-accent, #2563ff) 60%, var(--dh-fg, #171717));
+  font-size: 0.78em;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+/* An avatar is always 2.75 times its own text, so a size is just a text size. */
+.dh-avatar[data-size="sm"] {
+  font-size: 0.62em;
+}
+.dh-avatar[data-size="lg"] {
+  font-size: 1.13em;
+}
+.dh-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+/* A status dot, cut out of the avatar by a ring in the surface colour. */
+.dh-avatar[data-status]::after {
+  content: "";
+  position: absolute;
+  right: -0.1em;
+  bottom: -0.1em;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: #1fa750;
+  box-shadow: 0 0 0 0.2em var(--dh-raised, #fff);
+}
+.dh-avatar[data-status="away"]::after {
+  background: #e39b0b;
+}
+
+.dh-avatar-group {
+  display: inline-flex;
+  padding-left: 0.35em;
+}
+.dh-avatar-group .dh-avatar {
+  margin-left: -0.65em;
+  box-shadow: 0 0 0 0.24em var(--dh-raised, #fff);
+}
+.dh-avatar-more {
+  background: var(--dh-well, #ededeb);
+  color: var(--dh-muted, #5c5c5c);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.dh-avatar-card {
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  width: 23.5em;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 1em;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent),
+    0 1em 2em -1em color-mix(in srgb, var(--dh-fg, #171717) 28%, transparent);
+  color: var(--dh-fg, #171717);
+  font-size: 0.8125em;
+  line-height: 1.54;
+  text-align: left;
+}
+.dh-avatar-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85em 1.1em 0.85em 1.25em;
+  border-bottom: 1px solid var(--line);
+}
+.dh-avatar-card h3 {
+  margin: 0;
+  font-size: 1.08em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dh-avatar-card ul {
+  margin: 0;
+  padding: 0.45em;
+  list-style: none;
+}
+.dh-avatar-card li {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.45em 0.8em;
+  border-radius: 0.7em;
+  animation: dh-avatar-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dh-avatar-card li:nth-child(2) {
+  animation-delay: 40ms;
+}
+.dh-avatar-card li:nth-child(3) {
+  animation-delay: 80ms;
+}
+.dh-avatar-card p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.dh-avatar-card b {
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.dh-avatar-card p span {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 0.92em;
+  line-height: 1.35;
+}
+.dh-avatar-card em {
+  color: var(--dh-faint, #8a8a8a);
+  font-size: 0.92em;
+  font-style: normal;
+}
+@keyframes dh-avatar-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-avatar-card li {
+    animation: none;
+  }
+}`,
+    js: `/* A photo that fails to load is taken away, so the initials under it show. */
+document.querySelectorAll(".dh-avatar img").forEach((photo) => {
+  const drop = () => photo.remove();
+  if (photo.complete && photo.naturalWidth === 0) drop();
+  else photo.addEventListener("error", drop);
+});`,
+    react: `import { useState } from "react";
+import "./avatar.css";
+
+const initials = (name) =>
+  name
+    .split(" ")
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+/* <Avatar name="Maya Okafor" src="/maya.jpg" size="lg" status="online" />
+   The initials show when there is no photo or it fails to load.
+   size is "sm" or "lg"; status is "online" or "away". */
+export function Avatar({ name, src, size, status }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="dh-avatar" data-size={size} data-status={status} role="img" aria-label={status ? name + ", " + status : name}>
+      {initials(name)}
+      {src && !failed && <img src={src} alt="" onError={() => setFailed(true)} />}
+    </span>
+  );
+}
+
+/* Shows the first few people, then how many more there are. */
+export function AvatarGroup({ people, max = 4, size }) {
+  const more = people.length - max;
+  return (
+    <div className="dh-avatar-group" role="group" aria-label={people.length + " people"}>
+      {people.slice(0, max).map((person) => (
+        <Avatar key={person.name} name={person.name} src={person.src} size={size} />
+      ))}
+      {more > 0 && (
+        <span className="dh-avatar dh-avatar-more" data-size={size} role="img" aria-label={more + " more"}>
+          +{more}
+        </span>
+      )}
+    </div>
+  );
+}
+
+const team = [
+  { name: "Maya Okafor", src: "/blocks/dash-face-1.jpg", email: "maya@example.com", role: "Owner", status: "online" },
+  { name: "Jonas Weber", email: "jonas@example.com", role: "Admin" },
+  { name: "Priya Nair", src: "/blocks/dash-face-3.jpg", email: "priya@example.com", role: "Member", status: "away" },
+  { name: "Tom Hale", src: "/blocks/dash-face-4.jpg" },
+  { name: "Ana Ruiz" },
+  { name: "Lee Park" },
+  { name: "Sam Cole" },
+];
+
+export function Example() {
+  return (
+    <div className="dh-avatar-card">
+      <header>
+        <h3>People with access</h3>
+        <AvatarGroup people={team} size="sm" />
+      </header>
+      <ul>
+        {team.slice(0, 3).map((person) => (
+          <li key={person.name}>
+            <Avatar name={person.name} src={person.src} status={person.status} />
+            <p>
+              <b>{person.name}</b>
+              <span>{person.email}</span>
+            </p>
+            <em>{person.role}</em>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: 'empty-state',
+    name: 'Empty state',
+    group: 'Status',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'What a list shows before it has anything in it: a card with a dithered band in your accent colour, a small drawing of stacked cards, two lines of text and the one thing to do next.',
+    hasAccent: true,
+    html: `<div class="dh-empty">
+  <div class="dh-empty-top" aria-hidden="true"></div>
+  <div class="dh-empty-art" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span><i></i><b></b><b></b></span>
+  </div>
+  <p class="dh-empty-title">No projects yet</p>
+  <p class="dh-empty-text">Start your first one and it will show up here.</p>
+  <div class="dh-empty-actions">
+    <button class="dh-empty-action" type="button">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5v7M2.5 6h7" /></svg>
+      New project
+    </button>
+    <a class="dh-empty-other" href="#">Import</a>
+  </div>
+</div>`,
+    css: `/* What a list shows before it has anything in it: a card with a dithered band
+   in your accent colour, a small drawing of stacked cards, two lines of text
+   and the one thing to do next. */
+.dh-empty {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 340px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 24px 24px;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.dh-empty *,
+.dh-empty *::before,
+.dh-empty *::after {
+  box-sizing: border-box;
+}
+
+/* The band is solid at the top and breaks into dots lower down. */
+.dh-empty-top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 112px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #000), var(--accent));
+  -webkit-mask-image: linear-gradient(#000 30%, transparent), radial-gradient(circle, #000 1.3px, transparent 1.6px);
+  mask-image: linear-gradient(#000 30%, transparent), radial-gradient(circle, #000 1.3px, transparent 1.6px);
+  -webkit-mask-size: auto, 5px 5px;
+  mask-size: auto, 5px 5px;
+}
+
+/* Three cards in a pile. The front one holds a dashed ring and two bars,
+   standing in for a row that has not been made yet. */
+.dh-empty-art {
+  position: relative;
+  width: 132px;
+  height: 64px;
+  margin-top: 44px;
+  animation: dh-empty-in 0.5s var(--ease) both;
+}
+
+.dh-empty-art span {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent),
+    0 8px 16px -8px color-mix(in srgb, var(--dh-fg, #171717) 24%, transparent);
+}
+
+.dh-empty-art span:nth-child(1) {
+  transform: translateY(-14px) scale(0.84);
+  opacity: 0.6;
+}
+
+.dh-empty-art span:nth-child(2) {
+  transform: translateY(-7px) scale(0.92);
+  opacity: 0.85;
+}
+
+.dh-empty-art span:nth-child(3) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  gap: 6px 10px;
+  padding: 0 14px;
+}
+
+.dh-empty-art i {
+  grid-row: span 2;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, var(--dh-faint, #8a8a8a));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.dh-empty-art b {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--dh-well, #ededeb);
+}
+
+.dh-empty-art b:last-child {
+  width: 58%;
+}
+
+.dh-empty p {
+  margin: 0;
+}
+
+.dh-empty-title {
+  margin-top: 20px !important;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.dh-empty-text {
+  max-width: 220px;
+  margin-top: 2px !important;
+  color: var(--dh-muted, #5c5c5c);
+}
+
+.dh-empty-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dh-empty-actions > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 150ms var(--ease);
+}
+
+.dh-empty-action {
+  padding-left: 9px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+  color: var(--dh-on-accent, #fff);
+}
+
+.dh-empty-action svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.dh-empty-other {
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: inherit;
+}
+
+.dh-empty-actions > *:active {
+  transform: scale(0.97);
+}
+
+.dh-empty-actions > *:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+
+@keyframes dh-empty-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-empty-art {
+    animation: none;
+  }
+
+  .dh-empty-actions > * {
+    transition: none;
+  }
+}`,
+    react: `import "./empty-state.css";
+
+/* <EmptyState title="No projects yet" text="Start your first one…" action="New project" onAction={create} other="Import" otherHref="/import" /> */
+export function EmptyState({ title, text, action, onAction, other, otherHref = "#" }) {
+  return (
+    <div className="dh-empty">
+      <div className="dh-empty-top" aria-hidden="true" />
+      <div className="dh-empty-art" aria-hidden="true">
+        <span />
+        <span />
+        <span>
+          <i />
+          <b />
+          <b />
+        </span>
+      </div>
+      <p className="dh-empty-title">{title}</p>
+      <p className="dh-empty-text">{text}</p>
+      {(action || other) && (
+        <div className="dh-empty-actions">
+          {action && (
+            <button className="dh-empty-action" type="button" onClick={onAction}>
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M6 2.5v7M2.5 6h7" />
+              </svg>
+              {action}
+            </button>
+          )}
+          {other && (
+            <a className="dh-empty-other" href={otherHref}>
+              {other}
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Example() {
+  return <EmptyState title="No projects yet" text="Start your first one and it will show up here." action="New project" other="Import" />;
+}`,
+  },
+  {
+    slug: 'timeline',
+    name: 'Timeline',
+    group: 'Status',
+    kind: 'block',
+    fit: 640,
+    centre: true,
+    description: 'A vertical project timeline in a card: a tick in your accent colour for each step that is done, a ringed dot for the one in progress, and empty rings on a dashed line for what is still to come.',
+    hasAccent: true,
+    html: `<section class="dh-timeline-card">
+  <header>
+    <div>
+      <h3>Website redesign <em>On track</em></h3>
+      <p>Logoipsum, launching 30 March</p>
+    </div>
+    <span class="dh-timeline-meter" role="img" aria-label="2 of 5 steps done"><i style="--done: 2; --of: 5"></i></span>
+  </header>
+  <ol class="dh-timeline">
+    <li data-state="done">
+      <span class="dh-timeline-mark" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.75 6.25 5 8.5l4.25-5" /></svg></span>
+      <p>Brief approved <span class="dh-timeline-note">Done</span></p>
+      <time datetime="2026-03-02">2 Mar</time>
+    </li>
+    <li data-state="done">
+      <span class="dh-timeline-mark" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.75 6.25 5 8.5l4.25-5" /></svg></span>
+      <p>Design signed off <span class="dh-timeline-note">Done</span></p>
+      <time datetime="2026-03-09">9 Mar</time>
+    </li>
+    <li data-state="now" aria-current="step">
+      <span class="dh-timeline-mark" aria-hidden="true"></span>
+      <p>Build <span class="dh-timeline-note">In progress</span></p>
+      <time datetime="2026-03-16">16 Mar</time>
+      <p class="dh-timeline-text">Maya Okafor is working on the checkout pages.</p>
+    </li>
+    <li data-state="next">
+      <span class="dh-timeline-mark" aria-hidden="true"></span>
+      <p>Review with you <span class="dh-timeline-note">Upcoming</span></p>
+      <time datetime="2026-03-24">24 Mar</time>
+    </li>
+    <li data-state="next">
+      <span class="dh-timeline-mark" aria-hidden="true"></span>
+      <p>Launch <span class="dh-timeline-note">Upcoming</span></p>
+      <time datetime="2026-03-30">30 Mar</time>
+    </li>
+  </ol>
+</section>`,
+    css: `/* A vertical project timeline in a card: a tick in your accent colour for each
+   step that is done, a ringed dot for the one in progress, and empty rings
+   on a dashed line for what is still to come. */
+.dh-timeline-card {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  width: 340px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.dh-timeline-card *,
+.dh-timeline-card *::before,
+.dh-timeline-card *::after {
+  box-sizing: border-box;
+}
+
+.dh-timeline-card :is(h3, p, ol) {
+  margin: 0;
+  padding: 0;
+}
+
+.dh-timeline-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dh-timeline-card h3 {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.dh-timeline-card h3 em {
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #1fa750 12%, transparent);
+  color: color-mix(in srgb, #1fa750 72%, var(--dh-fg, #171717));
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0;
+  vertical-align: 1px;
+}
+
+.dh-timeline-card header p {
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* How far along the project is, as a short bar. */
+.dh-timeline-meter {
+  flex: none;
+  width: 48px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--dh-well, #ededeb);
+}
+
+.dh-timeline-meter i {
+  display: block;
+  width: calc(var(--done) / var(--of) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.dh-timeline {
+  display: grid;
+  padding: 14px 16px 6px !important;
+  list-style: none;
+}
+
+/* Each step is a marker, a title with its date at the far side, and
+   sometimes a note. The line to the next step hangs under the marker. */
+.dh-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  column-gap: 10px;
+  align-items: center;
+  padding-bottom: 14px;
+  animation: dh-timeline-in 0.4s var(--ease) both;
+}
+
+.dh-timeline li:nth-child(2) { animation-delay: 40ms; }
+.dh-timeline li:nth-child(3) { animation-delay: 80ms; }
+.dh-timeline li:nth-child(4) { animation-delay: 120ms; }
+.dh-timeline li:nth-child(5) { animation-delay: 160ms; }
+
+.dh-timeline li::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  bottom: -1px;
+  left: 7.5px;
+  border-left: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.dh-timeline li:is([data-state="now"], [data-state="next"])::before {
+  border-left: 1px dashed color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+
+.dh-timeline li:last-child::before {
+  display: none;
+}
+
+.dh-timeline-mark {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.dh-timeline li > p:not(.dh-timeline-text) {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Says the state in words for screen readers. The marker shows it to everyone else. */
+.dh-timeline-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dh-timeline time {
+  color: var(--dh-faint, #8a8a8a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+.dh-timeline .dh-timeline-text {
+  grid-column: 2 / -1;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dh-timeline [data-state="done"] .dh-timeline-mark {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000);
+}
+
+.dh-timeline-mark svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: var(--dh-on-accent, #fff);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The step in progress: a dot inside a soft ring that breathes. */
+.dh-timeline [data-state="now"] .dh-timeline-mark {
+  position: relative;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.dh-timeline [data-state="now"] .dh-timeline-mark::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.dh-timeline [data-state="now"] .dh-timeline-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+  animation: dh-timeline-ring 2.4s ease-out infinite;
+}
+
+.dh-timeline [data-state="next"] .dh-timeline-mark {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+}
+
+.dh-timeline [data-state="next"] > p {
+  color: var(--dh-muted, #5c5c5c);
+  font-weight: 400;
+}
+
+@keyframes dh-timeline-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes dh-timeline-ring {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-timeline li,
+  .dh-timeline [data-state="now"] .dh-timeline-mark::after {
+    animation: none;
+  }
+}`,
+    react: `import "./timeline.css";
+
+const words = { done: "Done", now: "In progress", next: "Upcoming" };
+
+/* <Timeline steps={[{ title: "Brief approved", when: "2 Mar", date: "2026-03-02", state: "done" }]} />
+   A step's state is "done", "now" or "next". */
+export function Timeline({ steps }) {
+  return (
+    <ol className="dh-timeline">
+      {steps.map((step) => (
+        <li key={step.title} data-state={step.state} aria-current={step.state === "now" ? "step" : undefined}>
+          <span className="dh-timeline-mark" aria-hidden="true">
+            {step.state === "done" && (
+              <svg viewBox="0 0 12 12">
+                <path d="M2.75 6.25 5 8.5l4.25-5" />
+              </svg>
+            )}
+          </span>
+          <p>
+            {step.title} <span className="dh-timeline-note">{words[step.state]}</span>
+          </p>
+          <time dateTime={step.date}>{step.when}</time>
+          {step.text && <p className="dh-timeline-text">{step.text}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/* The timeline in a card, with the project's name, a status chip and a short
+   bar that shows how many steps are done. */
+export function TimelineCard({ title, status, note, steps }) {
+  const done = steps.filter((step) => step.state === "done").length;
+  return (
+    <section className="dh-timeline-card">
+      <header>
+        <div>
+          <h3>
+            {title} {status && <em>{status}</em>}
+          </h3>
+          <p>{note}</p>
+        </div>
+        <span className="dh-timeline-meter" role="img" aria-label={done + " of " + steps.length + " steps done"}>
+          <i style={{ "--done": done, "--of": steps.length }} />
+        </span>
+      </header>
+      <Timeline steps={steps} />
+    </section>
+  );
+}
+
+const project = [
+  { title: "Brief approved", when: "2 Mar", date: "2026-03-02", state: "done" },
+  { title: "Design signed off", when: "9 Mar", date: "2026-03-09", state: "done" },
+  { title: "Build", when: "16 Mar", date: "2026-03-16", state: "now", text: "Maya Okafor is working on the checkout pages." },
+  { title: "Review with you", when: "24 Mar", date: "2026-03-24", state: "next" },
+  { title: "Launch", when: "30 Mar", date: "2026-03-30", state: "next" },
+];
+
+export function Example() {
+  return <TimelineCard title="Website redesign" status="On track" note="Logoipsum, launching 30 March" steps={project} />;
+}`,
+  },
+  {
+    slug: 'faq-section',
+    name: 'FAQ section',
+    group: 'Blocks',
+    kind: 'block',
+    fit: 1000,
+    description: 'Common questions grouped by topic. A sliding pill picks the topic, and each question in the card opens its answer underneath, one at a time.',
+    hasAccent: true,
+    html: `<section class="dh-faq">
+  <div class="dh-faq-inner">
+    <header class="dh-faq-head">
+      <h2>Questions, answered</h2>
+      <p>The things people ask before they sign up, grouped by topic.</p>
+    </header>
+    <div class="dh-faq-tabs" role="tablist" aria-label="Topics" style="--count: 3; --at: 0">
+      <button type="button" role="tab" id="dh-faq-tab-1" aria-controls="dh-faq-panel-1" aria-selected="true">General</button>
+      <button type="button" role="tab" id="dh-faq-tab-2" aria-controls="dh-faq-panel-2" aria-selected="false" tabindex="-1">Billing</button>
+      <button type="button" role="tab" id="dh-faq-tab-3" aria-controls="dh-faq-panel-3" aria-selected="false" tabindex="-1">Support</button>
+    </div>
+    <aside class="dh-faq-help">
+      <p><b>Not here?</b> Write to us and a person will reply within a working day.</p>
+      <a href="mailto:help@example.com">help@example.com</a>
+    </aside>
+    <div class="dh-faq-panel" role="tabpanel" id="dh-faq-panel-1" aria-labelledby="dh-faq-tab-1">
+      <div class="dh-faq-item">
+        <h3><button type="button" aria-expanded="true" aria-controls="dh-faq-answer-1-1">What does Logoipsum do?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9" /><path d="M3.5 8h9" /></svg></button></h3>
+        <div class="dh-faq-answer" id="dh-faq-answer-1-1" role="region"><p>It keeps your projects, files and feedback in one place, so the team and the client always look at the same thing.</p></div>
+      </div>
+      <div class="dh-faq-item">
+        <h3><button type="button" aria-expanded="false" aria-controls="dh-faq-answer-1-2">Who is it for?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9" /><path d="M3.5 8h9" /></svg></button></h3>
+        <div class="dh-faq-answer" id="dh-faq-answer-1-2" role="region" inert><p>Small studios and freelancers who run a handful of client projects at a time and are tired of chasing email threads.</p></div>
+      </div>
+      <div class="dh-faq-item">
+        <h3><button type="button" aria-expanded="false" aria-controls="dh-faq-answer-1-3">Can I try it before paying?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9" /><path d="M3.5 8h9" /></svg></button></h3>
+        <div class="dh-faq-answer" id="dh-faq-answer-1-3" role="region" inert><p>Yes. Every plan starts with 14 days free, and you do not need a card to begin.</p></div>
+      </div>
+    </div>
+    <div class="dh-faq-panel" role="tabpanel" id="dh-faq-panel-2" aria-labelledby="dh-faq-tab-2" hidden>
+      <div class="dh-faq-item">
+        <h3><button type="button" aria-expanded="true" aria-controls="dh-faq-answer-2-1">How does billing work?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9" /><path d="M3.5 8h9" /></svg></button></h3>
+        <div class="dh-faq-answer" id="dh-faq-answer-2-1" role="region"><p>You pay per member, monthly or yearly. Clients you invite to a project are always free.</p></div>
+      </div>
+      <div class="dh-faq-item">
+        <h3><button type="button" aria-expanded="false" aria-controls="dh-faq-answer-2-2">Can I change plan later?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9" /><path d="M3.5 8h9" /></svg></button></h3>
+        <div class="dh-faq-answer" id="dh-faq-answer-2-2" role="region" inert><p>At any time, from Settings. Moving up takes effect straight away, and moving down applies from your next bill.</p></div>
+      </div>
+      <div class="dh-faq-item">
+        <h3><button type="button" aria-expanded="false" aria-controls="dh-faq-answer-2-3">Do you offer refunds?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9" /><path d="M3.5 8h9" /></svg></button></h3>
+        <div class="dh-faq-answer" id="dh-faq-answer-2-3" role="region" inert><p>If something is not right in the first 30 days, write to us and we will refund the payment in full.</p></div>
+      </div>
+    </div>
+    <div class="dh-faq-panel" role="tabpanel" id="dh-faq-panel-3" aria-labelledby="dh-faq-tab-3" hidden>
+      <div class="dh-faq-item">
+        <h3><button type="button" aria-expanded="true" aria-controls="dh-faq-answer-3-1">How do I get help?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9" /><path d="M3.5 8h9" /></svg></button></h3>
+        <div class="dh-faq-answer" id="dh-faq-answer-3-1" role="region"><p>Write to help@example.com. A person answers within one working day, and usually much sooner.</p></div>
+      </div>
+      <div class="dh-faq-item">
+        <h3><button type="button" aria-expanded="false" aria-controls="dh-faq-answer-3-2">Where is my data kept?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9" /><path d="M3.5 8h9" /></svg></button></h3>
+        <div class="dh-faq-answer" id="dh-faq-answer-3-2" role="region" inert><p>On servers in the EU, backed up every night. You can ask us to delete it for good whenever you like.</p></div>
+      </div>
+      <div class="dh-faq-item">
+        <h3><button type="button" aria-expanded="false" aria-controls="dh-faq-answer-3-3">Can I export my work?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9" /><path d="M3.5 8h9" /></svg></button></h3>
+        <div class="dh-faq-answer" id="dh-faq-answer-3-3" role="region" inert><p>Yes. Any project can be downloaded as a zip of its files with the comments in a spreadsheet.</p></div>
+      </div>
+    </div>
+  </div>
+</section>`,
+    css: `/* Common questions grouped by topic. The topics are a sunk track with a raised
+   pill that slides; the questions sit in one card and open one at a time. */
+.dh-faq {
+  container: dh-faq / inline-size;
+  padding: 24px;
+  background: var(--dh-bg, #f7f7f6);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+}
+
+.dh-faq *,
+.dh-faq *::before,
+.dh-faq *::after {
+  box-sizing: border-box;
+}
+
+.dh-faq-inner {
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  --ring: 0 0 0 1px var(--line), 0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 0 56px;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 40px 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.dh-faq :is(h2, h3, p) {
+  margin: 0;
+}
+
+.dh-faq-head h2 {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: -0.025em;
+}
+
+.dh-faq-head p {
+  margin-top: 6px;
+  color: var(--dh-muted, #5c5c5c);
+}
+
+/* The topic switcher. --count is how many topics there are and --at is the chosen one. */
+.dh-faq-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  align-self: start;
+  margin-top: 20px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--dh-well, #ededeb);
+}
+
+.dh-faq-tabs::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--count));
+  border-radius: 6px;
+  background: var(--dh-raised, #fff);
+  box-shadow: var(--ring);
+  translate: calc(var(--at) * 100%) 0;
+  transition: translate 0.4s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.dh-faq-tabs button {
+  position: relative;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--dh-muted, #5c5c5c);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s var(--ease);
+}
+
+.dh-faq-tabs button[aria-selected="true"] {
+  color: var(--dh-fg, #171717);
+}
+
+.dh-faq :is(button, a):focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 1px;
+}
+
+/* A quiet note under the topics, for a question that is not in the list. */
+.dh-faq-help {
+  align-self: end;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--dh-muted, #5c5c5c);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dh-faq-help b {
+  color: var(--dh-fg, #171717);
+  font-weight: 500;
+}
+
+.dh-faq-help a {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: color-mix(in srgb, var(--accent) 80%, var(--dh-fg, #171717));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+/* The questions of one topic, in one card. */
+.dh-faq-panel {
+  grid-area: 1 / 2 / -1;
+  align-self: start;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow: var(--ring);
+  animation: dh-faq-in 0.3s var(--ease) both;
+}
+
+.dh-faq-panel[hidden] {
+  display: none;
+}
+
+.dh-faq-item + .dh-faq-item {
+  border-top: 1px solid var(--line);
+}
+
+.dh-faq-item button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px 12px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dh-faq-item button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+/* The plus sits in a small raised tile. Opening the question turns it into
+   a minus and colours the tile with your accent. */
+.dh-faq-item svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 5px;
+  border-radius: 6px;
+  background: var(--dh-raised, #fff);
+  box-shadow: var(--ring);
+  fill: none;
+  stroke: var(--dh-muted, #5c5c5c);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition:
+    rotate 0.3s var(--ease),
+    background-color 0.2s var(--ease),
+    stroke 0.2s var(--ease);
+}
+
+.dh-faq-item svg path:first-child {
+  transform-origin: center;
+  transition: scale 0.3s var(--ease);
+}
+
+.dh-faq-item button[aria-expanded="true"] svg {
+  background: color-mix(in srgb, var(--accent) 12%, var(--dh-raised, #fff));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 80%, var(--dh-fg, #171717));
+  rotate: 180deg;
+}
+
+.dh-faq-item button[aria-expanded="true"] svg path:first-child {
+  scale: 1 0;
+}
+
+/* The answer opens by growing a grid row from nothing to its own height. */
+.dh-faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s var(--ease);
+}
+
+.dh-faq-item:has(button[aria-expanded="true"]) .dh-faq-answer {
+  grid-template-rows: 1fr;
+}
+
+.dh-faq-answer p {
+  min-height: 0;
+  overflow: hidden;
+  max-width: 440px;
+  padding: 0 16px;
+  color: var(--dh-muted, #5c5c5c);
+  opacity: 0;
+  filter: blur(4px);
+  transition:
+    opacity 0.3s var(--ease),
+    filter 0.3s var(--ease),
+    padding 0.3s var(--ease);
+}
+
+.dh-faq-item:has(button[aria-expanded="true"]) .dh-faq-answer p {
+  padding-bottom: 16px;
+  opacity: 1;
+  filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dh-faq-tabs button:hover {
+    color: var(--dh-fg, #171717);
+  }
+
+  .dh-faq-item button:hover svg {
+    stroke: var(--dh-fg, #171717);
+  }
+
+  .dh-faq-help a:hover {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+}
+
+/* In a narrow space everything is one column, and the targets grow. */
+@container dh-faq (max-width: 680px) {
+  .dh-faq {
+    padding: 16px;
+  }
+
+  .dh-faq-inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding: 16px 0;
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .dh-faq-tabs button {
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .dh-faq-panel {
+    grid-area: auto;
+    margin-top: 16px;
+  }
+
+  .dh-faq-help {
+    order: 1;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .dh-faq-item button {
+    min-height: 52px;
+    font-size: 15px;
+  }
+}
+
+@keyframes dh-faq-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-faq-tabs::before,
+  .dh-faq-item svg,
+  .dh-faq-item svg path:first-child,
+  .dh-faq-answer,
+  .dh-faq-answer p {
+    transition: none;
+  }
+
+  .dh-faq-panel {
+    animation: none;
+  }
+}`,
+    js: `document.querySelectorAll(".dh-faq").forEach((faq) => {
+  const strip = faq.querySelector(".dh-faq-tabs");
+  const tabs = [...strip.querySelectorAll("[role=tab]")];
+
+  /* Choosing a topic slides the pill and swaps the list of questions. */
+  const choose = (index, focus) => {
+    tabs.forEach((tab, at) => {
+      const on = at === index;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      faq.querySelector("#" + tab.getAttribute("aria-controls")).hidden = !on;
+    });
+    strip.style.setProperty("--at", index);
+    if (focus) tabs[index].focus();
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => choose(index));
+    tab.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (step) choose((index + step + tabs.length) % tabs.length, true);
+      if (event.key === "Home") choose(0, true);
+      if (event.key === "End") choose(tabs.length - 1, true);
+    });
+  });
+
+  /* Opening a question closes the one that was open in the same topic. */
+  faq.querySelectorAll(".dh-faq-item button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") === "true";
+      button.closest(".dh-faq-panel").querySelectorAll(".dh-faq-item button").forEach((other) => {
+        const on = other === button && !open;
+        other.setAttribute("aria-expanded", String(on));
+        other.parentElement.nextElementSibling.inert = !on;
+      });
+    });
+  });
+});`,
+    react: `import { useId, useState } from "react";
+import "./faq-section.css";
+
+const topics = [
+  {
+    name: "General",
+    questions: [
+      { q: "What does Logoipsum do?", a: "It keeps your projects, files and feedback in one place, so the team and the client always look at the same thing." },
+      { q: "Who is it for?", a: "Small studios and freelancers who run a handful of client projects at a time and are tired of chasing email threads." },
+      { q: "Can I try it before paying?", a: "Yes. Every plan starts with 14 days free, and you do not need a card to begin." },
+    ],
+  },
+  {
+    name: "Billing",
+    questions: [
+      { q: "How does billing work?", a: "You pay per member, monthly or yearly. Clients you invite to a project are always free." },
+      { q: "Can I change plan later?", a: "At any time, from Settings. Moving up takes effect straight away, and moving down applies from your next bill." },
+      { q: "Do you offer refunds?", a: "If something is not right in the first 30 days, write to us and we will refund the payment in full." },
+    ],
+  },
+  {
+    name: "Support",
+    questions: [
+      { q: "How do I get help?", a: "Write to help@example.com. A person answers within one working day, and usually much sooner." },
+      { q: "Where is my data kept?", a: "On servers in the EU, backed up every night. You can ask us to delete it for good whenever you like." },
+      { q: "Can I export my work?", a: "Yes. Any project can be downloaded as a zip of its files with the comments in a spreadsheet." },
+    ],
+  },
+];
+
+/* One question. Its answer stays in the page while closed, so it can open
+   with a transition, and is inert so it cannot be tabbed into. */
+function Question({ q, a, open, onToggle }) {
+  const id = useId();
+  return (
+    <div className="dh-faq-item">
+      <h3>
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle}>
+          {q}
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 3.5v9" />
+            <path d="M3.5 8h9" />
+          </svg>
+        </button>
+      </h3>
+      <div className="dh-faq-answer" id={id} role="region" inert={!open}>
+        <p>{a}</p>
+      </div>
+    </div>
+  );
+}
+
+/* <FaqSection title="Questions, answered" topics={[{ name: "General", questions: [{ q: "…", a: "…" }] }]} /> */
+export function FaqSection({
+  title = "Questions, answered",
+  text = "The things people ask before they sign up, grouped by topic.",
+  email = "help@example.com",
+  topics: list = topics,
+}) {
+  const id = useId();
+  const [at, setAt] = useState(0);
+  const [open, setOpen] = useState(0);
+
+  const choose = (index) => {
+    setAt(index);
+    setOpen(0);
+  };
+
+  /* The arrow keys move between topics, as they do in any set of tabs. */
+  const onKeyDown = (event) => {
+    const last = list.length - 1;
+    const next = { ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at === 0 ? last : at - 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    choose(next);
+    event.currentTarget.children[next].focus();
+  };
+
+  return (
+    <section className="dh-faq">
+      <div className="dh-faq-inner">
+        <header className="dh-faq-head">
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </header>
+        <div className="dh-faq-tabs" role="tablist" aria-label="Topics" style={{ "--count": list.length, "--at": at }} onKeyDown={onKeyDown}>
+          {list.map((topic, index) => (
+            <button
+              type="button"
+              role="tab"
+              key={topic.name}
+              id={id + "tab" + index}
+              aria-controls={id + "panel"}
+              aria-selected={index === at}
+              tabIndex={index === at ? 0 : -1}
+              onClick={() => choose(index)}
+            >
+              {topic.name}
+            </button>
+          ))}
+        </div>
+        <aside className="dh-faq-help">
+          <p>
+            <b>Not here?</b> Write to us and a person will reply within a working day.
+          </p>
+          <a href={"mailto:" + email}>{email}</a>
+        </aside>
+        {/* The key makes the list fade in again when the topic changes. */}
+        <div className="dh-faq-panel" role="tabpanel" id={id + "panel"} aria-labelledby={id + "tab" + at} key={at}>
+          {list[at].questions.map((item, index) => (
+            <Question key={item.q} {...item} open={index === open} onToggle={() => setOpen(index === open ? -1 : index)} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Example() {
+  return <FaqSection />;
+}`,
+  },
+  {
+    slug: 'cta-banner',
+    name: 'CTA banner',
+    group: 'Blocks',
+    kind: 'block',
+    description: 'A closing call to action: one panel in your accent colour that breaks into dots towards the bottom, with a headline, one line, a raised white button and a quieter second one.',
+    hasAccent: true,
+    html: `<section class="dh-cta">
+  <div class="dh-cta-panel">
+    <div class="dh-cta-fill" aria-hidden="true"></div>
+    <div class="dh-cta-text">
+      <h2>Ready when you are</h2>
+      <p>Start free for 14 days. No card needed, and you can leave whenever you like.</p>
+    </div>
+    <div class="dh-cta-actions">
+      <a class="dh-cta-main" href="#">
+        Start free
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4" /></svg>
+      </a>
+      <a class="dh-cta-other" href="#">Talk to us</a>
+    </div>
+    <p class="dh-cta-note">14 days free <i></i> No card <i></i> Cancel in two clicks</p>
+  </div>
+</section>`,
+    css: `/* A closing call to action. One panel in your accent colour that is solid at
+   the top and breaks into dots towards the bottom, with a headline, one line,
+   a raised white button and a quieter second one. */
+.dh-cta {
+  container: dh-cta / inline-size;
+  padding: 24px;
+  background: var(--dh-bg, #f7f7f6);
+  font-family: inherit;
+}
+
+.dh-cta *,
+.dh-cta *::before,
+.dh-cta *::after {
+  box-sizing: border-box;
+}
+
+.dh-cta-panel {
+  --accent: var(--dh-accent, #2563ff);
+  --on: var(--dh-on-accent, #fff);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --fade: 112px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 16px 32px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 44px 48px calc(var(--fade) + 28px);
+  color: var(--on);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* The fill is its own layer so the mask that breaks it into dots does not
+   touch the words and buttons. --fade is how tall the dotted part is. */
+.dh-cta-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px 20px 0 0;
+  background:
+    radial-gradient(90% 120% at 100% 0, color-mix(in srgb, var(--accent) 70%, #fff), transparent 60%),
+    linear-gradient(color-mix(in srgb, var(--accent) 78%, #000), var(--accent));
+  -webkit-mask-image: linear-gradient(to top, transparent 10px, #000 var(--fade)), radial-gradient(circle, #000 1.6px, transparent 2px);
+  mask-image: linear-gradient(to top, transparent 10px, #000 var(--fade)), radial-gradient(circle, #000 1.6px, transparent 2px);
+  -webkit-mask-size: auto, 6px 6px;
+  mask-size: auto, 6px 6px;
+  animation: dh-cta-fill 0.9s var(--ease) both;
+}
+
+.dh-cta-panel > :not(.dh-cta-fill) {
+  position: relative;
+  animation: dh-cta-in 0.6s var(--ease) 0.1s both;
+}
+
+.dh-cta-text {
+  max-width: 460px;
+}
+
+.dh-cta h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 40px;
+  letter-spacing: -0.03em;
+}
+
+.dh-cta-text p {
+  margin: 8px 0 0;
+  color: color-mix(in srgb, var(--on) 82%, transparent);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.dh-cta-actions {
+  display: flex;
+  gap: 8px;
+  animation-delay: 0.18s !important;
+}
+
+.dh-cta-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 150ms var(--ease),
+    background-color 150ms var(--ease);
+}
+
+/* The main button is raised white, so it stands off the accent. */
+.dh-cta-main {
+  padding-right: 11px !important;
+  background: linear-gradient(#fff, color-mix(in srgb, var(--accent) 7%, #fff));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px color-mix(in srgb, var(--accent) 60%, #000),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 8px 16px -8px rgb(0 0 0 / 0.4);
+  color: color-mix(in srgb, var(--accent) 60%, #0b0c0f);
+}
+
+.dh-cta-main svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.3s var(--ease);
+}
+
+.dh-cta-other {
+  background: color-mix(in srgb, var(--on) 14%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--accent) 70%, #000);
+  color: var(--on);
+}
+
+.dh-cta-actions a:active {
+  transform: scale(0.97);
+}
+
+.dh-cta-actions a:focus-visible {
+  outline: 2px solid var(--on);
+  outline-offset: 2px;
+}
+
+/* A quiet line of small print, set in a fixed-width face. */
+.dh-cta-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  color: color-mix(in srgb, var(--on) 70%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  animation-delay: 0.24s !important;
+}
+
+.dh-cta-note i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dh-cta-main:hover svg {
+    translate: 2px 0;
+  }
+
+  .dh-cta-other:hover {
+    background: color-mix(in srgb, var(--on) 22%, transparent);
+  }
+}
+
+@container dh-cta (max-width: 720px) {
+  .dh-cta {
+    padding: 12px;
+  }
+
+  .dh-cta-panel {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    --fade: 96px;
+    padding: 28px 24px calc(var(--fade) + 24px);
+  }
+
+  .dh-cta-fill {
+    border-radius: 16px 16px 0 0;
+  }
+
+  .dh-cta h2 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .dh-cta-actions {
+    flex-direction: column;
+    margin-top: 8px;
+  }
+
+  .dh-cta-actions a {
+    justify-content: center;
+    height: 44px;
+    font-size: 15px;
+  }
+
+  .dh-cta-note {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+}
+
+@keyframes dh-cta-fill {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dh-cta-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-cta-fill,
+  .dh-cta-panel > :not(.dh-cta-fill) {
+    animation: none;
+  }
+
+  .dh-cta-actions a,
+  .dh-cta-main svg {
+    transition: none;
+  }
+}`,
+    react: `import "./cta-banner.css";
+
+/* <CtaBanner title="Ready when you are" text="Start free for 14 days." action="Start free" href="/sign-up" other="Talk to us" otherHref="/contact" notes={["14 days free", "No card"]} /> */
+export function CtaBanner({ title, text, action, href = "#", other, otherHref = "#", notes = [] }) {
+  return (
+    <section className="dh-cta">
+      <div className="dh-cta-panel">
+        <div className="dh-cta-fill" aria-hidden="true" />
+        <div className="dh-cta-text">
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+        <div className="dh-cta-actions">
+          <a className="dh-cta-main" href={href}>
+            {action}
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.5 8h9M8.5 4l4 4-4 4" />
+            </svg>
+          </a>
+          {other && (
+            <a className="dh-cta-other" href={otherHref}>
+              {other}
+            </a>
+          )}
+        </div>
+        {notes.length > 0 && (
+          <p className="dh-cta-note">
+            {notes.map((note, index) => [index > 0 && <i key={"dot" + index} />, " ", note, " "])}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function Example() {
+  return (
+    <CtaBanner
+      title="Ready when you are"
+      text="Start free for 14 days. No card needed, and you can leave whenever you like."
+      action="Start free"
+      other="Talk to us"
+      notes={["14 days free", "No card", "Cancel in two clicks"]}
+    />
+  );
+}`,
+  },
+  {
+    slug: 'error-pages',
+    name: 'Error pages',
+    group: 'Blocks',
+    kind: 'block',
+    fit: 1000,
+    description: 'Not found, server error and maintenance pages in one card: a big figure in the accent that breaks into dots, one line and the way back.',
+    hasAccent: true,
+    html: `<section class="dh-oops">
+  <div class="dh-oops-card">
+    <div class="dh-oops-switch" role="group" aria-label="Which page" style="--i: 0">
+      <button type="button" aria-pressed="true">404</button>
+      <button type="button" aria-pressed="false">500</button>
+      <button type="button" aria-pressed="false">Maintenance</button>
+    </div>
+    <div class="dh-oops-page">
+      <p class="dh-oops-code" aria-hidden="true">404</p>
+      <h2>This page is not here</h2>
+      <p>The link may be old, or the page has moved.</p>
+      <div class="dh-oops-actions">
+        <a class="dh-oops-main" href="#">Back to home</a>
+        <a href="#">Search the site</a>
+      </div>
+    </div>
+    <div class="dh-oops-page" hidden>
+      <p class="dh-oops-code" aria-hidden="true">500</p>
+      <h2>Something broke on our side</h2>
+      <p>We have been told. Trying again in a minute usually works.</p>
+      <div class="dh-oops-actions">
+        <a class="dh-oops-main" href="#">Try again</a>
+        <a href="#">Check status</a>
+      </div>
+    </div>
+    <div class="dh-oops-page" hidden>
+      <p class="dh-oops-code" aria-hidden="true">15:00</p>
+      <h2>Back at 15:00 UTC</h2>
+      <p>We are making a few changes. Nothing of yours is lost.</p>
+      <div class="dh-oops-actions">
+        <a href="#">Check status</a>
+      </div>
+    </div>
+  </div>
+</section>`,
+    css: `/* Three error pages in one: not found, server error and maintenance. The
+   switch at the top is only for the preview; on a real site, keep one page. */
+.dh-oops {
+  container: dh-oops / inline-size;
+  padding: 24px;
+  background: var(--dh-bg, #f7f7f6);
+  color: var(--dh-fg, #171717);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.dh-oops *,
+.dh-oops *::before,
+.dh-oops *::after {
+  box-sizing: border-box;
+}
+
+.dh-oops-card {
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --accent: var(--dh-accent, #2563ff);
+  --line: color-mix(in srgb, var(--dh-fg, #171717) 9%, transparent);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  max-width: 720px;
+  min-height: 440px;
+  margin: 0 auto;
+  padding: 12px 24px 48px;
+  border-radius: 14px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+}
+
+/* The switch: three equal options and one raised pill that slides under
+   the chosen one. --i is the chosen option's place, counted from 0. */
+.dh-oops-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 92px);
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--dh-well, #ededeb);
+}
+
+.dh-oops-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 92px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 12%, transparent);
+  translate: calc(var(--i) * 100%) 0;
+  transition: translate 0.35s var(--ease);
+}
+
+.dh-oops-switch button {
+  position: relative;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--dh-muted, #5c5c5c);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s var(--ease);
+}
+
+.dh-oops-switch button[aria-pressed="true"] {
+  color: var(--dh-fg, #171717);
+}
+
+.dh-oops-switch button:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 1px;
+}
+
+.dh-oops-page {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  animation: dh-oops-in 0.5s var(--ease) both;
+}
+
+.dh-oops-page[hidden] {
+  display: none;
+}
+
+.dh-oops-page :is(h2, p) {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* The big figure is the accent, breaking up into dots as it goes down. */
+.dh-oops-code {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #000), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent 92%), radial-gradient(circle, #000 1.5px, transparent 1.9px);
+  mask-image: linear-gradient(#000 30%, transparent 92%), radial-gradient(circle, #000 1.5px, transparent 1.9px);
+  -webkit-mask-size: auto, 6px 6px;
+  mask-size: auto, 6px 6px;
+  padding: 0 0.08em;
+  color: transparent;
+  font-size: min(26cqi, 184px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.dh-oops-page h2 {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+}
+
+.dh-oops-page h2 + p {
+  max-width: 36ch;
+  margin-top: 2px;
+  color: var(--dh-muted, #5c5c5c);
+  font-weight: 400;
+}
+
+.dh-oops-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dh-oops-actions a {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--dh-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 10%, transparent);
+  color: var(--dh-fg, #171717);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition:
+    scale 0.15s var(--ease),
+    filter 0.15s var(--ease);
+}
+
+.dh-oops-actions .dh-oops-main {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 84%, #fff), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--accent) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-fg, #171717) 22%, transparent);
+  color: var(--dh-on-accent, #fff);
+}
+
+.dh-oops-actions a:active {
+  scale: 0.97;
+}
+
+.dh-oops-actions a:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dh-oops-switch button:hover {
+    color: var(--dh-fg, #171717);
+  }
+
+  .dh-oops-actions a:hover {
+    filter: brightness(1.06);
+  }
+}
+
+@container dh-oops (max-width: 560px) {
+  .dh-oops {
+    padding: 12px;
+  }
+
+  .dh-oops-card {
+    min-height: 460px;
+    padding: 12px 20px 40px;
+    border-radius: 14px;
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .dh-oops-switch {
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  .dh-oops-switch::before {
+    width: calc((100% - 4px) / 3);
+    height: 40px;
+  }
+
+  .dh-oops-switch button {
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .dh-oops-code {
+    font-size: 34cqi;
+  }
+
+
+  .dh-oops-actions {
+    flex-direction: column;
+    align-self: stretch;
+    justify-self: stretch;
+  }
+
+  .dh-oops-actions a {
+    height: 44px;
+  }
+}
+
+@keyframes dh-oops-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-oops-page {
+    animation: dh-oops-fade 0.2s both;
+  }
+
+  .dh-oops-switch::before,
+  .dh-oops-actions a {
+    transition: none;
+  }
+}
+
+@keyframes dh-oops-fade {
+  from {
+    opacity: 0;
+  }
+}`,
+    js: `/* The switch shows one page at a time and slides its pill to the chosen option. */
+document.querySelectorAll(".dh-oops-card").forEach((card) => {
+  const options = card.querySelectorAll(".dh-oops-switch button");
+  const pages = card.querySelectorAll(".dh-oops-page");
+  options.forEach((option, index) => {
+    option.addEventListener("click", () => {
+      option.parentElement.style.setProperty("--i", index);
+      options.forEach((other) => other.setAttribute("aria-pressed", String(other === option)));
+      pages.forEach((page, place) => {
+        page.hidden = place !== index;
+      });
+    });
+  });
+});`,
+    react: `import { useState } from "react";
+import "./error-pages.css";
+
+const sample = [
+  {
+    label: "404",
+    code: "404",
+    title: "This page is not here",
+    text: "The link may be old, or the page has moved.",
+    actions: [
+      { label: "Back to home", href: "#" },
+      { label: "Search the site", href: "#" },
+    ],
+  },
+  {
+    label: "500",
+    code: "500",
+    title: "Something broke on our side",
+    text: "We have been told. Trying again in a minute usually works.",
+    actions: [
+      { label: "Try again", href: "#" },
+      { label: "Check status", href: "#" },
+    ],
+  },
+  {
+    label: "Maintenance",
+    code: "15:00",
+    title: "Back at 15:00 UTC",
+    text: "We are making a few changes. Nothing of yours is lost.",
+    actions: [{ label: "Check status", href: "#", quiet: true }],
+  },
+];
+
+/* One error page: a big quiet figure, a title, one line and its actions.
+   The first action is the main one unless it is marked quiet. */
+export function ErrorPage({ code, title, text, actions = [] }) {
+  return (
+    <div className="dh-oops-page">
+      <p className="dh-oops-code" aria-hidden="true">{code}</p>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div className="dh-oops-actions">
+        {actions.map((action, index) => (
+          <a className={index === 0 && !action.quiet ? "dh-oops-main" : undefined} href={action.href} key={action.label}>
+            {action.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* All the pages behind a switch, for showing them off. On a real site, render
+   one ErrorPage inside the section and card and leave the switch out. */
+export function ErrorPages({ pages = sample, start = 0 }) {
+  const [chosen, setChosen] = useState(start);
+  return (
+    <section className="dh-oops">
+      <div className="dh-oops-card">
+        <div className="dh-oops-switch" role="group" aria-label="Which page" style={{ "--i": chosen }}>
+          {pages.map((page, index) => (
+            <button type="button" aria-pressed={index === chosen} key={page.label} onClick={() => setChosen(index)}>
+              {page.label}
+            </button>
+          ))}
+        </div>
+        <ErrorPage key={chosen} {...pages[chosen]} />
+      </div>
+    </section>
+  );
+}
+
+export function Example() {
+  return <ErrorPages />;
+}`,
+  },
+  {
+    slug: 'email-inquiry',
+    name: 'Enquiry received email',
+    group: 'Emails',
+    kind: 'block',
+    fit: 480,
+    description: 'The email someone gets after using your contact form: a dithered blue header, a note that a person will reply, and a recap of what they wrote.',
+    hasAccent: false,
+    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="400" cellpadding="0" cellspacing="0" style="width:100%;max-width:400px;border:1px solid #e3e3e0;border-radius:10px;overflow:hidden;background:#ffffff;">
+        <tr>
+          <td height="96" valign="top" bgcolor="#1647d6" background="/emails/dither-header.png" style="height:76px;padding:20px 24px 0;background:#1647d6 url(/emails/dither-header.png) center top / 100% 96px no-repeat;"><img src="/emails/logo-white.png" width="114" height="20" alt="Logoipsum" style="display:block;border:0;" /></td>
+        </tr>
+        <tr>
+          <td style="padding:12px 24px 20px;">
+            <h1 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-0.02em;color:#171717;">We got your message</h1>
+            <p style="margin:0;font-size:13px;line-height:20px;color:#5c5c5c;">Thanks, Maya. A person will read it and reply within one working day, usually sooner.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0 24px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:8px;background:#f7f7f6;">
+              <tr>
+                <td style="padding:10px 12px 0;font-size:12px;line-height:18px;color:#8a8a8a;">Subject</td>
+              </tr>
+              <tr>
+                <td style="padding:0 12px 10px;font-size:13px;line-height:20px;color:#171717;">New website for our studio</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 12px 0;border-top:1px solid #e3e3e0;font-size:12px;line-height:18px;color:#8a8a8a;">Your message</td>
+              </tr>
+              <tr>
+                <td style="padding:0 12px 10px;font-size:13px;line-height:20px;color:#171717;">We are a team of six and need a new site with a small shop by spring. Could we talk through timing and cost next week?</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:16px 24px 26px;">
+            <p style="margin:0;font-size:12px;line-height:18px;color:#8a8a8a;">Sent 4 December 2026 at 10:42 from <a href="mailto:name@example.com" style="color:#171717;text-decoration:none;">name@example.com</a>. Want to add something? Reply to this email.</p>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:16px 0 0;font-size:11px;line-height:16px;color:#8a8a8a;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">Logoipsum · 100 Example Street, Springfield</p>
+    </td>
+  </tr>
+</table>`,
+    htmlFile: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>We got your message</title>
+  </head>
+  <body style="margin:0;padding:0;background:#ffffff;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="400" cellpadding="0" cellspacing="0" style="width:100%;max-width:400px;border:1px solid #e3e3e0;border-radius:10px;overflow:hidden;background:#ffffff;">
+            <tr>
+              <td height="96" valign="top" bgcolor="#1647d6" background="https://designs.here/emails/dither-header.png" style="height:76px;padding:20px 24px 0;background:#1647d6 url(https://designs.here/emails/dither-header.png) center top / 100% 96px no-repeat;"><img src="https://designs.here/emails/logo-white.png" width="114" height="20" alt="Logoipsum" style="display:block;border:0;" /></td>
+            </tr>
+            <tr>
+              <td style="padding:12px 24px 20px;">
+                <h1 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-0.02em;color:#171717;">We got your message</h1>
+                <p style="margin:0;font-size:13px;line-height:20px;color:#5c5c5c;">Thanks, Maya. A person will read it and reply within one working day, usually sooner.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 24px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:8px;background:#f7f7f6;">
+                  <tr>
+                    <td style="padding:10px 12px 0;font-size:12px;line-height:18px;color:#8a8a8a;">Subject</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0 12px 10px;font-size:13px;line-height:20px;color:#171717;">New website for our studio</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 12px 0;border-top:1px solid #e3e3e0;font-size:12px;line-height:18px;color:#8a8a8a;">Your message</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0 12px 10px;font-size:13px;line-height:20px;color:#171717;">We are a team of six and need a new site with a small shop by spring. Could we talk through timing and cost next week?</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 24px 26px;">
+                <p style="margin:0;font-size:12px;line-height:18px;color:#8a8a8a;">Sent 4 December 2026 at 10:42 from <a href="mailto:name@example.com" style="color:#171717;text-decoration:none;">name@example.com</a>. Want to add something? Reply to this email.</p>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:16px 0 0;font-size:11px;line-height:16px;color:#8a8a8a;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">Logoipsum · 100 Example Street, Springfield</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`,
+    css: '',
+    react: `import { Body, Container, Head, Heading, Html, Img, Link, Preview, Section, Text } from "@react-email/components";
+
+const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+const images = "https://designs.here/emails";
+const ink = "#171717";
+const soft = "#5c5c5c";
+const faint = "#8a8a8a";
+const mono = "ui-monospace, SFMono-Regular, Menlo, monospace";
+const body = { margin: 0, padding: "32px 16px", background: "#ffffff", fontFamily: font };
+const card = { width: "100%", maxWidth: 400, border: "1px solid #e3e3e0", borderRadius: 10, overflow: "hidden", background: "#ffffff" };
+const title = { margin: "0 0 4px", fontSize: 16, lineHeight: "24px", fontWeight: 500, letterSpacing: "-0.02em", color: ink };
+const footer = { margin: "16px 0 0", fontSize: 11, lineHeight: "16px", color: faint, textAlign: "center" };
+const label = { margin: 0, fontSize: 12, lineHeight: "18px", color: faint };
+const value = { margin: 0, fontSize: 13, lineHeight: "20px", color: ink };
+
+const example = {
+  name: "Maya",
+  email: "name@example.com",
+  subject: "New website for our studio",
+  message: "We are a team of six and need a new site with a small shop by spring. Could we talk through timing and cost next week?",
+  sent: "4 December 2026 at 10:42",
+  reply: "within one working day, usually sooner",
+};
+
+/* Sent to someone straight after they use the contact form: it says a person
+   will reply, and shows them what they wrote. */
+export function InquiryEmail(props) {
+  const { name, email, subject, message, sent, reply } = { ...example, ...props };
+  return (
+    <Html lang="en">
+      <Head />
+      <Preview>{"We got your message and will reply " + reply + "."}</Preview>
+      <Body style={body}>
+        <Container style={card}>
+          <Section style={{ height: 96, background: "#1647d6 url(" + images + "/dither-header.png) center top / 100% 96px no-repeat" }}>
+            <Img src={images + "/logo-white.png"} width={114} height={20} alt="Logoipsum" style={{ display: "block", margin: "20px 24px 56px" }} />
+          </Section>
+          <Section style={{ padding: "12px 24px 20px" }}>
+            <Heading as="h1" style={title}>We got your message</Heading>
+            <Text style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: soft }}>
+              Thanks, {name}. A person will read it and reply {reply}.
+            </Text>
+          </Section>
+          <Section style={{ padding: "0 24px" }}>
+            <Section style={{ borderRadius: 8, background: "#f7f7f6" }}>
+              <Section style={{ padding: "10px 12px 10px" }}>
+                <Text style={label}>Subject</Text>
+                <Text style={value}>{subject}</Text>
+              </Section>
+              <Section style={{ padding: "10px 12px 10px", borderTop: "1px solid #e3e3e0" }}>
+                <Text style={label}>Your message</Text>
+                <Text style={value}>{message}</Text>
+              </Section>
+            </Section>
+          </Section>
+          <Section style={{ padding: "16px 24px 26px" }}>
+            <Text style={label}>
+              Sent {sent} from{" "}
+              <Link href={"mailto:" + email} style={{ color: ink, textDecoration: "none" }}>{email}</Link>. Want to add something? Reply to this email.
+            </Text>
+          </Section>
+        </Container>
+        <Text style={{ ...footer, fontFamily: mono }}>Logoipsum · 100 Example Street, Springfield</Text>
+      </Body>
+    </Html>
+  );
+}
+
+export default InquiryEmail;`,
+  },
+  {
+    slug: 'email-reset',
+    name: 'Password reset email',
+    group: 'Emails',
+    kind: 'block',
+    fit: 480,
+    description: 'A password reset email under a dithered blue header: one button, when the link expires, and the link to paste if the button fails.',
+    hasAccent: false,
+    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="400" cellpadding="0" cellspacing="0" style="width:100%;max-width:400px;border:1px solid #e3e3e0;border-radius:10px;overflow:hidden;background:#ffffff;">
+        <tr>
+          <td height="96" valign="top" bgcolor="#1647d6" background="/emails/dither-header.png" style="height:76px;padding:20px 24px 0;background:#1647d6 url(/emails/dither-header.png) center top / 100% 96px no-repeat;"><img src="/emails/logo-white.png" width="114" height="20" alt="Logoipsum" style="display:block;border:0;" /></td>
+        </tr>
+        <tr>
+          <td style="padding:12px 24px 24px;">
+            <h1 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-0.02em;color:#171717;">Reset your password</h1>
+            <p style="margin:0 0 20px;font-size:13px;line-height:20px;color:#5c5c5c;">Someone asked to reset the password for <span style="color:#171717;">name@example.com</span>. If that was you, choose a new one below.</p>
+            <a href="https://example.com/reset?token=abc123" style="display:inline-block;padding:7px 14px;border:1px solid #1647d6;border-radius:7px;background:#2563ff;color:#ffffff;font-size:13px;line-height:18px;font-weight:500;letter-spacing:-0.01em;text-decoration:none;">Choose a new password</a>
+            <p style="margin:20px 0 0;padding:10px 14px;border-radius:7px;background:#fdf6e7;font-size:12px;line-height:18px;color:#7a5200;">The link works once and expires in 30 minutes.</p>
+            <div style="margin:22px 0 18px;border-top:1px solid #e3e3e0;font-size:0;line-height:0;">&nbsp;</div>
+            <p style="margin:0 0 12px;font-size:12px;line-height:18px;color:#8a8a8a;">Button not working? Paste this link into your browser:<br /><a href="https://example.com/reset?token=abc123" style="color:#171717;text-decoration:none;word-break:break-all;">https://example.com/reset?token=abc123</a></p>
+            <p style="margin:0;font-size:12px;line-height:18px;color:#8a8a8a;">Did not ask for this? Ignore this email and your password stays as it is.</p>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:16px 0 0;font-size:11px;line-height:16px;color:#8a8a8a;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">Logoipsum · 100 Example Street, Springfield</p>
+    </td>
+  </tr>
+</table>`,
+    htmlFile: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Reset your password</title>
+  </head>
+  <body style="margin:0;padding:0;background:#ffffff;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="400" cellpadding="0" cellspacing="0" style="width:100%;max-width:400px;border:1px solid #e3e3e0;border-radius:10px;overflow:hidden;background:#ffffff;">
+            <tr>
+              <td height="96" valign="top" bgcolor="#1647d6" background="https://designs.here/emails/dither-header.png" style="height:76px;padding:20px 24px 0;background:#1647d6 url(https://designs.here/emails/dither-header.png) center top / 100% 96px no-repeat;"><img src="https://designs.here/emails/logo-white.png" width="114" height="20" alt="Logoipsum" style="display:block;border:0;" /></td>
+            </tr>
+            <tr>
+              <td style="padding:12px 24px 24px;">
+                <h1 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-0.02em;color:#171717;">Reset your password</h1>
+                <p style="margin:0 0 20px;font-size:13px;line-height:20px;color:#5c5c5c;">Someone asked to reset the password for <span style="color:#171717;">name@example.com</span>. If that was you, choose a new one below.</p>
+                <a href="https://example.com/reset?token=abc123" style="display:inline-block;padding:7px 14px;border:1px solid #1647d6;border-radius:7px;background:#2563ff;color:#ffffff;font-size:13px;line-height:18px;font-weight:500;letter-spacing:-0.01em;text-decoration:none;">Choose a new password</a>
+                <p style="margin:20px 0 0;padding:10px 14px;border-radius:7px;background:#fdf6e7;font-size:12px;line-height:18px;color:#7a5200;">The link works once and expires in 30 minutes.</p>
+                <div style="margin:22px 0 18px;border-top:1px solid #e3e3e0;font-size:0;line-height:0;">&nbsp;</div>
+                <p style="margin:0 0 12px;font-size:12px;line-height:18px;color:#8a8a8a;">Button not working? Paste this link into your browser:<br /><a href="https://example.com/reset?token=abc123" style="color:#171717;text-decoration:none;word-break:break-all;">https://example.com/reset?token=abc123</a></p>
+                <p style="margin:0;font-size:12px;line-height:18px;color:#8a8a8a;">Did not ask for this? Ignore this email and your password stays as it is.</p>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:16px 0 0;font-size:11px;line-height:16px;color:#8a8a8a;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">Logoipsum · 100 Example Street, Springfield</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`,
+    css: '',
+    react: `import { Body, Button, Container, Head, Heading, Hr, Html, Img, Link, Preview, Section, Text } from "@react-email/components";
+
+const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+const images = "https://designs.here/emails";
+const ink = "#171717";
+const soft = "#5c5c5c";
+const faint = "#8a8a8a";
+const mono = "ui-monospace, SFMono-Regular, Menlo, monospace";
+const body = { margin: 0, padding: "32px 16px", background: "#ffffff", fontFamily: font };
+const card = { width: "100%", maxWidth: 400, border: "1px solid #e3e3e0", borderRadius: 10, overflow: "hidden", background: "#ffffff" };
+const title = { margin: "0 0 4px", fontSize: 16, lineHeight: "24px", fontWeight: 500, letterSpacing: "-0.02em", color: ink };
+const footer = { margin: "16px 0 0", fontSize: 11, lineHeight: "16px", color: faint, textAlign: "center" };
+const small = { fontSize: 12, lineHeight: "18px", color: faint };
+
+/* A password reset: one button, how long the link lasts, the link written out
+   in case the button fails, and what to do if they did not ask. */
+export function ResetEmail({ email = "name@example.com", link = "https://example.com/reset?token=abc123", minutes = 30 }) {
+  return (
+    <Html lang="en">
+      <Head />
+      <Preview>{"Reset your password. The link expires in " + minutes + " minutes."}</Preview>
+      <Body style={body}>
+        <Container style={card}>
+          <Section style={{ height: 96, background: "#1647d6 url(" + images + "/dither-header.png) center top / 100% 96px no-repeat" }}>
+            <Img src={images + "/logo-white.png"} width={114} height={20} alt="Logoipsum" style={{ display: "block", margin: "20px 24px 56px" }} />
+          </Section>
+          <Section style={{ padding: "12px 24px 24px" }}>
+            <Heading as="h1" style={title}>Reset your password</Heading>
+            <Text style={{ margin: "0 0 20px", fontSize: 13, lineHeight: "20px", color: soft }}>
+              Someone asked to reset the password for <span style={{ color: ink }}>{email}</span>. If that was you, choose a new one below.
+            </Text>
+            <Button href={link} style={{ display: "inline-block", padding: "7px 14px", border: "1px solid #1647d6", borderRadius: 7, background: "#2563ff", color: "#ffffff", fontSize: 13, lineHeight: "18px", fontWeight: 500, letterSpacing: "-0.01em", textDecoration: "none" }}>
+              Choose a new password
+            </Button>
+            <Text style={{ margin: "20px 0 0", padding: "10px 14px", borderRadius: 7, background: "#fdf6e7", fontSize: 12, lineHeight: "18px", color: "#7a5200" }}>
+              The link works once and expires in {minutes} minutes.
+            </Text>
+            <Hr style={{ margin: "22px 0 18px", border: 0, borderTop: "1px solid #e3e3e0" }} />
+            <Text style={{ ...small, margin: "0 0 12px" }}>
+              Button not working? Paste this link into your browser:
+              <br />
+              <Link href={link} style={{ color: ink, textDecoration: "none", wordBreak: "break-all" }}>{link}</Link>
+            </Text>
+            <Text style={{ ...small, margin: 0 }}>Did not ask for this? Ignore this email and your password stays as it is.</Text>
+          </Section>
+        </Container>
+        <Text style={{ ...footer, fontFamily: mono }}>Logoipsum · 100 Example Street, Springfield</Text>
+      </Body>
+    </Html>
+  );
+}
+
+export default ResetEmail;`,
   },
 ];
 
