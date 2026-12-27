@@ -1,0 +1,1 @@
+{ "name": "Date range", "group": "Forms", "description": "Press the first day and drag to the last, or press each in turn. The ends glide to where you put them and the button keeps count of the nights.", "script": { "name": "dateRange", "on": ".dh-dates" } }

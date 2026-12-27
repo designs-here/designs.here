@@ -37,79 +37,74 @@ const schema = {
   <div class="wrap">
     <Nav />
 
-    <header class="build-head">
-      <div>
-        <h1>{build.heading}</h1>
-        <p class="muted">{build.intro}</p>
-      </div>
-      <a class="btn btn--accent" href="/mcp/">Add to your agent</a>
+    <header class="head">
+      <h1 class="page-title">{build.heading}</h1>
+      <p>{build.intro}</p>
     </header>
 
-    <section class="build-steps" aria-label="How to build it">
-      <div class="build-step">
-        <span class="mono faint">01</span>
-        <h2>Add designs.here to your agent</h2>
-        <pre class="mono"><code>{add}</code></pre>
-        <a href="/mcp/">Cursor, VS Code, Codex and others</a>
+    <section class="row row--first" aria-labelledby="ask-title">
+      <header>
+        <h2 class="row-title" id="ask-title">Ask your agent for it</h2>
+      </header>
+      <div>
+        <p class="prompt">{build.prompt}</p>
+        <button class="btn btn--ink btn--lg" type="button" data-copy-prompt={build.prompt}>Copy prompt</button>
       </div>
-      <div class="build-step">
-        <span class="mono faint">02</span>
-        <h2>Ask for it</h2>
-        <pre class="mono"><code>{build.prompt}</code></pre>
-        <button class="btn" type="button" data-copy-prompt={build.prompt}>Copy prompt</button>
-      </div>
+    </section>
+
+    <section class="row" aria-labelledby="add-title">
+      <header>
+        <h2 class="row-title" id="add-title">First, add designs.here to it</h2>
+        <p><a href="/mcp/">Cursor, VS Code, Codex and others</a></p>
+      </header>
+      <pre class="code"><code>{add}</code></pre>
     </section>
 
     {
       example && (
-        <figure class="build-example">
-          <a href={`/designs/${example.slug}/`} aria-label={example.name}>
-            <Stage design={example} />
-          </a>
-          <figcaption class="faint">
-            {example.name}, one of the designs. {example.pro ? 'Its code comes with Pro.' : 'Its code is free.'}
+        <figure>
+          <Stage design={example} still />
+          <figcaption>
+            <a href={`/designs/${example.slug}/`}>{example.name}</a>, one of the designs. {example.pro ? 'Its code comes with Pro.' : 'Its code is free.'}
           </figcaption>
         </figure>
       )
     }
 
-    <section class="build-pieces">
-      <div class="section-head">
-        <div>
-          <h2>What it is built from</h2>
-          <p>
-            {pieces.length} designs in one look. {free} are free; the rest come with Pro.
-          </p>
-        </div>
-        <a class="btn" href="/designs/">Browse all designs</a>
-      </div>
+    <section class="row pieces" aria-labelledby="pieces-title">
+      <header>
+        <h2 class="row-title" id="pieces-title">What it is built from</h2>
+        <p>{pieces.length} designs in one look. {free} are free; the rest come with Pro.</p>
+      </header>
       <div class="tile-grid">
         {pieces.map((design) => <Tile design={design} />)}
       </div>
     </section>
 
-    <section class="build-notes" aria-labelledby="notes-title">
-      <h2 id="notes-title">Why it comes out right</h2>
-      <ol>
+    <section class="row" aria-labelledby="notes-title">
+      <header><h2 class="row-title" id="notes-title">Why it comes out right</h2></header>
+      <ul class="lines">
         {
           build.notes.map(([title, text]) => (
             <li>
               <h3>{title}</h3>
-              <p class="muted">{text}</p>
+              <p>{text}</p>
             </li>
           ))
         }
-      </ol>
+      </ul>
     </section>
 
-    <nav class="build-more" aria-label="More to build">
-      <span class="faint">Also</span>
-      {others.map((item) => <a class="pill" href={`/build/${item.slug}/`}>{item.heading}</a>)}
-      <a class="pill" href="/skills/">Claude design skill</a>
-    </nav>
-
-    <Footer />
+    <section class="row" aria-labelledby="more-title">
+      <header><h2 class="row-title" id="more-title">More to build</h2></header>
+      <nav class="also" aria-labelledby="more-title">
+        {others.map((item) => <a href={`/build/${item.slug}/`}>{item.heading}</a>)}
+        <a href="/skills/">Claude design skill</a>
+        <a href="/designs/">Every design</a>
+      </nav>
+    </section>
   </div>
+  <Footer />
 </Base>
 
 <script>
@@ -125,129 +120,55 @@ const schema = {
 </script>
 
 <style>
-  .build-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 48px 4px 32px;
+.prompt {
+    font-size: 38px;
+    line-height: 48px;
+    letter-spacing: -0.04em;
+    white-space: pre-line;
   }
-  .build-head h1 {
-    font: 500 28px/32px var(--font-sans);
-    letter-spacing: -0.035em;
+  .prompt + .btn {
+    min-width: 144px;
+    margin-top: 32px;
   }
-  .build-head p {
-    max-width: 560px;
-    margin-top: 8px;
-    text-wrap: pretty;
+  figure {
+    position: relative;
+    margin: 120px 0 0;
   }
-  .build-steps {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  /* The whole picture is the link. It cannot sit inside one: the design has links of its own. */
+  figcaption a {
+    color: var(--color-ink);
   }
-  .build-step {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 16px;
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    box-shadow: 0 0 0 0.5px var(--color-line);
+  figcaption a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
   }
-  .build-step h2 {
-    margin-top: 4px;
-    font: 500 14px/20px var(--font-sans);
-    letter-spacing: -0.015em;
-  }
-  .build-step pre {
-    flex: 1;
-    align-self: stretch;
-    margin: 12px 0;
-    padding: 12px;
-    overflow-x: auto;
-    border-radius: 8px;
-    background: var(--color-bg);
-    box-shadow: 0 0 0 0.5px var(--color-line);
-    font-size: 12px;
-    line-height: 20px;
-    white-space: pre-wrap;
-  }
-  .build-step a {
-    color: var(--color-ink-2);
-    text-decoration: underline;
-    text-decoration-color: var(--color-edge);
-    text-underline-offset: 3px;
-  }
-  .build-example {
-    margin: 12px 0 0;
-  }
-  .build-example a {
-    display: block;
-  }
-  .build-example :global(.stage) {
+  figure :global(.stage) {
     aspect-ratio: 16 / 9;
+    box-shadow: 0 0 0 1px var(--color-line);
   }
-  .build-example :global(.stage *) {
+  figure :global(.stage *) {
     pointer-events: none;
   }
-  .build-example figcaption {
-    margin-top: 8px;
-    padding: 0 4px;
-    font-size: 12px;
-  }
-  .build-pieces {
-    padding-top: 72px;
-  }
-  .build-notes {
-    margin-top: 72px;
-    padding: 0 4px;
-  }
-  .build-notes > h2 {
-    font: 500 20px/28px var(--font-sans);
-    letter-spacing: -0.02em;
-  }
-  .build-notes ol {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    margin: 20px 0 0;
-    padding: 20px 0 0;
-    border-top: 0.5px solid var(--color-line);
-    list-style: none;
-    counter-reset: note;
-  }
-  .build-notes li::before {
-    counter-increment: note;
-    content: counter(note, decimal-leading-zero);
-    font: 500 11px/16px var(--font-mono);
+  figcaption {
+    margin-top: 12px;
     color: var(--color-ink-3);
   }
-  .build-notes h3 {
-    margin-top: 6px;
-    font: 500 13px/20px var(--font-sans);
-    letter-spacing: -0.01em;
+  .pieces .tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .build-notes p {
-    margin-top: 2px;
-    text-wrap: pretty;
-  }
-  .build-more {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 72px;
-  }
-  @media (max-width: 720px) {
-    .build-head {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 16px;
+  @media (max-width: 960px) {
+    .prompt {
+      font-size: 26px;
+      line-height: 34px;
     }
-    .build-steps,
-    .build-notes ol {
+    figure {
+      margin-top: 72px;
+    }
+  }
+  @media (max-width: 520px) {
+    .pieces .tile-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }

@@ -1,0 +1,122 @@
+---
+// The wall: real designs from the library at their real size, to try on the spot.
+// Which ones, and how they are laid out, is in src/data/home.ts.
+import { wall } from '../data/home';
+
+const span = (height: number) => (height + 12) / 4;
+---
+
+<section class="wall" aria-label="Designs to try">
+  {
+    wall.map((tile) => (
+      <div
+        class="wall-tile"
+        data-tone={tile.tone}
+        data-phone={tile.phone ? '' : undefined}
+        style={`--span:${span(tile.height)};--four:${tile.columns[0]};--three:${tile.columns[1]};--two:${tile.columns[2]}`}
+      >
+        {tile.designs.map((design) => (
+          <div class="stage" data-theme="light" set:html={design.html} />
+        ))}
+        <p>
+          {tile.designs.map((design) => (
+            <a href={`/designs/${design.slug}/`}>{design.name}</a>
+          ))}
+        </p>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 4px;
+    grid-auto-flow: dense;
+    column-gap: 12px;
+    margin-bottom: -12px;
+  }
+  .wall-tile {
+    grid-row: span var(--span);
+    grid-column: var(--four);
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 16px 20px;
+    position: relative;
+    min-width: 0;
+    margin-bottom: 12px;
+    padding: 28px 24px 52px;
+    border-radius: 28px;
+    /* A tile never changes its own size, so work inside one stays inside it. */
+    contain: layout;
+  }
+  .wall .stage {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: none;
+  }
+  /* A card takes the tile's width; its own largest width still holds. */
+  .wall-tile > .stage:only-of-type {
+    flex-basis: 100%;
+  }
+  .wall-tile p {
+    position: absolute;
+    bottom: 6px;
+    left: 22px;
+    display: flex;
+    gap: 16px;
+  }
+  .wall-tile a[href^='/designs/'] {
+    padding: 12px 0;
+    color: var(--color-ink-2);
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    transition: color 150ms var(--ease);
+  }
+  @media (hover: hover) {
+    .wall-tile a[href^='/designs/']:hover {
+      color: var(--color-ink);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+  }
+  @media (max-width: 1319px) {
+    .wall {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .wall-tile {
+      grid-column: var(--three);
+    }
+  }
+  @media (max-width: 959px) {
+    .wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .wall-tile {
+      grid-column: var(--two);
+    }
+  }
+  @media (max-width: 639px) {
+    /* One column: a tile is as tall as what is in it, since pieces grow for a finger. */
+    .wall {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
+    }
+    .wall-tile {
+      grid-column: 1;
+      grid-row: auto;
+      padding: 28px 16px 56px;
+      border-radius: 24px;
+    }
+    .wall-tile:not([data-phone]) {
+      display: none;
+    }
+  }
+</style>

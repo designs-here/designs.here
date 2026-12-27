@@ -1,0 +1,111 @@
+.dh-slide {
+  position: relative;
+  overflow: hidden;
+  width: 18em;
+  max-width: 100%;
+  height: 3.5em;
+  border-radius: 999px;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* What the knob has covered. It turns green once it is all the way across. */
+.dh-slide::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--at, 0px) + 3.5em);
+  border-radius: 999px;
+  background: color-mix(in srgb, #17a34a 0%, transparent);
+  transition: background-color 240ms ease;
+}
+.dh-slide-label {
+  position: absolute;
+  inset: 0 1.25em 0 3.5em;
+  display: grid;
+  place-items: center;
+  opacity: calc(1 - var(--done, 0) * 1.8);
+  font-size: 0.9375em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  /* A light passes along the words, the way to go. */
+  background: linear-gradient(90deg, color-mix(in srgb, currentColor 62%, transparent) 40%, color-mix(in srgb, currentColor 22%, transparent) 50%, color-mix(in srgb, currentColor 62%, transparent) 60%) 100% 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: dh-slide-light 3.2s linear infinite;
+}
+@keyframes dh-slide-light {
+  to {
+    background-position: 0 0;
+  }
+}
+.dh-slide-knob {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
+  width: 3.5em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dh-raised, #fff);
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  transform: translateX(var(--at, 0px));
+}
+.dh-slide-knob:active {
+  cursor: grabbing;
+}
+.dh-slide-knob::before {
+  content: '';
+  position: absolute;
+  inset: 0.25em;
+  border-radius: 50%;
+  background: var(--dh-fg, #171717);
+  transition: background-color 240ms ease;
+}
+.dh-slide-knob:focus-visible::before {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+.dh-slide[data-free] .dh-slide-knob,
+.dh-slide[data-free]::before {
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), width 460ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease;
+}
+.dh-slide[data-done]::before {
+  background: color-mix(in srgb, #17a34a 16%, transparent);
+}
+.dh-slide[data-done] .dh-slide-knob::before {
+  background: #17a34a;
+}
+.dh-slide svg {
+  position: relative;
+  width: 1.375em;
+  height: 1.375em;
+}
+.dh-slide path {
+  transition: opacity 160ms ease;
+}
+.dh-slide-tick {
+  stroke: #fff;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.dh-slide[data-done] .dh-slide-arrow {
+  opacity: 0;
+}
+.dh-slide[data-done] .dh-slide-tick {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 320ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-slide-label {
+    animation: none;
+  }
+}

@@ -1,0 +1,1 @@
+{ "name": "Light door", "group": "Blocks", "kind": "block", "description": "Pick a job and a door opens in its colour. A bar of light crosses the panel in front, and the rough note under it comes out finished.", "shot": 4600, "script": { "name": "lightDoor", "on": ".dh-door" } }

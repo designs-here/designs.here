@@ -1,0 +1,191 @@
+---
+// What to say to the agent. The designs it will look up are marked in the sentence.
+// The jobs are in src/data/builds.ts.
+import { builds } from '../data/builds';
+import { designs } from '../data/designs';
+
+// "dialog to edit an invoice" lights "dialog"; the longest names are matched first, so
+// "dashboard sidebar" is one link and not two.
+const jobs = builds.map((build) => {
+  const parts = build.pieces.flatMap((slug) => designs.find((design) => design.slug === slug) ?? []);
+  const known = new Map(parts.map((design) => [design.name.toLowerCase(), design.slug]));
+  const names = [...known.keys()].sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const used = new Set<string>();
+  const words = build.prompt.split(new RegExp(`\\b(${names.join('|')})\\b`, 'i')).map((text) => {
+    const slug = known.get(text.toLowerCase());
+    if (!slug || used.has(slug)) return { text };
+    used.add(slug);
+    return { text, slug };
+  });
+  return { ...build, words };
+});
+---
+
+<section class="ask" data-ask aria-labelledby="ask-title">
+  <div>
+    <h2 id="ask-title">Ask for what you want by name.</h2>
+    <p>Add the MCP once. Then name the pieces in your prompt, and your agent fetches the finished code for each.</p>
+    <div class="ask-jobs" role="tablist" aria-label="What to build">
+      {
+        jobs.map((job, index) => (
+          <button class="pill" type="button" role="tab" id={`ask-${job.slug}`} aria-controls={`ask-panel-${job.slug}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1} data-job={job.slug}>
+            {job.short}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="ask-panels">
+    {
+      jobs.map((job, index) => (
+        <div class="ask-panel" role="tabpanel" id={`ask-panel-${job.slug}`} aria-labelledby={`ask-${job.slug}`} data-on={index === 0 ? '' : undefined} inert={index !== 0}>
+          <blockquote>
+            {job.words.map((word) => (word.slug ? <a href={`/designs/${word.slug}/`}>{word.text}</a> : word.text))}
+          </blockquote>
+          <div class="ask-actions">
+            <button class="btn btn--ink btn--lg" type="button" data-copy={job.prompt}>Copy prompt</button>
+            <a class="btn btn--lg" href={`/build/${job.slug}/`}>See every piece</a>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const ask = document.querySelector<HTMLElement>('[data-ask]');
+  if (ask) {
+    const tabs = [...ask.querySelectorAll<HTMLButtonElement>('[data-job]')];
+    const choose = (tab: HTMLButtonElement) =>
+      tabs.forEach((other) => {
+        const on = other === tab;
+        other.setAttribute('aria-selected', String(on));
+        other.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(`ask-panel-${other.dataset.job}`)!;
+        panel.toggleAttribute('data-on', on);
+        panel.inert = !on;
+      });
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => choose(tab));
+      tab.addEventListener('keydown', (event) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const next = tabs[(index + step + tabs.length) % tabs.length];
+        choose(next);
+        next.focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  .ask {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 12px;
+    padding-top: 120px;
+  }
+  h2 {
+    max-width: 10em;
+    font: 500 var(--text-section) / 1.1 var(--font-sans);
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  p {
+    max-width: 400px;
+    margin-top: 16px;
+    color: var(--color-ink-2);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+  .ask-jobs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  .ask-jobs button {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .ask-jobs button[aria-selected='true'] {
+    background: var(--color-well);
+    box-shadow: none;
+  }
+  /* The prompts are laid on top of each other, so the tile is as tall as the longest
+     and stays put when the choice changes. */
+  .ask-panels {
+    display: grid;
+    border-radius: 28px;
+    background: var(--color-well);
+  }
+  .ask-panel {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 32px;
+    visibility: hidden;
+  }
+  .ask-panel[data-on] {
+    visibility: visible;
+  }
+  blockquote {
+    margin: 0;
+    font: 500 20px/34px var(--font-sans);
+    letter-spacing: -0.02em;
+    white-space: pre-line;
+  }
+  /* The names the agent looks up. */
+  blockquote a {
+    padding: 2px 7px 3px;
+    border-radius: 8px;
+    background: #ffdb5c;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-color 150ms var(--ease);
+  }
+  .ask-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  @media (hover: hover) {
+    .ask-jobs button:hover {
+      background: var(--color-well);
+    }
+    blockquote a:hover {
+      background: #ffcb1f;
+    }
+    .ask-actions .btn:not(.btn--ink):hover {
+      background: var(--color-line);
+    }
+  }
+  @media (max-width: 960px) {
+    .ask {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 88px;
+    }
+  }
+  @media (max-width: 639px) {
+    .ask-panels {
+      border-radius: 24px;
+    }
+    .ask-panel {
+      padding: 22px 20px 20px;
+    }
+    blockquote {
+      font-size: 17px;
+      line-height: 30px;
+    }
+    .ask-actions > * {
+      flex: 1;
+    }
+  }
+</style>

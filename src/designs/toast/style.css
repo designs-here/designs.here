@@ -1,0 +1,166 @@
+.dh-toaster {
+  width: 21.5em;
+  max-width: 100%;
+  color: var(--dh-fg, #171717);
+  text-align: center;
+  letter-spacing: -0.005em;
+}
+.dh-toaster ol {
+  position: relative;
+  height: 4em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+/* While it is fanned out the gaps between toasts count as part of it. */
+.dh-toaster ol[data-open]::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--total) - 1) * -4.5em) 0 0;
+}
+.dh-toaster li {
+  position: absolute;
+  inset: 0;
+  z-index: calc(20 - var(--back, 0));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0 0.75em 0 1.125em;
+  border-radius: 1.375em;
+  background: color-mix(in srgb, var(--dh-raised, #fff), var(--dh-bg, #f1f1f0) calc(var(--back, 0) * 30%));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 0.5em 1.5em -0.75em rgb(0 0 0 / 0.12);
+  transform: translate(var(--drag, 0), calc(var(--back, 0) * -0.7em)) scale(calc(1 - var(--back, 0) * 0.055));
+  transform-origin: 50% 0;
+  touch-action: pan-y;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, background-color 240ms ease;
+}
+.dh-toaster li[data-held] {
+  transition: none;
+}
+.dh-toaster li:nth-last-child(n + 4):not([data-gone]) {
+  opacity: 0;
+}
+.dh-toaster li > * {
+  transition: opacity 200ms ease;
+}
+.dh-toaster ol:not([data-open]) li[data-under] > * {
+  opacity: 0;
+}
+.dh-toaster ol[data-open] li {
+  background-color: var(--dh-raised, #fff);
+  transform: translate(var(--drag, 0), calc(var(--back, 0) * -4.5em));
+}
+@starting-style {
+  .dh-toaster li {
+    opacity: 0;
+    transform: translate(0, 2.5em) scale(0.96);
+  }
+}
+.dh-toaster li[data-gone] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 260ms;
+}
+.dh-toaster p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.dh-toaster strong,
+.dh-toaster span {
+  display: block;
+  overflow: hidden;
+  font-size: 0.9375em;
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-toaster span {
+  font-size: 0.8125em;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+.dh-toaster button {
+  height: 2.6667em;
+  padding: 0 1.0667em;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, scale 150ms ease;
+}
+.dh-toaster li button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.dh-toaster button:active {
+  scale: 0.96;
+}
+.dh-toaster button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.dh-toaster .dh-toaster-try {
+  height: 2.857em;
+  margin-top: 1.4em;
+  background: var(--dh-fg, #171717);
+  color: var(--dh-raised, #fff);
+}
+/* The mark: a spinner that closes into a disc, then draws its sign. */
+.dh-toaster li > b {
+  position: relative;
+  flex: none;
+  width: 1.375em;
+  height: 1.375em;
+  border-radius: 50%;
+  background: var(--tone, #3b6ef6);
+  transition: opacity 200ms ease, background-color 200ms ease;
+}
+.dh-toaster li[data-tone='good'] {
+  --tone: #17a34a;
+}
+.dh-toaster li[data-tone='bad'] {
+  --tone: #e5484d;
+}
+.dh-toaster li > b::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  -webkit-mask: var(--sign) 50% / 100% no-repeat;
+  mask: var(--sign) 50% / 100% no-repeat;
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.300 14.400V8.300c0-.6.4-1 1-1h2.200l1.300 1.500h3.900c.6 0 1 .4 1 1v4.600c0 .6-.4 1-1 1H7.300c-.6 0-1-.4-1-1z'/%3E%3C/svg%3E");
+}
+.dh-toaster li[data-tone='good'] > b::before {
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 11.300 2.800 2.800 5.200-6'/%3E%3C/svg%3E");
+}
+.dh-toaster li[data-tone='bad'] > b::before {
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M11 6.600v5M11 15.100v.1'/%3E%3C/svg%3E");
+}
+.dh-toaster li[data-tone='busy'] > b {
+  background: conic-gradient(from 0deg, transparent 12%, currentColor);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 0.16em), #000 calc(100% - 0.12em));
+  mask: radial-gradient(closest-side, transparent calc(100% - 0.16em), #000 calc(100% - 0.12em));
+  animation: dh-toaster-spin 800ms linear infinite;
+}
+.dh-toaster li[data-tone='busy'] > b::before {
+  content: none;
+}
+@keyframes dh-toaster-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-toaster li {
+    transition: opacity 200ms ease;
+  }
+  .dh-toaster li[data-tone='busy'] > b {
+    animation-duration: 2.4s;
+  }
+}

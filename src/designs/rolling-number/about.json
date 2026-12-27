@@ -1,0 +1,1 @@
+{ "name": "Rolling number", "group": "Effects", "small": true, "description": "Each digit turns to its new place on a wheel of its own, up when the number grows and down when it falls.", "again": 2600, "script": { "name": "rollingNumber", "on": ".dh-odometer" } }

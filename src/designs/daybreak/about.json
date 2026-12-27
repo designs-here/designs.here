@@ -1,0 +1,1 @@
+{ "name": "Daybreak", "group": "Backgrounds", "kind": "block", "description": "Two horizons, printed like an old poster. The light comes up when it is first seen, then follows the pointer: along the horizon, and up into the day.", "script": { "name": "daybreak", "on": ".dh-daybreak" } }

@@ -1,0 +1,1 @@
+{ "name": "Field states", "group": "Forms", "description": "Checks a moment after you stop typing. If the name has gone it offers a few that haven’t, and one press takes one.", "script": { "name": "fieldState", "on": ".dh-state" } }

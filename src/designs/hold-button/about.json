@@ -1,0 +1,1 @@
+{ "name": "Hold button", "group": "Actions", "description": "For things you can't undo. Keep it pressed while it fills. Let go early and it drains away.", "script": { "name": "holdButton", "on": ".dh-hold" }, "small": true }

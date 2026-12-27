@@ -1,0 +1,1 @@
+{ "name": "Select", "group": "Forms", "description": "The list opens with the chosen name exactly over the button, so your eye and your pointer stay where they are.", "script": { "name": "selectBox", "on": ".dh-select" } }

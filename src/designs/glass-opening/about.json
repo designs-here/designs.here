@@ -1,0 +1,1 @@
+{ "name": "Glass opening", "group": "Effects", "kind": "block", "fit": 1480, "description": "A picture arrives through a wall of glass blocks. It clears from the middle out, and each block bends the light a little differently. This is how our own home page opens.", "shot": 760, "again": 4200, "script": { "name": "glassOpening", "on": ".dh-pane" } }

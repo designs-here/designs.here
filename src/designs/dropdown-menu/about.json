@@ -1,0 +1,1 @@
+{ "name": "Dropdown menu", "group": "Controls", "description": "The round button grows into the menu, and a second level slides in without opening another box.", "script": { "name": "dropdownMenu", "on": ".dh-menu" } }

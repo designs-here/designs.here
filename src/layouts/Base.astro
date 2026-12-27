@@ -22,6 +22,8 @@ interface Props {
   only?: string[];
   /** Leave out the site's bottom toolbar and edge blur, for pages that are an app of their own. */
   bare?: boolean;
+  /** A design on its own, shown inside another page (see pages/preview). Nothing of the site around it. */
+  preview?: boolean;
   /** Facts about the page for search engines (schema.org), one object or several. */
   schema?: object | object[];
 }
@@ -31,6 +33,7 @@ const {
   withDesigns = false,
   only,
   bare = false,
+  preview = false,
   schema,
 } = Astro.props;
 // A page that previews a few designs carries only their code; the rest carry every design's.
@@ -56,11 +59,22 @@ const fitScript = `(function () {
   function fit(stage) {
     var inner = stage.firstElementChild;
     var width = Number(stage.dataset.fit);
+    // On its own page a full-width section fills the stage, however wide that is.
+    if ('fitHeight' in stage.dataset && !('centre' in stage.dataset) && width >= 1200) width = Math.max(width, stage.clientWidth);
     var scale = Math.min(1, stage.clientWidth / width);
     inner.style.width = width + 'px';
     inner.style.transform = 'scale(' + scale + ')';
     inner.style.marginLeft = Math.max(0, (stage.clientWidth - width * scale) / 2) + 'px';
-    if ('fitHeight' in stage.dataset) stage.style.height = inner.offsetHeight * scale + 'px';
+    // A piece shorter than its cell sits in the middle of it.
+    if ('middle' in stage.dataset) inner.style.marginTop = Math.max(0, (stage.clientHeight - inner.offsetHeight * scale) / 2) + 'px';
+    if ('fitHeight' in stage.dataset) {
+      // At phone width with room round it, it stands in the stage like a phone would: clear of the edges, and round.
+      var gap = width < 600 && !('centre' in stage.dataset) && stage.clientWidth > width + 64 ? 32 : 0;
+      inner.style.marginTop = gap ? gap + 'px' : '';
+      inner.style.borderRadius = gap ? '32px' : '';
+      inner.style.overflow = gap ? 'clip' : '';
+      stage.style.height = inner.offsetHeight * scale + gap * 2 + 'px';
+    }
   }
   var stages = document.querySelectorAll('[data-fit]');
   var watcher = new ResizeObserver(function (entries) {
@@ -70,6 +84,11 @@ const fitScript = `(function () {
   window.dhFit = fit;
   if (document.fonts) document.fonts.ready.then(function () { stages.forEach(fit); });
 })();`;
+// Links inside a live preview go nowhere; keep them from jumping the page to the top.
+const linkScript = `document.addEventListener('click', function (event) {
+  var link = event.target instanceof Element && event.target.closest('.stage a[href="#"]');
+  if (link) event.preventDefault();
+});`;
 // Analytics and session replay (Databuddy). They are added only once the visitor
 // has chosen "Allow" in the privacy choice, and never on the sign-in and account pages.
 // A page can also keep them off by setting window.dhNoAnalytics in its head slot.
@@ -197,7 +216,7 @@ const quietScript = `(function () {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-preview={preview ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -216,19 +235,15 @@ const quietScript = `(function () {
     <meta property="og:image:alt" content="designs.here: Good designs. Yours to use." />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
-    <meta name="theme-color" content="#2563ff" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="generator" content={Astro.generator} />
     <meta name="format-detection" content="telephone=no" />
     {schemaJson && <script is:inline type="application/ld+json" set:html={schemaJson} />}
     <slot name="head" />
     <script is:inline set:html={quietScript} />
-    {site.analyticsId && <script is:inline set:html={analyticsScript} />}
-    {site.affiliate.joinUrl && <script is:inline set:html={referralScript} />}
-    <script is:inline>
-      try {
-        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
-      } catch {}
-    </script>
+    {site.analyticsId && !preview && <script is:inline set:html={analyticsScript} />}
+    {site.affiliate.joinUrl && !preview && <script is:inline set:html={referralScript} />}
+    {preview && <meta name="robots" content="noindex" />}
     <style is:inline>
       @view-transition { navigation: auto; }
       @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
@@ -238,11 +253,10 @@ const quietScript = `(function () {
   <body>
     <slot />
     {
-      !bare && (
+      !bare && !preview && (
         <>
           {Offer && <Offer />}
           <Consent />
-          <div class="edge-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           {Astro.slots.has('notch') ? (
         <Notch>
           <slot name="notch" />
@@ -253,19 +267,10 @@ const quietScript = `(function () {
         </>
       )
     }
-    <script is:inline set:html={countScript} />
+    {!preview && <script is:inline set:html={countScript} />}
     {withDesigns && <script is:inline set:html={designCode.js} />}
     {withDesigns && <script is:inline set:html={fitScript} />}
     {withDesigns && <script is:inline set:html={sleepScript} />}
-    <script>
-      // Smooth wheel scrolling (Lenis). Skipped for anyone who has asked their
-      // device for less motion. Touch scrolling is left to the device.
-      import Lenis from 'lenis';
-      import 'lenis/dist/lenis.css';
-
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        new Lenis({ autoRaf: true, lerp: 0.12 });
-      }
-    </script>
+    {withDesigns && <script is:inline set:html={linkScript} />}
   </body>
 </html>

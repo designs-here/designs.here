@@ -16,56 +16,82 @@ const { title, description, updated } = Astro.props;
 <Base title={title} description={description}>
   <div class="wrap">
     <Nav />
-    <main class="legal">
-      <h1 class="page-title">{title}</h1>
-      <p class="muted">{description}</p>
-      <p class="mono faint">Last updated {updated}</p>
+    <main class="row row--first legal">
+      <header>
+        <h1 class="page-title">{title}</h1>
+        <p>{description}</p>
+        <p>Last updated {updated}</p>
+      </header>
       <div class="legal-text"><slot /></div>
     </main>
-    <Footer />
   </div>
+  <Footer />
 </Base>
 
 <style>
   .legal {
-    max-width: 620px;
-    padding: 48px 4px 0;
+    padding-top: 56px;
   }
-  .legal > p {
-    margin-top: 4px;
+  .legal header p {
+    max-width: 320px;
+    margin-top: 20px;
+    color: var(--color-ink-2);
+    font-size: 16px;
+    line-height: 24px;
+    text-wrap: pretty;
   }
-  .legal > .mono {
+  .legal header p + p {
     margin-top: 12px;
+    color: var(--color-ink-3);
   }
   .legal-text {
-    margin-top: 32px;
+    max-width: 720px;
+    padding-top: 12px;
     color: var(--color-ink-2);
-    font-size: 13px;
-    line-height: 22px;
+    font-size: 16px;
+    line-height: 27px;
+  }
+  .legal-text > :global(:first-child) {
+    margin-top: 0;
   }
   .legal-text :global(h2) {
-    margin: 32px 0 8px;
+    margin: 64px 0 12px;
     color: var(--color-ink);
-    font: 500 var(--text-title) / 20px var(--font-sans);
-    letter-spacing: -0.01em;
+    font: 500 24px/32px var(--font-sans);
+    letter-spacing: -0.035em;
+    scroll-margin-top: 24px;
   }
   .legal-text :global(p),
   .legal-text :global(ul) {
-    margin-top: 10px;
+    margin-top: 14px;
   }
   .legal-text :global(ul) {
     display: grid;
-    gap: 4px;
+    gap: 8px;
     padding-left: 18px;
+  }
+  .legal-text :global(li::marker) {
+    color: var(--color-ink-3);
   }
   .legal-text :global(a) {
     color: var(--color-ink);
     text-decoration: underline;
-    text-decoration-color: var(--color-edge);
-    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-ink-3);
+    text-underline-offset: 4px;
   }
   .legal-text :global(strong) {
     color: var(--color-ink);
     font-weight: 500;
+  }
+  @media (max-width: 960px) {
+    .legal {
+      padding-top: 32px;
+    }
+    .legal-text :global(h2) {
+      margin-top: 48px;
+      font-size: 22px;
+      line-height: 28px;
+    }
   }
 </style>

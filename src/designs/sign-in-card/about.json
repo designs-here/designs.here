@@ -1,0 +1,1 @@
+{ "name": "Sign-in card", "group": "Forms", "description": "Email first, then a code. Paste it or type it: the six boxes are one field, so your phone can fill it in for you.", "script": { "name": "signInCard", "on": ".dh-enter" } }

@@ -1,0 +1,102 @@
+.dh-spinners {
+  display: flex;
+  align-items: center;
+  gap: 1.75em;
+  color: var(--dh-fg, #171717);
+  font-size: 1.625em;
+}
+.dh-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1.2em;
+  height: 1.2em;
+  border: 0.15em solid color-mix(in srgb, currentColor 16%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: dh-spin 700ms linear infinite;
+}
+@keyframes dh-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.dh-spokes {
+  position: relative;
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+}
+.dh-spokes i {
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 0.065em);
+  width: 0.13em;
+  rotate: calc(var(--n) * 45deg);
+}
+.dh-spokes i::before {
+  content: '';
+  display: block;
+  height: 30%;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.16;
+  animation: dh-spoke 880ms linear infinite;
+  animation-delay: calc(var(--n) * 110ms - 880ms);
+}
+.dh-spokes i:nth-child(1) { --n: 0; }
+.dh-spokes i:nth-child(2) { --n: 1; }
+.dh-spokes i:nth-child(3) { --n: 2; }
+.dh-spokes i:nth-child(4) { --n: 3; }
+.dh-spokes i:nth-child(5) { --n: 4; }
+.dh-spokes i:nth-child(6) { --n: 5; }
+.dh-spokes i:nth-child(7) { --n: 6; }
+.dh-spokes i:nth-child(8) { --n: 7; }
+@keyframes dh-spoke {
+  0% {
+    opacity: 1;
+  }
+  80%, 100% {
+    opacity: 0.16;
+  }
+}
+.dh-cells {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.15em;
+  width: 1.2em;
+  height: 1.2em;
+}
+.dh-cells i {
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.16;
+  scale: 0.7;
+  animation: dh-cell 1.2s cubic-bezier(0.4, 0, 0.4, 1) infinite;
+}
+/* From the top left to the bottom right, a slanted row at a time. */
+.dh-cells i:is(:nth-child(2), :nth-child(4)) { animation-delay: 110ms; }
+.dh-cells i:is(:nth-child(3), :nth-child(5), :nth-child(7)) { animation-delay: 220ms; }
+.dh-cells i:is(:nth-child(6), :nth-child(8)) { animation-delay: 330ms; }
+.dh-cells i:nth-child(9) { animation-delay: 440ms; }
+@keyframes dh-cell {
+  30% {
+    opacity: 1;
+    scale: 1;
+  }
+  60% {
+    opacity: 0.16;
+    scale: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-spinner {
+    animation-duration: 2.4s;
+  }
+  .dh-spokes i::before {
+    animation-duration: 2.4s;
+    animation-delay: calc(var(--n) * 300ms - 2400ms);
+  }
+  .dh-cells i {
+    scale: none;
+    animation-duration: 2.4s;
+  }
+}

@@ -11,19 +11,25 @@ interface Props {
   id?: string;
   /** For blocks: let the stage grow to the block's full height instead of cropping it. */
   full?: boolean;
+  /** For blocks: the page width to lay it out at, instead of its own. Smaller shows it bigger. */
+  fit?: number;
+  /** For blocks in a cell: sit in the middle when there is height to spare. */
+  middle?: boolean;
+  /** A picture of the design, not something to use: nothing in it can be pressed or tabbed to. */
+  still?: boolean;
   /** In a grid of many: let the browser put off the design's pictures until they are near. */
   lazy?: boolean;
 }
-const { design, id, full = false, lazy = false } = Astro.props;
+const { design, id, full = false, lazy = false, fit, middle = false, still = false } = Astro.props;
 const html = lazy ? design.html.replace(/<img(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"') : design.html;
 ---
 
 {
   design.kind === 'block' ? (
-    <div class="stage stage--block" id={id} data-theme="auto" data-fit={design.fit ?? 1200} data-fit-height={full ? '' : undefined} data-centre={design.centre ? '' : undefined}>
+    <div class="stage stage--block" id={id} data-theme="auto" data-fit={fit ?? design.fit ?? 1200} data-fit-height={full ? '' : undefined} data-centre={design.centre ? '' : undefined} data-middle={middle ? '' : undefined} data-still={still ? '' : undefined} inert={still}>
       <div class="stage-fit" set:html={html} />
     </div>
   ) : (
-    <div class="stage" id={id} data-theme="auto" set:html={html} />
+    <div class="stage" id={id} data-theme="auto" data-still={still ? '' : undefined} inert={still} set:html={html} />
   )
 }

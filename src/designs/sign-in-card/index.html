@@ -1,0 +1,18 @@
+<div class="dh-enter">
+  <form data-step="email">
+    <h3>Sign in</h3>
+    <p>We’ll email you a code. No password.</p>
+    <input class="dh-enter-field" type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required />
+    <button>Continue</button>
+  </form>
+  <form data-step="code" hidden>
+    <h3>Check your email</h3>
+    <p>Six numbers are on their way to <b></b></p>
+    <label class="dh-enter-code"><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Six-number code" /><i></i><i></i><i></i><i></i><i></i><i></i></label>
+    <button type="button" data-back>Use another email</button>
+  </form>
+  <div data-step="in" role="status" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1" /><path pathLength="1" d="m15 24.800 6.200 6.200L33.500 18" /></svg>
+    <h3>You’re in</h3>
+  </div>
+</div>

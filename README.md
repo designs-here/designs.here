@@ -25,7 +25,8 @@ This repo is the website. Every design is real, working code: what the site show
 
 ## What's in it
 
-- **Pieces**: buttons, toggles, fields, sliders, badges and status parts, sized so they scale with your text.
+- **Pieces**: buttons, menus, fields, sliders, toasts and status parts, sized so they scale with your text.
+- **Effects**: openings for the first screen, and small moves for text, numbers and photos.
 - **Blocks**: whole sections of a page, such as heroes, pricing, a feature grid, a sign-in page and a footer.
 - **Backgrounds**: animated backgrounds to put behind a headline, most of them painted by a small WebGL shader.
 - **Emails**: templates built the way mail apps need, with a React Email version.
@@ -52,13 +53,18 @@ A merge to `main` ships to [designs.here](https://designs.here). Nobody pushes t
 
 | Path                     | What's in it                                                  |
 | ------------------------ | ------------------------------------------------------------- |
-| `src/data/designs.ts`    | Every free design, as HTML, CSS and React                     |
+| `src/designs/`           | The free pieces and effects, a folder each: HTML, CSS, script and React |
+| `src/data/designs.ts`    | The free blocks and emails, and the order everything is shown in |
 | `src/data/handoff.ts`    | A design's files and the steps an agent follows to add it     |
 | `src/pages/catalogue.json.ts` | The catalogue the MCP reads                              |
 | `src/data/backgrounds.ts`| The animated backgrounds, built from one shared recipe        |
 | `src/pages/designs/`     | The browse page and the page for one design                   |
+| `src/pages/live/`        | One design filling the window, for tiles that play            |
 | `src/components/`        | The site's own parts: top bar, footer, the dithered wave      |
 | `src/styles/global.css`  | Colours, type and shared controls                             |
+| `public/tiles/`          | Pictures of the full-page designs, for the browse page        |
+
+The browse page shows full-page designs (blocks, backgrounds, emails) as pictures, so it stays quick to scroll. After adding or changing one, leave `npm run dev` running and take its picture with `npm run tiles` (it needs Google Chrome). Until then the page shows that design live.
 
 ## Free and Pro
 

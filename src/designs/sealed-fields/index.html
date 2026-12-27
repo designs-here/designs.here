@@ -1,0 +1,27 @@
+<section class="dh-sealed">
+  <h2>Sealed before it lands.</h2>
+  <p class="dh-sealed-intro">Private details are encrypted as they cross the line. Your servers only ever see the right-hand side.</p>
+  <div class="dh-sealed-cards">
+    <div class="dh-sealed-stream">
+      <canvas aria-hidden="true"></canvas>
+      <p><span>What they type</span> <span>What you keep</span></p>
+      <i aria-hidden="true"></i>
+      <input type="range" min="0" max="100" step="0.1" value="46" aria-label="Where details are encrypted" />
+    </div>
+    <div class="dh-sealed-try">
+      <h3>Try it with your own.</h3>
+      <label for="dh-sealed-text">Something private</label>
+      <input id="dh-sealed-text" type="text" value="The spare key is under the blue pot" maxlength="60" autocomplete="off" spellcheck="false" />
+      <output for="dh-sealed-text"></output>
+      <p>AES-256, worked out in this page. Nothing is sent.</p>
+    </div>
+    <div class="dh-sealed-open">
+      <h3>Only your key opens it.</h3>
+      <p role="status"></p>
+      <button type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4" /><path d="m11 12.5 8-8M16 7.5l2.5 2.5M13.5 10l1.5 1.5" /></svg>
+        <span>Hold to open</span>
+      </button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,131 @@
+.dh-letter {
+  position: relative;
+  box-sizing: border-box;
+  width: 21.5em;
+  max-width: 100%;
+  padding: 1.375em 1.5em 1.5em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+}
+.dh-letter p {
+  margin: 0 0 1.125em;
+  font-size: 1.375em;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: -0.025em;
+  transition: opacity 260ms ease, filter 260ms ease;
+}
+.dh-letter input,
+.dh-letter select {
+  box-sizing: content-box;
+  width: 5.4em;
+  max-width: 100%;
+  height: 1.4em;
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  letter-spacing: inherit;
+  outline: none;
+  appearance: none;
+  field-sizing: content;
+  transition: border-color 160ms ease;
+}
+.dh-letter input[type='email'] {
+  width: 9em;
+}
+@supports (field-sizing: content) {
+  .dh-letter input,
+  .dh-letter input[type='email'],
+  .dh-letter select {
+    width: auto;
+    min-width: 2.4em;
+  }
+}
+/* A full stop stays with the field before it. */
+.dh-letter p span {
+  white-space: nowrap;
+}
+.dh-letter p span input {
+  max-width: calc(100% - 0.3em);
+}
+.dh-letter select {
+  cursor: pointer;
+}
+.dh-letter input::placeholder {
+  color: color-mix(in srgb, currentColor 46%, transparent);
+  opacity: 1;
+}
+.dh-letter input:focus,
+.dh-letter select:focus {
+  border-color: currentColor;
+}
+.dh-letter input:user-invalid:not(:focus) {
+  border-color: #e5484d;
+}
+.dh-letter option {
+  color: #171717;
+  background: #fff;
+}
+.dh-letter button {
+  width: 100%;
+  height: 3.1429em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dh-fg, #171717);
+  color: var(--dh-raised, #fff);
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: scale 150ms ease, opacity 200ms ease;
+}
+.dh-letter button:active {
+  scale: 0.98;
+}
+.dh-letter button:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+/* Sent: the note goes out of focus and the reply is written over it. */
+.dh-letter-done {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.0909em;
+  font-size: 1.375em;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 0.5em;
+  transition: opacity 420ms ease 160ms, translate 620ms cubic-bezier(0.22, 1, 0.36, 1) 160ms;
+}
+.dh-letter[data-sent] p,
+.dh-letter[data-sent] button {
+  opacity: 0;
+  pointer-events: none;
+}
+.dh-letter[data-sent] p {
+  filter: blur(8px);
+}
+.dh-letter[data-sent] .dh-letter-done {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-letter[data-sent] p {
+    filter: none;
+  }
+  .dh-letter-done {
+    translate: 0 0;
+  }
+}

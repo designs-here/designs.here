@@ -1,0 +1,13 @@
+.dh-focus {
+  max-width: 13.5em;
+  margin: 0;
+  color: var(--dh-fg, #171717);
+  font-size: 1.625em;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+}
+.dh-focus span {
+  display: inline-block;
+}

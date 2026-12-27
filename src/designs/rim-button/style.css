@@ -1,0 +1,49 @@
+.dh-rim-button {
+  position: relative;
+  height: 3.1429em;
+  padding: 0 1.5714em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dh-accent, var(--dh-fg, #171717));
+  color: var(--dh-on-accent, var(--dh-raised, #fff));
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale 150ms ease;
+}
+.dh-rim-button::before {
+  content: '';
+  position: absolute;
+  inset: -0.3571em;
+  border: 1.5px solid var(--dh-accent, var(--dh-fg, #171717));
+  border-radius: 999px;
+  opacity: 0.28;
+  transition: inset 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+.dh-rim-button:active {
+  scale: 0.97;
+}
+@media (hover: hover) {
+  .dh-rim-button:hover::before {
+    inset: -0.5714em;
+    opacity: 0.7;
+  }
+}
+.dh-rim-button:active::before {
+  inset: 0;
+  opacity: 1;
+  transition-duration: 120ms;
+}
+.dh-rim-button:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 0.5714em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-rim-button,
+  .dh-rim-button::before {
+    transition: opacity 200ms ease;
+  }
+}

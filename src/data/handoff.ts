@@ -19,14 +19,19 @@ export function filesFor(design: Design): { react: CodeFile[]; html: CodeFile[] 
     .map((item) => ({ name: `${item.slug}.css`, lang: 'css', code: item.css }));
   const css: CodeFile[] = design.css ? [{ name: `${design.slug}.css`, lang: 'css', code: design.css }] : [];
   return {
-    react: [{ name: `${design.slug}.jsx`, lang: 'jsx', code: design.react }, ...css, ...used],
+    react: [
+      { name: `${design.slug}.jsx`, lang: 'jsx', code: design.react },
+      ...css,
+      ...(design.script && design.react.includes(`./${design.slug}.js`) ? [{ name: `${design.slug}.js`, lang: 'js' as const, code: design.script }] : []),
+      ...used,
+    ],
     html: [
       design.htmlFile
         ? { name: `${design.slug}.html`, lang: 'html', code: design.htmlFile }
         : { name: 'index.html', lang: 'html', code: design.html },
       ...css,
       ...used,
-      ...(design.js ? [{ name: `${design.slug}.js`, lang: 'js' as const, code: design.js }] : []),
+      ...(design.js ? [{ name: `${design.slug}.js`, lang: 'js' as const, code: design.copyJs ?? design.js }] : []),
     ],
   };
 }
@@ -48,7 +53,7 @@ export function stepsFor(design: Design, origin: string): string[] {
       ? "Keep the class names and the CSS as they are. Colours come from CSS variables that each have a fallback (--dh-accent, --dh-on-accent, --dh-fg, --dh-bg, --dh-muted, --dh-faint, --dh-well, --dh-raised, --dh-edge). To match this project, set those variables on a parent element to the project's own colours instead of editing the CSS."
       : !isEmail && 'Keep the class names and the CSS as they are, so the design looks as it does on designs.here.',
     !isBlock && 'Sizes are in em, so it scales with the font-size of whatever contains it.',
-    design.js && !design.pro && 'The script wires up the behaviour. Load it after the markup is on the page. The React version has the same behaviour built in.',
+    design.js && !design.pro && 'The script wires up the behaviour. Load it after the markup is on the page. The React version looks after this itself.',
     images.length > 0 &&
       `It uses ${images.length === 1 ? 'an image that is' : 'images that are'} not part of the code. Download ${images.length === 1 ? 'it' : 'each one'} into this project and update the path: ${images.map((path) => origin + path).join(', ')}`,
     (isBlock || isEmail) && "The wording, names, figures and the Logoipsum logo are placeholders. Replace them with this project's real content; ask me for anything you do not know rather than inventing it.",

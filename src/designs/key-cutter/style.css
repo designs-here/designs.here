@@ -1,0 +1,109 @@
+.dh-cutter {
+  position: relative;
+  box-sizing: border-box;
+  width: 22em;
+  max-width: 100%;
+  padding: 0 1.25em 1.25em;
+  overflow: hidden;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.dh-cutter canvas {
+  display: block;
+  width: calc(100% + 2.5em);
+  height: 10.5em;
+  margin: 0 -1.25em;
+}
+.dh-cutter label {
+  display: block;
+  margin-bottom: 0.4em;
+  font-size: 0.9375em;
+  font-weight: 500;
+}
+.dh-cutter input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 3em;
+  padding: 0 3em 0 1.125em;
+  border: 0;
+  border-radius: 1em;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  outline: none;
+  transition: box-shadow 150ms;
+}
+.dh-cutter input:focus {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.dh-cutter button {
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.dh-cutter button:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+.dh-cutter-eye {
+  position: absolute;
+  top: 12.4em;
+  right: 1.375em;
+  display: grid;
+  place-items: center;
+  width: 2.75em;
+  height: 2.75em;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+}
+.dh-cutter-eye svg {
+  width: 1.375em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+.dh-cutter-off {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms;
+}
+.dh-cutter-eye[aria-pressed="false"] .dh-cutter-off {
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.dh-cutter p {
+  min-height: 1.5em;
+  margin: 0.6em 0 1.1em;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+  font-size: 0.9375em;
+}
+.dh-cutter-save {
+  width: 100%;
+  height: 3em;
+  border-radius: 1em;
+  background: var(--dh-fg, #171717);
+  color: var(--dh-raised, #fff);
+  transition: background-color 200ms, color 200ms, scale 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dh-cutter-save:disabled {
+  background: color-mix(in srgb, var(--dh-fg, #171717) 6%, transparent);
+  color: color-mix(in srgb, var(--dh-fg, #171717) 58%, transparent);
+  cursor: default;
+}
+.dh-cutter-save:not(:disabled):active {
+  scale: 0.98;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-cutter * {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,1 @@
+{ "name": "Curtain opening", "group": "Effects", "kind": "block", "fit": 1480, "description": "Says hello in a few languages, then lifts away. The bottom edge bends as it is pulled and springs straight at the top.", "shot": 2000, "again": 5200, "script": { "name": "curtainOpening", "on": ".dh-curtain" } }

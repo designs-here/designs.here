@@ -1,0 +1,41 @@
+.dh-pages {
+  display: inline-flex;
+  padding: 0.3125em;
+  border-radius: 999px;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+}
+.dh-pages button {
+  width: 2.8571em;
+  height: 3.1429em;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease, color 150ms ease;
+}
+.dh-pages button[aria-current] {
+  width: 4.2857em;
+  background: var(--dh-fg, #171717);
+  color: var(--dh-raised, #fff);
+}
+.dh-pages button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .dh-pages button:hover:not([aria-current]) {
+    color: inherit;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-pages button {
+    transition: none;
+  }
+}

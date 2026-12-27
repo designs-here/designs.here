@@ -1,0 +1,89 @@
+.dh-nothing {
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+  text-align: center;
+}
+.dh-nothing > div {
+  position: relative;
+  width: 7em;
+  height: 8.5em;
+  margin-bottom: 1.75em;
+}
+.dh-nothing i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 1.375em;
+  background: var(--dh-raised, #fff);
+  transform-origin: 50% 110%;
+  transition: rotate 520ms cubic-bezier(0.34, 1.36, 0.64, 1), translate 520ms cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+.dh-nothing i:nth-child(1) {
+  rotate: -9deg;
+  opacity: 0.55;
+}
+.dh-nothing i:nth-child(2) {
+  rotate: 9deg;
+  opacity: 0.55;
+}
+.dh-nothing:has(button:is(:hover, :focus-visible)) i:nth-child(1) {
+  rotate: -20deg;
+  translate: -0.75em 0;
+}
+.dh-nothing:has(button:is(:hover, :focus-visible)) i:nth-child(2) {
+  rotate: 20deg;
+  translate: 0.75em 0;
+}
+.dh-nothing:has(button:is(:hover, :focus-visible)) i:nth-child(3) {
+  translate: 0 -0.375em;
+}
+.dh-nothing svg {
+  position: relative;
+  width: 1.5em;
+  height: 1.5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+.dh-nothing h3 {
+  margin: 0;
+  font-size: 1.125em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dh-nothing p {
+  margin: 0.2em 0 1.3333em;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+  font-size: 0.9375em;
+}
+.dh-nothing button {
+  height: 3.1429em;
+  padding: 0 1.4286em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dh-accent, var(--dh-fg, #171717));
+  color: var(--dh-on-accent, var(--dh-raised, #fff));
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: scale 150ms ease;
+}
+.dh-nothing button:active {
+  scale: 0.97;
+}
+.dh-nothing button:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-nothing i {
+    transition: none;
+  }
+}

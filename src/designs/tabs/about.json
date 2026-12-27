@@ -1,0 +1,1 @@
+{ "name": "Tabs", "group": "Controls", "description": "The line under the tabs slides and stretches to the next word while the picture changes behind it. Arrow keys work too.", "script": { "name": "tabs", "on": ".dh-tabs" } }

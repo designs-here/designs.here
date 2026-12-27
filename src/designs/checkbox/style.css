@@ -1,0 +1,83 @@
+.dh-checks {
+  box-sizing: border-box;
+  width: 20.5em;
+  max-width: 100%;
+  padding: 0.625em 1.25em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+}
+.dh-checks .dh-check + .dh-check {
+  border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent);
+}
+.dh-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  box-sizing: border-box;
+  min-height: 3.125em;
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+  cursor: pointer;
+}
+.dh-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.dh-check svg {
+  flex: none;
+  width: 1.375em;
+  height: 1.375em;
+  border-radius: 0.4375em;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  fill: none;
+  stroke: var(--dh-on-accent, var(--dh-raised, #fff));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: background-color 160ms ease, scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dh-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 160ms ease, opacity 60ms ease 100ms;
+}
+.dh-check input:active + svg {
+  scale: 0.86;
+}
+.dh-check input:checked + svg {
+  background: var(--dh-accent, var(--dh-fg, #171717));
+}
+.dh-check input:checked + svg path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms, opacity 0s 60ms;
+}
+.dh-check input:focus-visible + svg {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* The line is a background, so it runs along every line of a long name. */
+.dh-check span {
+  font-size: 0.9375em;
+  font-weight: 500;
+  background: linear-gradient(currentColor 0 0) 0 56% / 0 1.5px no-repeat;
+  transition: background-size 320ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+}
+.dh-check input:checked ~ span {
+  background-size: 100% 1.5px;
+  color: color-mix(in srgb, currentColor 50%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-check svg,
+  .dh-check path,
+  .dh-check span {
+    transition: none !important;
+  }
+}

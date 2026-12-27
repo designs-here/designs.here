@@ -1,0 +1,155 @@
+.dh-state {
+  position: relative;
+  width: 20.5em;
+  max-width: 100%;
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-state label {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  height: 4.25em;
+  padding: 0.7em 3em 0 1.25em;
+  overflow: hidden;
+  border-radius: 1.375em;
+  background: var(--dh-raised, #fff);
+  cursor: text;
+  transition: box-shadow 150ms ease;
+}
+.dh-state label:focus-within {
+  box-shadow: inset 0 0 0 2px var(--dh-fg, #171717);
+}
+.dh-state span {
+  flex: 0 0 100%;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font-size: 0.8125em;
+  font-weight: 500;
+}
+.dh-state input {
+  flex: none;
+  box-sizing: content-box;
+  width: calc(var(--letters, 6) * 1ch);
+  min-width: 1ch;
+  max-width: 11em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  outline: none;
+  field-sizing: content;
+}
+@supports (field-sizing: content) {
+  .dh-state input {
+    width: auto;
+  }
+}
+.dh-state b {
+  color: color-mix(in srgb, currentColor 50%, transparent);
+  font-weight: 500;
+}
+/* One round badge: a ring that turns while it checks, then a tick or a cross. */
+.dh-state i {
+  position: absolute;
+  top: 1.4375em;
+  right: 1.125em;
+  width: 1.375em;
+  height: 1.375em;
+  border-radius: 50%;
+  transition: background-color 200ms ease;
+}
+.dh-state svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dh-state path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.dh-state[data-state='good'] i {
+  background: #17a34a;
+}
+.dh-state[data-state='bad'] i {
+  background: #e5484d;
+}
+.dh-state[data-state='good'] svg:first-child path,
+.dh-state[data-state='bad'] svg:last-child path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+}
+.dh-state[data-state='checking'] i::before {
+  content: '';
+  position: absolute;
+  inset: 0.125em;
+  border: 0.125em solid color-mix(in srgb, currentColor 16%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: dh-state-turn 700ms linear infinite;
+}
+@keyframes dh-state-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+.dh-state p {
+  min-height: 1.5em;
+  margin: 0.8em 1.4286em 0;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+  font-size: 0.875em;
+  font-weight: 500;
+}
+.dh-state div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375em;
+  min-height: 2.75em;
+  margin-top: 0.625em;
+}
+.dh-state button {
+  height: 3.1429em;
+  padding: 0 1.1429em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dh-raised, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  cursor: pointer;
+  animation: dh-state-in 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: scale 150ms ease;
+}
+.dh-state button:nth-child(2) { animation-delay: 50ms; }
+.dh-state button:nth-child(3) { animation-delay: 100ms; }
+.dh-state button:active {
+  scale: 0.96;
+}
+.dh-state button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@keyframes dh-state-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 0.5em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-state button {
+    animation: none;
+  }
+}

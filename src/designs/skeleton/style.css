@@ -1,0 +1,91 @@
+.dh-skeleton {
+  --bone: color-mix(in srgb, var(--dh-fg, #171717) 9%, var(--dh-raised, #fff));
+  position: relative;
+  box-sizing: border-box;
+  width: 20.5em;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0.625em 0.625em 1.125em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-skeleton figure {
+  overflow: hidden;
+  margin: 0 0 1em;
+  border-radius: 1.125em;
+  background: var(--bone);
+}
+.dh-skeleton img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: opacity 520ms ease, filter 520ms ease;
+}
+.dh-skeleton h3,
+.dh-skeleton p {
+  margin: 0 0.625em;
+  font-weight: 500;
+}
+.dh-skeleton h3 {
+  font-size: 1.0625em;
+  letter-spacing: -0.015em;
+}
+.dh-skeleton p {
+  margin-top: 0.3333em;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+  font-size: 0.9375em;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* The bar behind each line. It wraps with the words, so there is one for every line, just as long. */
+.dh-skeleton span {
+  border-radius: 0.4em;
+  background: linear-gradient(var(--bone) 0 0) 0 55% / 100% 72% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-size: 0 72%;
+  transition: color 420ms ease, background-size 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dh-skeleton[data-loading] span {
+  color: transparent;
+  background-size: 100% 72%;
+}
+.dh-skeleton[data-loading] img {
+  opacity: 0;
+  filter: blur(12px);
+}
+.dh-skeleton p span {
+  transition-delay: 60ms;
+}
+/* One light goes over all of it. On the card itself it can't be seen, only on the bars. */
+.dh-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--dh-raised, #fff) 72%, transparent) 50%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+}
+.dh-skeleton[data-loading]::after {
+  opacity: 1;
+  animation: dh-skeleton-light 1.7s linear infinite;
+}
+@keyframes dh-skeleton-light {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-skeleton[data-loading]::after {
+    animation: none;
+    opacity: 0;
+  }
+  .dh-skeleton img,
+  .dh-skeleton span {
+    transition: none;
+  }
+}

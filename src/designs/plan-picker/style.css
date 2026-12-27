@@ -1,0 +1,177 @@
+.dh-plan {
+  box-sizing: border-box;
+  width: 20.5em;
+  max-width: 100%;
+  padding: 1em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-plan button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.dh-plan button:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+.dh-plan-term {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  box-sizing: border-box;
+  height: 2.75em;
+  padding: 0.1875em;
+  border-radius: 999px;
+  background: var(--dh-well, #ededeb);
+}
+.dh-plan-term::before {
+  content: '';
+  position: absolute;
+  inset: 0.1875em 50% 0.1875em 0.1875em;
+  border-radius: 999px;
+  background: var(--dh-raised, #fff);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.08);
+  transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dh-plan-term:has([data-term='yearly'][aria-pressed='true'])::before {
+  translate: 100%;
+}
+.dh-plan-term button {
+  position: relative;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 0.875em;
+}
+.dh-plan-term span {
+  margin-left: 0.25em;
+  color: color-mix(in srgb, #17a34a 72%, currentColor);
+}
+.dh-plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 1.5em 0.5em 1.375em;
+}
+.dh-plan-price b {
+  display: inline-flex;
+  overflow: hidden;
+  height: 1.1em;
+  font-size: 3.25em;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.dh-plan-figures {
+  display: flex;
+  align-items: flex-start;
+}
+/* Each figure is a strip of ten that slides to the right one. */
+.dh-plan-price i {
+  display: block;
+  font-style: normal;
+  transition: translate 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--from-end) * 45ms);
+}
+.dh-plan-price i > span {
+  display: block;
+}
+.dh-plan-price > span {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+.dh-plan-people {
+  display: flex;
+  align-items: center;
+  gap: 0.375em;
+  margin: 0 0.25em 1.125em 0.5em;
+}
+.dh-plan-people ul {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The more faces there are, the closer they sit. */
+.dh-plan-people li {
+  flex: none;
+  width: 2.25em;
+  height: 2.25em;
+  margin-right: calc(-0.35em - max(0, var(--count, 5) - 5) * 0.19em);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.15em var(--dh-raised, #fff);
+  transition: margin 420ms cubic-bezier(0.22, 1, 0.36, 1), scale 420ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 180ms ease;
+}
+.dh-plan-people li[data-off] {
+  margin-right: -2.25em;
+  scale: 0;
+  opacity: 0;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.4, 0, 1, 1), ease;
+  transition-duration: 420ms, 180ms, 180ms;
+}
+.dh-plan-people img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.dh-plan-people button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 2.25em;
+  height: 2.25em;
+  padding: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  transition: scale 150ms ease, opacity 150ms ease;
+}
+.dh-plan-people button::after {
+  content: '';
+  position: absolute;
+  inset: -0.25em -0.1875em;
+}
+.dh-plan-people button:active {
+  scale: 0.9;
+}
+.dh-plan-people button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dh-plan-people svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.dh-plan .dh-plan-go {
+  display: block;
+  width: 100%;
+  height: 2.9333em;
+  border-radius: 999px;
+  background: var(--dh-fg, #171717);
+  color: var(--dh-raised, #fff);
+  font-size: 0.9375em;
+  transition: scale 150ms ease;
+}
+.dh-plan-go:active {
+  scale: 0.98;
+}
+.dh-plan-go b {
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-plan *,
+  .dh-plan *::before {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

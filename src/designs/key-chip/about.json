@@ -1,0 +1,1 @@
+{ "name": "Key chip", "group": "Actions", "description": "Keys with some travel in them. Hold the real ones on your keyboard and these go down too.", "script": { "name": "keyChip", "on": ".dh-key[data-key]" }, "small": true }

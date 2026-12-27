@@ -1,0 +1,1 @@
+{ "name": "Key cutter", "group": "Forms", "description": "A new password field that cuts a steel key as you type. Every character is a notch, so aaaaaa makes a comb and a good password makes a good key. Save, and it goes in and turns.", "script": { "name": "keyCutter", "on": ".dh-cutter" } }

@@ -1,0 +1,28 @@
+.dh-pixels {
+  position: relative;
+  overflow: hidden;
+  width: 20.5em;
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 1.75em;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.dh-pixels img,
+.dh-pixels canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dh-pixels img {
+  object-fit: cover;
+}
+.dh-pixels canvas {
+  display: none;
+}
+.dh-pixels[data-playing] img {
+  opacity: 0;
+}
+.dh-pixels[data-playing] canvas {
+  display: block;
+}

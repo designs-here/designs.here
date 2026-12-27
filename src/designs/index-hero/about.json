@@ -1,0 +1,1 @@
+{ "name": "Index hero", "group": "Blocks", "kind": "block", "description": "A glass card index standing in its own light. Pick a stage and the cards in front tip forward on to the floor, then go round to the back, and the room takes the new card’s colour.", "shot": 3600, "script": { "name": "indexHero", "on": ".dh-index" } }

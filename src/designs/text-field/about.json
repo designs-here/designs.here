@@ -1,0 +1,1 @@
+{ "name": "Text field", "group": "Forms", "description": "The label shrinks out of the way as you type, and a tick draws itself once the answer is a good one. No JavaScript.", "small": true }

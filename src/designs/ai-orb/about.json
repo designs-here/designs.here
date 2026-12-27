@@ -1,0 +1,1 @@
+{ "name": "Assistant ring", "group": "Status", "description": "Sixty ticks that breathe, lean in to listen, chase round while it thinks, and speak. Press it to go from one to the next.", "script": { "name": "assistantRing", "on": ".dh-ring-ai" } }

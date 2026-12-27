@@ -17,5 +17,9 @@ const nodes: Record<string, string> = {
   'feature-grid': '20-1499',
 };
 
-/** The link to one design's component in the Figma file, or undefined if it has none yet. */
-export const figmaLink = (slug: string) => (nodes[slug] ? `${figmaFile}?node-id=${nodes[slug]}` : undefined);
+// Redrawn in code since they went into the file, so their components there still show the older look. Take one
+// off this list once it has been redrawn in Figma as well.
+const behind = ['button', 'key-chip', 'toggle', 'segmented-control', 'slider', 'text-field', 'checkbox', 'badge'];
+
+/** The link to one design's component in the Figma file, or undefined if it has no up-to-date one. */
+export const figmaLink = (slug: string) => (nodes[slug] && !behind.includes(slug) ? `${figmaFile}?node-id=${nodes[slug]}` : undefined);

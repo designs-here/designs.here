@@ -1,0 +1,1 @@
+{ "name": "Status dot", "group": "Status", "description": "Says how things are in a few words. When that changes, the words cross over and the pill moves to fit them.", "small": true, "script": { "name": "statusDot", "on": ".dh-status" } }

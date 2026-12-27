@@ -1,18 +1,30 @@
 ---
 // One design in a grid: the live piece, its name and its group. Pro designs carry a tag.
-import type { Design } from '../data/designs';
+import { plays, type Design } from '../data/designs';
 import Stage from './Stage.astro';
+import { pictureFile, pictureOf, pictureSize } from '../data/pictures';
 
 interface Props {
   design: Design;
   /** A short line shown in place of the group, such as the day it shipped. */
   note?: string;
+  /** On a page of very many: show a full-page design as a picture of itself, if there is one. */
+  picture?: boolean;
 }
-const { design, note } = Astro.props;
+const { design, note, picture = false } = Astro.props;
+const shot = picture ? pictureOf(design) : undefined;
 ---
 
-<article class="tile" data-slug={design.slug} data-pro={design.pro ? '' : undefined} data-group={design.group} data-name={design.name.toLowerCase()}>
-  <Stage design={design} lazy />
+<article class="tile" data-slug={design.slug} data-pro={design.pro ? '' : undefined} data-small={design.small ? '' : undefined} data-group={design.group} data-name={design.name.toLowerCase()} data-picture={import.meta.env.DEV && picture && !shot ? pictureFile(design) : undefined} data-shot={import.meta.env.DEV && picture && !shot ? design.shot : undefined} data-size={import.meta.env.DEV && picture && !shot ? Object.values(pictureSize(design)).join() : undefined}>
+  {
+    shot ? (
+      <div class="stage stage--picture" data-live={plays(design) ? `/live/${design.slug}/` : undefined}>
+        <img src={shot} {...pictureSize(design)} alt="" loading="lazy" decoding="async" />
+      </div>
+    ) : (
+      <Stage design={design} lazy middle still={design.kind === 'block'} />
+    )
+  }
   <div class="tile-meta">
     <a href={`/designs/${design.slug}/`}>{design.name}</a>
     <span>

@@ -1,0 +1,62 @@
+.dh-quantity {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3125em;
+  border-radius: 999px;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+}
+.dh-quantity button {
+  display: grid;
+  place-items: center;
+  width: 2.75em;
+  height: 2.75em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, opacity 150ms ease, scale 150ms ease;
+}
+.dh-quantity button:active {
+  scale: 0.92;
+}
+.dh-quantity button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dh-quantity button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.dh-quantity svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.dh-quantity output {
+  display: grid;
+  overflow: hidden;
+  min-width: 2.2em;
+  height: 1.4em;
+  font-size: 1.375em;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.dh-quantity output span {
+  grid-area: 1 / 1;
+}
+@media (hover: hover) {
+  .dh-quantity button:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}

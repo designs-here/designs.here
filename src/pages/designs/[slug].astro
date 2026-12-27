@@ -2,9 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Stage from '../../components/Stage.astro';
+import Tile from '../../components/Tile.astro';
 import Footer from '../../components/Footer.astro';
 import { Code } from 'astro:components';
-import { designs, groups, type Design } from '../../data/designs';
+import { designs, type Design } from '../../data/designs';
 import { filesFor, stepsFor } from '../../data/handoff';
 import ProCard from '../../components/ProCard.astro';
 import Sponsors from '../../components/Sponsors.astro';
@@ -38,6 +39,13 @@ const position = designs.findIndex((item) => item.slug === design.slug);
 const previous = designs[(position - 1 + designs.length) % designs.length];
 const next = designs[(position + 1) % designs.length];
 const isBlock = design.kind === 'block';
+// The full screen copy is on the page all the time. With names of its own, its radios and details don't take
+// the choice away from the ones in the preview.
+const fullHtml = design.html.replace(/(\s(?:name|id|for|list|popovertarget|aria-(?:controls|labelledby|describedby|activedescendant))="|\shref="#)dh-/g, '$1full-dh-');
+// The next few of the same kind, starting after this one and going round.
+const family = designs.filter((item) => item.group === design.group);
+const place = family.indexOf(design);
+const more = [...family.slice(place + 1), ...family.slice(0, place)].slice(0, 3);
 // A background comes with sample words on top; its page can take them off.
 const hasWords = design.group === 'Backgrounds' && /class="dh-[a-z]+-content"/.test(design.html);
 const figma = figmaLink(design.slug);
@@ -79,128 +87,100 @@ const schema = [
 ];
 ---
 
-<Base title={searchTitle(design)} description={searchDescription(design)} schema={schema} withDesigns only={[design.slug]}>
+<Base title={searchTitle(design)} description={searchDescription(design)} schema={schema} withDesigns only={[design.slug, ...more.map((item) => item.slug)]}>
   <div class="wrap">
     <Nav />
 
-    <div class="detail">
-      <aside class="detail-side">
-        <a class="btn btn--block" href="/designs/">All designs</a>
-        <nav aria-label="Designs" data-side-nav data-lenis-prevent>
-          <span class="side-hover" aria-hidden="true"></span>
-          <span class="side-pill" aria-hidden="true"></span>
+    <header class="detail-head">
+      <div>
+        <h1 class="page-title">{design.name}</h1>
+        <p>{design.description}</p>
+      </div>
+      <div class="detail-actions">
+        {isPro && <a class="btn btn--accent btn--lg" href={site.proUrl} data-pro-cta>Get Pro for the code</a>}
+        <button class="btn btn--accent btn--lg" type="button" data-copy-target="first" hidden={isPro}>Copy code</button>
+        <button class="btn btn--lg" type="button" data-agent-copy data-agent={JSON.stringify(agent)} hidden={isPro} title="Copies the code with instructions for an AI coding agent">
+          Copy to agent
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <section class:list={['preview', { 'preview--block': isBlock }]} aria-label="Preview">
+    <div class="wrap preview-bar">
           {
-            groups.map((group) => (
-              <>
-                <h3 class="mono faint">{group}</h3>
-                {designs
-                  .filter((item) => item.group === group)
-                  .map((item) => (
-                    <a href={`/designs/${item.slug}/`} aria-current={item.slug === design.slug ? 'page' : undefined}>
-                      <span>{item.name}</span>
-                      {item.pro && <b class="tag-pro">Pro</b>}
-                    </a>
-                  ))}
-              </>
-            ))
-          }
-        </nav>
-      </aside>
-
-      <main class="detail-main">
-        <nav class="crumbs mono faint" aria-label="Breadcrumb">
-          <a href="/designs/">Designs</a> / <a href={`/designs/?group=${design.group}`}>{design.group}</a>
-        </nav>
-        <div class="detail-head">
-          <div>
-            <h1 class="page-title">{design.name}</h1>
-            <p class="muted">{design.description}</p>
-          </div>
-          <div class="detail-actions">
-            <button class="btn" type="button" data-agent-copy data-agent={JSON.stringify(agent)} hidden={isPro} title="Copies the code with instructions for an AI coding agent">
-              Copy to agent
-            </button>
-            <button class="btn btn--accent" type="button" data-copy-target="first" hidden={isPro}>Copy code</button>
-            {isPro && <a class="btn btn--accent" href={site.proUrl} data-pro-cta>Get Pro</a>}
-          </div>
-        </div>
-
-        <section class:list={['preview', { 'preview--block': isBlock }]}>
-          <Stage design={design} id="stage" full />
-          <div class="preview-controls">
-            <button class="pill" type="button" data-full-open>
-              <Fragment set:html={icon('expand', 12)} />
-              Full screen
-            </button>
-            {
-              hasWords && (
-                <button class="pill" type="button" aria-pressed="false" data-words>
-                  Hide text
-                </button>
-              )
-            }
-            <div class="seg preview-theme" role="group" aria-label="Preview background">
-              <button type="button" data-theme="light" aria-pressed="true">Light</button>
-              <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+        isBlock ? (
+          <div class="option">
+            <span>Screen</span>
+            <div class="seg" role="group" aria-label="Screen">
+              <button type="button" data-width={design.fit ?? 1200} aria-pressed="true">Desktop</button>
+              <button type="button" data-width="390" aria-pressed="false">Phone</button>
             </div>
           </div>
-        </section>
+        ) : (
+          <div class="option">
+            <span>Size</span>
+            <div class="seg" role="group" aria-label="Size">
+              <button type="button" data-size="13" aria-pressed="false">Small</button>
+              <button type="button" data-size="18" aria-pressed="true">Medium</button>
+              <button type="button" data-size="26" aria-pressed="false">Large</button>
+            </div>
+          </div>
+        )
+      }
+      {
+        design.hasAccent && (
+          <div class="option">
+            <span>Colour</span>
+            <div class="swatches" role="group" aria-label="Colour">
+              {swatches.map((swatch, index) => (
+                <button
+                  type="button"
+                  class:list={['swatch', { 'swatch--default': !swatch.value }]}
+                  style={swatch.value ? `--swatch:${swatch.value}` : undefined}
+                  data-accent={swatch.value}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                  aria-label={swatch.name}
+                  title={swatch.name}
+                />
+              ))}
+              <label class="swatch swatch--custom" title="Custom colour">
+                <input type="color" value="#7c3aed" aria-label="Custom colour" data-accent-custom />
+              </label>
+            </div>
+          </div>
+        )
+      }
+      <div class="preview-controls">
+        {design.group === 'Effects' && <button class="btn" type="button" data-replay>Replay</button>}
+        {
+          hasWords && (
+            <button class="btn" type="button" aria-pressed="false" data-words>
+              Hide text
+            </button>
+          )
+        }
+        <div class="seg preview-theme" role="group" aria-label="Preview background">
+          <button type="button" data-theme="light" aria-pressed="true">Light</button>
+          <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+        </div>
+        <button class="btn" type="button" data-full-open>Full screen</button>
+      </div>
+    </div>
+    <Stage design={design} id="stage" full />
+  </section>
 
+  <div class="wrap">
+    <div class="detail">
+      <main class="detail-main">
         {design.credit && (
           <p class="preview-credit faint">
             <a href={design.credit.href} target="_blank" rel="noopener">{design.credit.label}</a>, used under the MIT licence.
           </p>
         )}
 
-        <h2 class="detail-h2">Options</h2>
-        <section class="panel options">
-          {
-            isBlock ? (
-              <div class="option">
-                <span>Screen</span>
-                <div class="seg" role="group" aria-label="Screen">
-                  <button type="button" data-width={design.fit ?? 1200} aria-pressed="true">Desktop</button>
-                  <button type="button" data-width="390" aria-pressed="false">Phone</button>
-                </div>
-              </div>
-            ) : (
-              <div class="option">
-                <span>Size</span>
-                <div class="seg" role="group" aria-label="Size">
-                  <button type="button" data-size="13" aria-pressed="false">Small</button>
-                  <button type="button" data-size="16" aria-pressed="true">Medium</button>
-                  <button type="button" data-size="20" aria-pressed="false">Large</button>
-                </div>
-              </div>
-            )
-          }
-          {
-            design.hasAccent && (
-              <div class="option">
-                <span>Colour</span>
-                <div class="swatches" role="group" aria-label="Colour">
-                  {swatches.map((swatch, index) => (
-                    <button
-                      type="button"
-                      class:list={['swatch', { 'swatch--default': !swatch.value }]}
-                      style={swatch.value ? `--swatch:${swatch.value}` : undefined}
-                      data-accent={swatch.value}
-                      aria-pressed={index === 0 ? 'true' : 'false'}
-                      aria-label={swatch.name}
-                      title={swatch.name}
-                    />
-                  ))}
-                  <label class="swatch swatch--custom" title="Custom colour">
-                    <input type="color" value="#7c3aed" aria-label="Custom colour" data-accent-custom />
-                  </label>
-                </div>
-              </div>
-            )
-          }
-        </section>
-
         <div class="code-head">
-          <h2 class="detail-h2">Code</h2>
+          <h2>Code</h2>
           <div class="seg" role="tablist" aria-label="Format">
             {
               tabs.map((tab, index) => (
@@ -222,7 +202,7 @@ const schema = [
                   <h3>The {tab.label} code is part of Pro</h3>
                   <p class="muted">Preview {design.name} as much as you like. Pro members can copy the code.</p>
                   <div class="pro-lock-actions">
-                    <a class="btn btn--accent" href={site.proUrl}>Pre-purchase Pro for {site.proPrice}</a>
+                    <a class="btn btn--accent" href={site.proUrl}>Get Pro for {site.proPrice}</a>
                     <a class="btn" href="/login/">Sign in</a>
                   </div>
                 </section>
@@ -275,7 +255,7 @@ const schema = [
       </main>
 
       <aside class="detail-rail">
-        <section class="panel rail-specs">
+        <section class="rail-specs">
           <dl class="specs">
             <div><dt>Group</dt><dd>{design.group}</dd></div>
             <div><dt>Made for</dt><dd>{figma ? 'React, HTML and Figma' : 'React and HTML'}</dd></div>
@@ -286,16 +266,25 @@ const schema = [
             )}
           </dl>
         </section>
-        <ProCard title="Want more like this?" />
+        <ProCard />
         <Sponsors />
       </aside>
     </div>
 
-    <Footer />
+    <section class="more">
+      <header>
+        <h2>More {design.group.toLowerCase()}</h2>
+        <a class="btn" href={`/designs/?group=${design.group}`}>All {family.length}</a>
+      </header>
+      <div class="tile-grid">
+        {more.map((item) => <Tile design={item} note="" />)}
+      </div>
+    </section>
   </div>
+  <Footer />
 
-  <dialog class="full" aria-label={`${design.name}, full screen`} data-full data-lenis-prevent>
-    <div class:list={['stage', 'full-stage', { 'full-stage--block': isBlock }]} data-theme="auto" data-full-stage data-centre={design.centre ? '' : undefined} set:html={design.html} />
+  <dialog class="full" aria-label={`${design.name}, full screen`} data-full>
+    <div class:list={['stage', 'full-stage', { 'full-stage--block': isBlock }]} data-theme="auto" data-full-stage data-centre={design.centre ? '' : undefined} set:html={fullHtml} />
     <form method="dialog" class="full-bar">
       {
         design.hasAccent && (
@@ -390,76 +379,6 @@ const schema = [
 <script>
   const stage = document.querySelector<HTMLElement>('#stage')!;
 
-  // The design list's sliding pills. Each row is a link to another page, so the
-  // chosen pill starts where it was on the page you came from and slides to its
-  // new row as this page arrives. A fainter pill follows the pointer.
-  const sideNav = document.querySelector<HTMLElement>('[data-side-nav]')!;
-  const sidePill = sideNav.querySelector<HTMLElement>('.side-pill')!;
-  const sideHover = sideNav.querySelector<HTMLElement>('.side-hover')!;
-  const sideLinks = [...sideNav.querySelectorAll<HTMLAnchorElement>('a')];
-  const sideCurrent = sideLinks.find((link) => link.hasAttribute('aria-current'))!;
-
-  function placeSide(marker: HTMLElement, link: HTMLElement, animate: boolean) {
-    if (!animate) marker.style.transition = 'none';
-    marker.style.width = link.offsetWidth + 'px';
-    marker.style.height = link.offsetHeight + 'px';
-    marker.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
-    if (!animate) {
-      void marker.offsetWidth;
-      marker.style.transition = '';
-    }
-  }
-
-  // The list opens where it was on the last design page, then glides until the
-  // current row sits in the middle with its neighbours around it.
-  const sideKey = 'dh-side-scroll';
-  let sideWas = -1;
-  try {
-    const kept = sessionStorage.getItem(sideKey);
-    if (kept !== null) sideWas = Number(kept) || 0;
-  } catch {}
-  // The list ends at the bottom of the window wherever the page is scrolled to,
-  // so its middle is always a place you can see.
-  const sideBox = sideNav.parentElement!;
-  const fitSide = () => sideBox.style.setProperty('--side-top', Math.max(24, sideBox.getBoundingClientRect().top) + 'px');
-  fitSide();
-  window.addEventListener('scroll', fitSide, { passive: true });
-  window.addEventListener('resize', fitSide);
-
-  const sideMiddle = () => sideCurrent.offsetTop + sideCurrent.offsetHeight / 2 - (sideNav.clientHeight - 96) / 2;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (sideWas < 0 || calm) {
-    sideNav.scrollTop = sideMiddle();
-  } else {
-    sideNav.scrollTop = sideWas;
-    requestAnimationFrame(() => sideNav.scrollTo({ top: sideMiddle(), behavior: 'smooth' }));
-  }
-  sideNav.addEventListener('scroll', () => {
-    try {
-      sessionStorage.setItem(sideKey, String(sideNav.scrollTop));
-    } catch {}
-  }, { passive: true });
-
-  const cameFrom = document.referrer ? new URL(document.referrer).pathname : '';
-  const previousLink = sideLinks.find((link) => link.getAttribute('href') === cameFrom);
-  if (previousLink && previousLink !== sideCurrent) {
-    placeSide(sidePill, previousLink, false);
-    requestAnimationFrame(() => placeSide(sidePill, sideCurrent, true));
-  } else {
-    placeSide(sidePill, sideCurrent, false);
-  }
-  sideNav.dataset.ready = '';
-
-  for (const link of sideLinks) {
-    link.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      placeSide(sideHover, link, sideHover.dataset.on === 'true');
-      sideHover.dataset.on = 'true';
-    });
-  }
-  sideNav.addEventListener('pointerleave', () => (sideHover.dataset.on = 'false'));
-  window.addEventListener('resize', () => placeSide(sidePill, sideCurrent, false));
-
   // One helper for every "pick one of these" row.
   function choose(buttons: NodeListOf<HTMLButtonElement>, picked: HTMLButtonElement, attribute = 'aria-pressed') {
     buttons.forEach((button) => button.setAttribute(attribute, String(button === picked)));
@@ -467,15 +386,6 @@ const schema = [
 
   // Light / dark preview background.
   const themeButtons = document.querySelectorAll<HTMLButtonElement>('.preview-theme button');
-  // Until one is clicked, the preview follows the site's own light or dark setting.
-  function showSiteTheme() {
-    if (stage.dataset.theme !== 'auto') return;
-    const site = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-    themeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.theme === site)));
-  }
-  showSiteTheme();
-  document.addEventListener('themechange', showSiteTheme);
-
   themeButtons.forEach((button) =>
     button.addEventListener('click', () => {
       stage.dataset.theme = button.dataset.theme;
@@ -511,6 +421,12 @@ const schema = [
     });
   }
 
+  // Effects: play it again, in whichever preview is showing.
+  document.querySelector('[data-replay]')?.addEventListener('click', () => {
+    const piece = stage.querySelector('.stage-fit')?.firstElementChild ?? stage.firstElementChild;
+    piece!.dispatchEvent(new Event('play'));
+  });
+
   // Backgrounds: take the sample words off, to see the background alone. Full screen follows.
   const words = document.querySelector<HTMLButtonElement>('[data-words]');
   words?.addEventListener('click', () => {
@@ -529,10 +445,12 @@ const schema = [
       if (value) fullStage.style.setProperty(name, value);
       else fullStage.style.removeProperty(name);
     }
-    fullStage.style.fontSize = stage.style.fontSize;
+    fullStage.style.fontSize = stage.style.fontSize || getComputedStyle(stage).fontSize;
     document.documentElement.style.overflow = 'hidden';
     syncFullSwatches();
     full.showModal();
+    // An effect is worth opening full screen for: it plays there too.
+    if (document.querySelector('[data-replay]')) fullStage.firstElementChild!.dispatchEvent(new Event('play'));
   });
   full.addEventListener('close', () => (document.documentElement.style.overflow = ''));
 
@@ -847,140 +765,92 @@ const schema = [
 </script>
 
 <style>
-  .detail {
-    display: flex;
-    align-items: flex-start;
+  .detail-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
     gap: 40px;
-    padding-top: 40px;
+    padding-bottom: 40px;
   }
-  /* The list stays beside the design and scrolls on its own, so a short page is
-     never stretched to the length of the whole catalogue. */
-  .detail-side {
-    position: sticky;
-    top: 24px;
+  .detail-head p {
+    max-width: 620px;
+    margin-top: 14px;
+    color: var(--color-ink-2);
+    font-size: var(--text-lead);
+    line-height: 26px;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+  .detail-actions {
     display: flex;
-    flex-direction: column;
-    width: 200px;
-    max-height: calc(100vh - var(--side-top, 140px));
-    flex-shrink: 0;
+    gap: 10px;
   }
-  .detail-side > .btn {
-    flex: none;
+  /* Wide enough for "Copied" and the idle label alike, so the row does not jump. */
+  .detail-actions button {
+    min-width: 134px;
   }
-  .detail-side nav {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-height: 0;
-    margin: 4px -6px 0;
-    padding: 0 6px 96px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-    mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 96px), transparent 100%);
-  }
-  .detail-side nav::-webkit-scrollbar {
+  .detail-actions [hidden] {
     display: none;
   }
-  .detail-side nav > * {
-    flex: none;
+  /* The stage is a tile like the ones it came from, as wide as the page, under one bar of controls. */
+  .preview {
+    max-width: var(--wide);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
   }
-  .detail-side h3 {
-    margin: 20px 0 4px;
-    padding: 0 10px;
-  }
-  .detail-side nav a {
-    position: relative;
-    z-index: 1;
-    transition: color 150ms var(--ease);
+  .preview-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    height: 28px;
-    padding: 0 10px;
-    border-radius: var(--radius-control);
-    color: var(--color-ink-2);
+    gap: 12px 28px;
+    padding: 0 0 16px;
   }
-  .detail-side nav a[aria-current='page'] {
-    color: var(--color-on-accent);
-  }
-  .detail-side nav a span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .detail-side nav a .tag-pro {
-    flex: none;
+  .preview-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
     margin-left: auto;
   }
-  .detail-side nav a[aria-current='page'] .tag-pro {
-    background: rgb(255 255 255 / 0.2);
-    color: #fff;
+  .preview :global(#stage) {
+    aspect-ratio: auto;
+    height: min(68vh, 640px);
+    min-height: 520px;
+    padding: 0 20px;
+    border-radius: 28px;
+    font-size: 18px;
   }
-  /* Until the script has placed the pill, the current row carries its own fill. */
-  .detail-side nav:not([data-ready]) a[aria-current='page'] {
-    background: var(--color-accent);
+  .preview :global(#stage:not([data-theme='dark'])) {
+    --dh-bg: #f1f1f0;
   }
-  .side-pill,
-  .side-hover {
-    position: absolute;
-    left: 0;
-    top: 0;
-    border-radius: var(--radius-control);
-    pointer-events: none;
+  .preview--block :global(#stage) {
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    font-size: 13px;
+    transition: none;
   }
-  /* The chosen row is drawn like the blue button: a soft top-to-bottom shade,
-     a darker edge, a pale line along the top and a tinted drop beneath. */
-  .side-pill {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 84%, #fff) 0%, var(--color-accent) 100%);
-    box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.3),
-      0 0 0 1px var(--color-accent-deep),
-      0 1px 2px 0 color-mix(in srgb, var(--color-accent-deep) 45%, transparent),
-      0 4px 8px -3px color-mix(in srgb, var(--color-accent-deep) 40%, transparent);
-    opacity: 0;
-    /* A soft overshoot, like an iOS segmented control. */
-    transition:
-      transform 420ms cubic-bezier(0.3, 1.25, 0.4, 1),
-      width 420ms cubic-bezier(0.3, 1.25, 0.4, 1),
-      height 420ms cubic-bezier(0.3, 1.25, 0.4, 1);
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
-  .detail-side nav[data-ready] .side-pill {
-    opacity: 1;
+  .option > span {
+    color: var(--color-ink-2);
   }
-  .side-hover {
-    background: rgb(23 23 23 / 0.05);
-    opacity: 0;
-    transition:
-      transform 220ms var(--ease),
-      width 220ms var(--ease),
-      height 220ms var(--ease),
-      opacity 150ms var(--ease);
-  }
-  .side-hover[data-on='true'] {
-    opacity: 1;
-  }
-  @media (hover: hover) {
-    .detail-side nav a:not([aria-current]):hover {
-      color: var(--color-ink);
-    }
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 64px;
+    padding-top: 72px;
   }
   .detail-main {
-    flex: 1;
     min-width: 0;
   }
-  .detail-head {
-    display: flex;
-    align-items: flex-end;
-    gap: 24px;
-    margin-top: 8px;
-  }
-  .detail-head > div:first-child {
-    flex: 1;
-  }
   .preview-credit {
-    margin: 10px 4px 0;
+    margin: 0 0 24px;
   }
   .preview-credit a,
   .rail-specs dd a {
@@ -988,54 +858,20 @@ const schema = [
     text-decoration-color: var(--color-edge);
     text-underline-offset: 3px;
   }
-  .detail-actions {
-    display: flex;
-    gap: 8px;
+  .more {
+    padding-top: 140px;
   }
-  /* Wide enough for "Copied" and "Copy to agent" alike, so the row does not jump. */
-  [data-agent-copy] {
-    min-width: 104px;
-  }
-  .detail-head p {
-    max-width: 440px;
-    margin-top: 4px;
-    text-wrap: balance;
-  }
-  .preview {
-    position: relative;
-    margin-top: 24px;
-  }
-  .preview :global(.stage) {
-    aspect-ratio: auto;
-    height: 320px;
-    font-size: 16px;
-  }
-  /* A block fills its preview, so the Light / Dark switch sits above it instead of on it. */
-  .preview--block {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-    margin-top: 16px;
-  }
-  .preview--block .preview-controls {
-    position: static;
-    order: -1;
-  }
-  .preview--block :global(.stage) {
-    width: 100%;
-    height: auto;
-    font-size: 13px;
-    transition: none;
-  }
-  .preview-controls {
-    position: absolute;
-    right: 12px;
-    top: 12px;
-    z-index: 2;
+  .more header,
+  .code-head {
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    padding-bottom: 24px;
+  }
+  .more h2,
+  .code-head h2 {
+    font: 500 28px/36px var(--font-sans);
+    letter-spacing: -0.035em;
   }
   .full {
     width: 100vw;
@@ -1060,14 +896,19 @@ const schema = [
   }
   .full-stage {
     aspect-ratio: auto;
+    padding: 0 20px;
     min-height: 100dvh;
     border-radius: 0;
     box-shadow: none;
     font-size: 16px;
   }
   /* A block fills the window from the top; it is not centred like a small piece. */
+  .full-stage:not([data-theme='dark'], .full-stage--block) {
+    --dh-bg: #f1f1f0;
+  }
   .full-stage--block {
     display: block;
+    padding: 0;
     font-size: 13px;
   }
   .full-stage--block[data-centre] {
@@ -1076,44 +917,22 @@ const schema = [
     padding: 48px 24px;
     font-size: 16px;
   }
-  /* The close control is a tab on the bottom edge, shaped like the site's notch. */
+  /* The close control is a floating pill, like the site's notch. */
   .full-bar {
-    --fill: #1c1c1c;
-    --flare: 12px;
+    --fill: var(--color-raised);
     position: fixed;
     left: 50%;
-    bottom: 0;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 2; /* above the stage, which sits at 1 */
     display: flex;
     align-items: center;
-    height: calc(40px + env(safe-area-inset-bottom, 0px));
-    padding: 0 8px env(safe-area-inset-bottom, 0px);
-    border-radius: 14px 14px 0 0;
+    height: 40px;
+    padding: 0 8px;
+    border-radius: 999px;
     background: var(--fill);
-    color: #fff;
+    color: var(--color-ink);
+    box-shadow: 0 0 0 1px var(--color-edge);
     transform: translateX(-50%);
-  }
-  /* A lighter fill keeps it visible over a dark preview. */
-  :global(:root[data-theme='dark']) .full-bar,
-  .full:has(.full-stage[data-theme='dark']) .full-bar {
-    --fill: #2a2a2a;
-  }
-  .full-bar::before,
-  .full-bar::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    width: var(--flare);
-    height: var(--flare);
-    pointer-events: none;
-  }
-  .full-bar::before {
-    right: 100%;
-    background: radial-gradient(circle at 0 0, transparent calc(var(--flare) - 0.5px), var(--fill) var(--flare));
-  }
-  .full-bar::after {
-    left: 100%;
-    background: radial-gradient(circle at 100% 0, transparent calc(var(--flare) - 0.5px), var(--fill) var(--flare));
   }
   .full-swatches {
     display: flex;
@@ -1127,17 +946,17 @@ const schema = [
   }
   .full-swatches .swatch[aria-pressed='true'],
   .full-swatches .swatch--custom[data-picked] {
-    box-shadow: 0 0 0 2px var(--fill), 0 0 0 3.5px #fff;
+    box-shadow: 0 0 0 2px var(--fill), 0 0 0 3.5px var(--color-ink);
   }
   .full-swatches .swatch:focus-visible,
   .full-swatches .swatch--custom:focus-within {
-    outline-color: #fff;
+    outline-color: var(--color-ink);
   }
   .full-rule {
     width: 1px;
     height: 16px;
     margin: 0 6px 0 8px;
-    background: rgb(255 255 255 / 0.18);
+    background: var(--color-line);
   }
   .full-bar > button {
     display: flex;
@@ -1146,7 +965,7 @@ const schema = [
     height: 28px;
     padding: 0 4px 0 8px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 999px;
     background: transparent;
     color: inherit;
     cursor: pointer;
@@ -1158,11 +977,11 @@ const schema = [
     transform: scale(0.94);
   }
   .full-bar > button:focus-visible {
-    outline-color: #fff;
+    outline-color: var(--color-ink);
   }
   @media (hover: hover) {
     .full-bar > button:hover {
-      background: rgb(255 255 255 / 0.1);
+      background: var(--color-well);
     }
   }
   .full-bar kbd {
@@ -1170,14 +989,13 @@ const schema = [
     place-items: center;
     height: 20px;
     padding: 0 6px;
-    border-radius: 6px;
-    background: rgb(255 255 255 / 0.16);
+    border-radius: 7px;
     font: 500 11px/1 var(--font-sans);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    box-shadow: inset 0 0 0 1px var(--color-edge);
   }
   @media (pointer: coarse) {
     .full-bar {
-      height: calc(52px + env(safe-area-inset-bottom, 0px));
+      height: 52px;
     }
     .full-bar > button {
       height: 44px;
@@ -1186,22 +1004,6 @@ const schema = [
     .full-bar kbd {
       display: none;
     }
-  }
-  .detail-h2 {
-    margin: 40px 4px 12px;
-    font: 500 var(--text-title) / 20px var(--font-sans);
-    letter-spacing: -0.01em;
-  }
-  .option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 48px;
-    padding: 0 16px;
-    border-bottom: 0.5px solid var(--color-line);
-  }
-  .option:last-child {
-    border-bottom: 0;
   }
   .swatches {
     display: flex;
@@ -1231,7 +1033,7 @@ const schema = [
   .swatch--custom[data-picked] {
     background: var(--swatch);
     overflow: visible;
-    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-ink-3);
+    box-shadow: 0 0 0 2px var(--color-ground), 0 0 0 3.5px var(--color-ink-2);
   }
   .swatch--custom input {
     position: absolute;
@@ -1248,16 +1050,7 @@ const schema = [
     outline-offset: 2px;
   }
   .swatch[aria-pressed='true'] {
-    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-ink-3);
-  }
-  .code-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 40px 4px 12px;
-  }
-  .code-head .detail-h2 {
-    margin: 0;
+    box-shadow: 0 0 0 2px var(--color-ground), 0 0 0 3.5px var(--color-ink-2);
   }
   .code-pane {
     display: flex;
@@ -1323,17 +1116,6 @@ const schema = [
   .pill[data-state='done'] :global(.icon-done) {
     display: block;
   }
-  .crumbs a {
-    transition: color 150ms var(--ease);
-  }
-  .crumbs a:focus-visible {
-    color: var(--color-ink);
-  }
-  @media (hover: hover) {
-    .crumbs a:hover {
-      color: var(--color-ink);
-    }
-  }
   .pro-lock {
     display: flex;
     flex-direction: column;
@@ -1395,74 +1177,45 @@ const schema = [
     color: var(--color-ink-3);
   }
   .detail-rail {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 260px;
-    flex-shrink: 0;
-    padding-top: 24px;
+    display: grid;
+    gap: 40px;
   }
-  .rail-specs {
-    padding: 6px 16px;
-  }
-  .rail-upsell {
-    padding: 16px;
-  }
-  .rail-title {
-    margin-top: 6px;
-    font: 500 var(--text-title) / 20px var(--font-sans);
-    letter-spacing: -0.01em;
-  }
-  .rail-upsell p {
-    margin-top: 4px;
-  }
-  .rail-upsell .btn {
-    margin-top: 14px;
-  }
-  /* Without room for a third column, the details, Pro card and sponsors go under the code. */
   @media (max-width: 1080px) {
     .detail {
-      flex-wrap: wrap;
-    }
-    .detail-main {
-      flex-basis: 0;
+      grid-template-columns: minmax(0, 1fr);
     }
     .detail-rail {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       align-items: start;
-      width: 100%;
-      padding-top: 0;
-    }
-    .detail-rail > :global(*) {
-      margin-top: 0;
     }
   }
-  @media (max-width: 760px) {
-    .detail {
-      flex-direction: column;
-      gap: 24px;
-    }
-    .detail-side {
-      position: static;
-      width: 100%;
-      max-height: none;
-    }
-    .detail-side nav {
-      display: none;
-    }
-    .detail-main {
-      width: 100%;
-    }
-  }
-  @media (max-width: 640px) {
+  @media (max-width: 960px) {
     .detail-head {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 14px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      padding-bottom: 28px;
     }
     .detail-actions > * {
       flex: 1;
+    }
+    .preview-controls {
+      margin-left: 0;
+    }
+    .preview :global(#stage) {
+      height: 520px;
+      min-height: 0;
+      padding: 0 12px;
+      font-size: 16px;
+    }
+    .preview--block :global(#stage) {
+      height: auto;
+      padding: 0;
+    }
+    .detail {
+      padding-top: 48px;
+    }
+    .more {
+      padding-top: 88px;
     }
   }
 </style>

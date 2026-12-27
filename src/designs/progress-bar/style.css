@@ -1,0 +1,104 @@
+.dh-progress {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.875em;
+  width: 21.5em;
+  max-width: 100%;
+  padding: 0.625em 1.25em 1.125em 0.625em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-progress img {
+  width: 3.75em;
+  height: 3.75em;
+  border-radius: 1.125em;
+  object-fit: cover;
+}
+.dh-progress b {
+  display: block;
+  overflow: hidden;
+  font-size: 0.9375em;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-progress span {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font-size: 0.8125em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.dh-progress button {
+  display: grid;
+  place-items: center;
+  width: 2.75em;
+  height: 2.75em;
+  margin-right: -0.625em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: scale 150ms ease, opacity 200ms ease;
+}
+.dh-progress button:active {
+  scale: 0.92;
+}
+.dh-progress button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.dh-progress svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+/* The ticks are stripes. The same stripes lie on top at full strength, uncovered up to where it has got. */
+.dh-progress i {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 1.75em;
+  margin: 1.25em 0 0.625em 0.625em;
+  transition: color 300ms ease;
+}
+.dh-progress i::before,
+.dh-progress i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px);
+}
+.dh-progress i::before {
+  opacity: 0.16;
+}
+.dh-progress i::after {
+  clip-path: inset(0 calc((1 - var(--at, 0)) * 100%) 0 0);
+  transition: clip-path 240ms linear;
+}
+.dh-progress[data-done] i {
+  color: #17a34a;
+}
+.dh-progress[data-done] button {
+  opacity: 0;
+  pointer-events: none;
+}
+.dh-progress p {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0 0.625em;
+}
+.dh-progress output {
+  font-size: 0.8125em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}

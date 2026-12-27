@@ -1,0 +1,1 @@
+{ "name": "Dialog", "group": "Controls", "description": "It grows out of the button that asked for it, and goes back there when you have answered.", "script": { "name": "dialog", "on": ".dh-dialog" } }

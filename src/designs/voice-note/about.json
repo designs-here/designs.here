@@ -1,0 +1,1 @@
+{ "name": "Voice note", "group": "Status", "description": "The words light up as they are spoken. Drag the wave or press any word to jump there. Give it a sound file, and it follows that.", "script": { "name": "voiceNote", "on": ".dh-voice" } }

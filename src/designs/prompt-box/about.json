@@ -1,0 +1,1 @@
+{ "name": "Prompt box", "group": "Forms", "description": "Suggestions take turns while it waits. Add a photo and it takes a seat above the words; send, and the arrow becomes a way to stop.", "script": { "name": "promptBox", "on": ".dh-ask-box" } }

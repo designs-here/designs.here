@@ -1,0 +1,1 @@
+{ "name": "Slider", "group": "Controls", "description": "Thick enough to grab anywhere, with its name and value inside. The words change colour where the level crosses them.", "hasAccent": true, "script": { "name": "slider", "on": ".dh-slider" }, "small": true }

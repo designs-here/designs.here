@@ -1,0 +1,36 @@
+.dh-odometer {
+  margin: 0;
+  color: var(--dh-fg, #171717);
+  text-align: center;
+}
+.dh-odometer b {
+  display: inline-flex;
+  font-size: 3.5em;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.dh-odometer b > i {
+  overflow: hidden;
+  height: 1.1em;
+  margin: 0 -0.03em;
+  padding: 0 0.03em;
+  font-style: normal;
+  /* The digits fade as they go over the edge of the wheel. */
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.dh-odometer b > i > i {
+  display: block;
+  font-style: normal;
+  white-space: pre;
+}
+.dh-odometer span {
+  display: block;
+  margin-top: 0.35em;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font-size: 0.9375em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}

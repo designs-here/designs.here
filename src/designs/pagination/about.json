@@ -1,0 +1,1 @@
+{ "name": "Pagination", "group": "Controls", "description": "The page you are on is a pill that grows as the last one shrinks, so the row keeps its length. Arrow keys work too.", "script": { "name": "pagination", "on": ".dh-pages" }, "small": true }

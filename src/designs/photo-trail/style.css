@@ -1,0 +1,34 @@
+.dh-trail {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  width: 100%;
+  height: var(--dh-tall, 100svh); /* The whole screen, unless you set --dh-tall. */
+  background: var(--dh-bg, #f1f1f0);
+  color: var(--dh-fg, #171717);
+  touch-action: pan-y;
+}
+.dh-trail h1 {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 11cqmin;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  text-align: center;
+}
+.dh-trail img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 27cqmin;
+  height: 34cqmin;
+  margin: -17cqmin 0 0 -13.5cqmin;
+  border-radius: 3cqmin;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}

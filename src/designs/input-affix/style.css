@@ -1,0 +1,60 @@
+.dh-amount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 4em;
+  padding: 0 1.5em;
+  border-radius: 1.375em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  line-height: 4em;
+  letter-spacing: -0.005em;
+  cursor: text;
+  transition: box-shadow 150ms ease;
+}
+.dh-amount:focus-within {
+  box-shadow: inset 0 0 0 2px var(--dh-fg, #171717);
+}
+.dh-amount span {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font-weight: 500;
+}
+.dh-amount span:first-child {
+  margin-right: -0.15em;
+  font-size: 1.5em;
+}
+.dh-amount input {
+  width: calc(var(--letters, 3) * 1ch + 0.06em);
+  min-width: 1ch;
+  max-width: 9em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.dh-amount input::placeholder {
+  color: color-mix(in srgb, currentColor 36%, transparent);
+}
+.dh-amount[data-no] {
+  animation: dh-amount-no 320ms ease;
+}
+@keyframes dh-amount-no {
+  20%, 60% {
+    translate: -0.3em 0;
+  }
+  40%, 80% {
+    translate: 0.3em 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-amount[data-no] {
+    animation: none;
+  }
+}

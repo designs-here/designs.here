@@ -1,0 +1,22 @@
+.dh-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 2em;
+  padding: 0 0.7692em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dh-fg, #171717) 8%, transparent);
+  color: color-mix(in srgb, var(--dh-fg, #171717) 76%, var(--dh-raised, #fff));
+  font-size: 0.8125em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+/* One colour each: a little of it in the paper, and most of it in the ink. */
+.dh-badge[class*='--'] {
+  background: color-mix(in srgb, var(--tone) 18%, var(--dh-raised, #fff));
+  color: color-mix(in srgb, var(--tone) 62%, var(--dh-fg, #171717));
+}
+.dh-badge--green { --tone: #17a34a; }
+.dh-badge--amber { --tone: #f5a300; }
+.dh-badge--red { --tone: #e5484d; }
+.dh-badge--blue { --tone: #2563ff; }
