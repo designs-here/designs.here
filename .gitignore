@@ -44,6 +44,9 @@ public/emails/tile2.jpg
 public/emails/tile3.jpg
 public/emails/tile4.jpg
 
+# Pictures of Pro designs, for the browse page.
+public/tiles/pro/
+
 # Used only by a Pro design.
 public/blocks/sidebar-light.jpg
 public/blocks/stack-coast.jpg

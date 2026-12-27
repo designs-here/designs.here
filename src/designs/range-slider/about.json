@@ -1,0 +1,1 @@
+{ "name": "Range slider", "group": "Forms", "description": "The bars show how many there are at each price, so you can see what you would miss before you let go.", "hasAccent": true, "script": { "name": "rangeSlider", "on": ".dh-range" } }

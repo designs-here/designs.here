@@ -1,0 +1,148 @@
+.dh-mobile {
+  position: relative;
+  overflow: hidden;
+  width: 18em;
+  max-width: 100%;
+  height: 25em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: #fff;
+}
+.dh-mobile header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75em 0.75em 0.75em 1.25em;
+}
+.dh-mobile b {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dh-mobile button {
+  position: relative;
+  width: 2.75em;
+  height: 2.75em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: scale 150ms ease;
+}
+.dh-mobile button:active {
+  scale: 0.94;
+}
+.dh-mobile button:focus-visible,
+.dh-mobile a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.dh-mobile i {
+  position: absolute;
+  top: calc(50% - 0.05em);
+  left: calc(50% - 0.5em);
+  width: 1em;
+  height: 0.1em;
+  border-radius: 999px;
+  background: #171717;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dh-mobile i:first-child {
+  transform: translateY(-0.1875em);
+}
+.dh-mobile i:last-child {
+  transform: translateY(0.1875em);
+}
+.dh-mobile[data-open] i:first-child {
+  transform: rotate(45deg);
+}
+.dh-mobile[data-open] i:last-child {
+  transform: rotate(-45deg);
+}
+.dh-mobile nav {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 1.25em 1.25em;
+  background: #171717;
+  visibility: hidden;
+  clip-path: circle(1.375em at calc(100% - 2.125em) 2.125em);
+  transition: clip-path 420ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s 420ms;
+}
+.dh-mobile[data-open] nav {
+  visibility: visible;
+  clip-path: circle(34em at calc(100% - 2.125em) 2.125em);
+  transition: clip-path 640ms cubic-bezier(0.5, 0, 0.1, 1), visibility 0s;
+}
+.dh-mobile nav a {
+  overflow: hidden;
+  padding: 0.125em 0;
+  color: #fff;
+  font-size: 1.875em;
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+}
+.dh-mobile nav span {
+  display: block;
+  translate: 0 110%;
+  transition: translate 240ms ease;
+}
+.dh-mobile[data-open] nav span {
+  translate: 0 0;
+  transition: translate 640ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+.dh-mobile[data-open] nav a:nth-child(2) span { transition-delay: 230ms; }
+.dh-mobile[data-open] nav a:nth-child(3) span { transition-delay: 280ms; }
+.dh-mobile[data-open] nav a:nth-child(4) span { transition-delay: 330ms; }
+
+.dh-mobile main {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.dh-mobile main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(6 34 44 / 0.3), transparent 30%, transparent 50%, rgb(6 34 44 / 0.65));
+}
+.dh-mobile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dh-mobile p {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  max-width: 7em;
+  font-size: 1.875em;
+  inset: auto 0.6667em 0.6em;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+@media (hover: hover) {
+  .dh-mobile nav:hover a:not(:hover) {
+    color: rgb(255 255 255 / 0.5);
+  }
+}
+.dh-mobile nav a {
+  transition: color 150ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-mobile nav,
+  .dh-mobile nav span,
+  .dh-mobile i {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,70 @@
+@property --dh-dots {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: -60%;
+}
+.dh-dither-button {
+  --ink: var(--dh-accent, var(--dh-fg, #171717));
+  --paper: var(--dh-on-accent, var(--dh-raised, #fff));
+  position: relative;
+  overflow: hidden;
+  height: 3.1429em;
+  padding: 0 1.5714em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: --dh-dots 620ms cubic-bezier(0.4, 0, 0.2, 1), scale 150ms ease;
+}
+/* A soft edge multiplied by a sheet of dots, then pushed to pure black and white: that is what makes
+   each dot grow as the edge goes by. The result is only used as a mask, so any colour works. */
+.dh-dither-button::before,
+.dh-dither-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.dh-dither-button::before {
+  background: var(--ink);
+  -webkit-mask: radial-gradient(circle at center, #000 1.5px, transparent 1.9px) 0 50% / 4px 4px, linear-gradient(90deg, #000 var(--dh-dots), transparent calc(var(--dh-dots) + 55%));
+  mask: radial-gradient(circle at center, #000 1.5px, transparent 1.9px) 0 50% / 4px 4px, linear-gradient(90deg, #000 var(--dh-dots), transparent calc(var(--dh-dots) + 55%));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.dh-dither-button::after {
+  background: var(--ink);
+  -webkit-mask: linear-gradient(90deg, #000 calc(var(--dh-dots) - 25%), transparent calc(var(--dh-dots) + 20%));
+  mask: linear-gradient(90deg, #000 calc(var(--dh-dots) - 25%), transparent calc(var(--dh-dots) + 20%));
+}
+.dh-dither-button span {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(90deg, var(--paper) calc(var(--dh-dots) + 5%), currentColor calc(var(--dh-dots) + 20%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dh-dither-button:active {
+  scale: 0.97;
+}
+.dh-dither-button:focus-visible {
+  --dh-dots: 130%;
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .dh-dither-button:hover {
+    --dh-dots: 130%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-dither-button {
+    transition: none;
+  }
+}

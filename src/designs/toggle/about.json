@@ -1,0 +1,1 @@
+{ "name": "Toggle", "group": "Controls", "description": "The knob stretches as you press, then slides across. A real checkbox underneath, no JavaScript.", "hasAccent": true, "small": true }

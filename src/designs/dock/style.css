@@ -1,0 +1,71 @@
+.dh-dock {
+  --size: 3em;
+  box-sizing: content-box;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.375em;
+  height: var(--size);
+  padding: 0.4375em;
+  border-radius: 1.3125em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+}
+.dh-dock button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  width: calc(var(--size) * (1 + var(--near, 0) * 0.42));
+  height: calc(var(--size) * (1 + var(--near, 0) * 0.42));
+  padding: 0;
+  border: 0;
+  border-radius: calc(0.875em * (1 + var(--near, 0) * 0.42));
+  background: color-mix(in srgb, var(--dh-raised, #fff), var(--dh-fg, #171717) 7%);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* While the pointer is over it, it keeps right up with it. */
+.dh-dock[data-near] button {
+  transition-duration: 90ms;
+}
+.dh-dock svg {
+  width: 50%;
+  height: 50%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dh-dock img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dh-dock button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.dh-dock [data-hop] {
+  animation: dh-dock-hop 560ms cubic-bezier(0.3, 0, 0.4, 1);
+}
+@keyframes dh-dock-hop {
+  35% {
+    translate: 0 -0.75em;
+  }
+  70% {
+    translate: 0 0;
+  }
+  84% {
+    translate: 0 -0.1875em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-dock button {
+    width: var(--size);
+    height: var(--size);
+    animation: none !important;
+  }
+}

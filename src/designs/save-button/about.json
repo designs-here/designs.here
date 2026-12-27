@@ -1,0 +1,1 @@
+{ "name": "Save button", "group": "Actions", "description": "It narrows around each word as it goes from saving to saved, so the button itself tells you how it went.", "hasAccent": true, "script": { "name": "saveButton", "on": ".dh-save" }, "small": true }

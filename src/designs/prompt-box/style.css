@@ -1,0 +1,178 @@
+.dh-ask-box {
+  box-sizing: border-box;
+  width: 23em;
+  max-width: 100%;
+  padding: 1.125em 0.625em 0.625em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-ask-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375em;
+  padding: 0 0.625em;
+}
+.dh-ask-photos button {
+  position: relative;
+  width: 4em;
+  height: 4em;
+  margin-bottom: 0.75em;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.875em;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  font: inherit;
+  cursor: pointer;
+  animation: dh-ask-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dh-ask-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The cross that takes a photo off again. */
+.dh-ask-photos button::after {
+  content: '';
+  position: absolute;
+  top: 0.25em;
+  right: 0.25em;
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  background: linear-gradient(#fff 0 0) 50% / 0.55em 1.5px no-repeat, linear-gradient(#fff 0 0) 50% / 1.5px 0.55em no-repeat, rgb(0 0 0 / 0.6);
+  rotate: 45deg;
+}
+.dh-ask-words {
+  position: relative;
+  padding: 0 0.625em;
+}
+.dh-ask-words textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 1.5em;
+  max-height: 9em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: inherit;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+}
+.dh-ask-words span {
+  position: absolute;
+  inset: 0 0.625em auto;
+  overflow: hidden;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+  font-weight: 500;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dh-ask-box[data-full] .dh-ask-words span {
+  visibility: hidden;
+}
+.dh-ask-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.25em;
+}
+.dh-ask-bar label,
+.dh-ask-bar button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75em;
+  height: 2.75em;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, scale 150ms ease;
+}
+.dh-ask-bar label {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.dh-ask-bar button {
+  background: var(--dh-fg, #171717);
+  color: var(--dh-raised, #fff);
+}
+.dh-ask-bar button:disabled {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: color-mix(in srgb, var(--dh-fg, #171717) 40%, transparent);
+  cursor: default;
+}
+.dh-ask-bar label:active,
+.dh-ask-bar button:active:not(:disabled) {
+  scale: 0.92;
+}
+.dh-ask-bar label:focus-within:has(:focus-visible),
+.dh-ask-bar button:focus-visible,
+.dh-ask-photos button:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+.dh-ask-bar input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+.dh-ask-bar svg,
+.dh-ask-bar i {
+  grid-area: 1 / 1;
+  transition: scale 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+.dh-ask-bar svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dh-ask-bar i {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 0.2em;
+  background: currentColor;
+  opacity: 0;
+  scale: 0.4;
+}
+.dh-ask-box[data-busy] button svg {
+  opacity: 0;
+  scale: 0.4;
+}
+.dh-ask-box[data-busy] button i {
+  opacity: 1;
+  scale: 1;
+}
+@keyframes dh-ask-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-ask-photos button {
+    animation: none;
+  }
+  .dh-ask-bar svg,
+  .dh-ask-bar i {
+    transition: none;
+  }
+}

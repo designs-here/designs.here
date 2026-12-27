@@ -1,0 +1,1 @@
+{ "name": "Segmented control", "group": "Controls", "description": "Each word changes colour exactly where the pill crosses it, not all at once. No JavaScript.", "hasAccent": true, "small": true }

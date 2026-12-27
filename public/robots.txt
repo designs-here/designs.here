@@ -4,5 +4,6 @@ Disallow: /account/
 Disallow: /login/
 Disallow: /welcome/
 Disallow: /og/
+Disallow: /live/
 
 Sitemap: https://designs.here/sitemap.xml

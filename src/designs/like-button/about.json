@@ -1,0 +1,1 @@
+{ "name": "Like button", "group": "Actions", "description": "The heart fills with a small kick, a ring leaves it, and the count rolls over to the next number.", "script": { "name": "likeButton", "on": ".dh-like" }, "small": true }

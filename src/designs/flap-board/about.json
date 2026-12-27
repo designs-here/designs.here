@@ -1,0 +1,1 @@
+{ "name": "Flap board", "group": "Effects", "description": "A departures board that works like the real thing: every letter flips through the ones between, and the row settles from left to right.", "again": 6000, "script": { "name": "flapBoard", "on": ".dh-flaps" } }

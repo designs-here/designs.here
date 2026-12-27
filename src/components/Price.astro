@@ -1,0 +1,74 @@
+---
+// What Pro costs and what it comes with. Members don't see it.
+import { designs } from '../data/designs';
+import { site } from '../data/site';
+
+const pro = designs.filter((design) => design.pro).length;
+---
+
+<section class="price" data-tone="mint" aria-labelledby="price-title">
+  <div>
+    <h2 id="price-title">{site.proPrice}, once.</h2>
+    <p>Free designs are free, with no account. Pro is one payment and nothing to renew. It goes up to {site.proFullPrice} when pre‑purchase ends.</p>
+    <a class="btn btn--ink btn--lg" href={site.proUrl}>Get Pro</a>
+  </div>
+  <ul>
+    <li><span data-count="pro">{pro}</span> Pro designs, in React and HTML</li>
+    <li>A licence key for the MCP</li>
+    <li>A design skill for your agent</li>
+    <li>Everything we ship next</li>
+  </ul>
+</section>
+
+<style>
+  .price {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 12px;
+    margin-top: 120px;
+    padding: 48px;
+    border-radius: 28px;
+  }
+  :global(:root[data-member]) .price {
+    display: none;
+  }
+  h2 {
+    font: 500 clamp(40px, 4.6vw, 68px) / 1.02 var(--font-sans);
+    letter-spacing: -0.045em;
+  }
+  p {
+    max-width: 420px;
+    margin: 18px 0 28px;
+    color: var(--color-ink-2);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+  ul {
+    align-self: end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 14px 0;
+    border-top: 1px solid var(--color-line);
+    font-size: 17px;
+    line-height: 24px;
+    letter-spacing: -0.02em;
+  }
+  li:first-child {
+    border-top: 0;
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  @media (max-width: 960px) {
+    .price {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 88px;
+      padding: 28px 24px;
+    }
+  }
+</style>

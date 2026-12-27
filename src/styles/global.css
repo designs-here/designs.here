@@ -1,74 +1,49 @@
-/* designs.here: site styles. Small type, white ground, one blue. */
+/* designs.here: site styles. A white page, one weight of type and round corners. Colour is
+   flat and sits behind the designs (the tones below), which keep their own look. */
 
 :root {
   color-scheme: light;
-  /* How much taller the home page's blue scene is than its 700px, on windows wider than 1280px. */
-  --scene-grow: calc(clamp(700px, 54.6875vw, 900px) - 700px);
-  --closing-grow: calc(clamp(520px, 40.625vw, 780px) - 520px);
   --color-ground: #ffffff;
-  --color-surface: #f7f7f6;
-  --color-well: #ededeb;
-  --color-line: #e3e3e0;
+  --color-surface: #fafaf8;
+  --color-well: #f3f3f0;
   --color-raised: #ffffff;
-  --color-edge: #d6d6d2;
-  --color-ink: #171717;
-  --color-ink-2: #5c5c5c;
-  --color-ink-3: #8a8a8a;
+  --color-line: #e8e8e4;
+  --color-edge: #d6d6d1;
+  --color-ink: #161614;
+  --color-ink-2: #595955;
+  --color-ink-3: #72726d;
   --color-accent: #2563ff;
   --color-accent-deep: #1647d6;
-  --color-accent-tint: #e6edff;
-  --color-accent-ink: #1d4ed8;
+  --color-accent-tint: #e4ecff;
+  --color-accent-ink: #1d4fd8;
   --color-on-accent: #ffffff;
-  --color-green-tint: #e2f4e6;
-  --color-green-ink: #1c7a3a;
+  --color-green-tint: #dcf5e2;
+  --color-green-ink: #17693a;
+  /* The text on a button filled with ink, and that button under the pointer and pressed. */
+  --color-on-ink: #ffffff;
+  --color-ink-lit: #34342f;
+  --color-ink-pressed: #000000;
+  /* What is lit or needs a look: a note, a marker, a caret. */
+  --color-lamp: #1d4fd8;
 
   --font-sans: 'Geist Variable', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
-  --text-meta: 11px;
-  --text-body: 12px;
-  --text-title: 14px;
-  --text-section: 16px;
+  --text-meta: 12px;
+  --text-body: 14px;
+  --text-lead: 17px;
+  --text-title: 16px;
+  --text-section: 36px;
 
-  --radius-control: 7px;
-  --radius-card: 10px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-panel: 32px;
 
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --gutter: 48px;
+  --gutter: 24px;
+  /* The page column: --wide is its full width, gutters included. */
+  --wide: 1520px;
 }
-
-/* Dark mode: the same roles, darker values. Set by the toggle in the footer. */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --color-ground: #131313;
-  --color-surface: #1c1c1c;
-  --color-well: #0c0c0c;
-  --color-line: #2a2a2a;
-  --color-raised: #272727;
-  --color-edge: #3a3a3a;
-  --color-ink: #f4f4f4;
-  --color-ink-2: #a3a3a3;
-  --color-ink-3: #737373;
-  --color-accent-tint: #1a2547;
-  --color-accent-ink: #9db4ff;
-  --color-green-tint: #17301f;
-  --color-green-ink: #74dc90;
-}
-/* On dark, raised things get a solid hairline and a black drop instead of a grey ring. */
-:root[data-theme='dark'] :is(.btn:not(.btn--accent, .btn--ink), .pill, .badge:not(.badge--out)) {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.5);
-}
-:root[data-theme='dark'] .notch {
-  --notch-fill: #2a2a2a;
-}
-:root[data-theme='dark'] .notch-results {
-  box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 16px -6px rgb(0 0 0 / 0.6);
-}
-/* Code colours: each token carries a light and a dark colour. */
-:root[data-theme='dark'] .astro-code span {
-  color: var(--shiki-dark) !important;
-}
-
 *,
 *::before,
 *::after {
@@ -109,9 +84,9 @@ input {
 
 .wrap {
   position: relative;
-  max-width: 1280px;
+  max-width: var(--wide);
   margin: 0 auto;
-  padding: 16px var(--gutter) 0;
+  padding: 12px var(--gutter) 0;
 }
 
 .mono {
@@ -124,99 +99,159 @@ input {
   color: var(--color-ink-3);
 }
 
-/* ---- Buttons ---- */
+/* ---- Buttons ----
+   Flat and round. Black is the one thing to do next; the rest are outlined. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 11px;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-raised);
+  border-radius: 999px;
+  background: transparent;
   color: var(--color-ink);
-  font: 500 var(--text-body) / 18px var(--font-sans);
+  font: 500 14px/20px var(--font-sans);
   letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 0 0 1px rgb(23 23 23 / 0.08), 0 1px 2px 0 rgb(23 23 23 / 0.12);
-  transition: transform 150ms var(--ease);
-}
-.btn:active {
-  transform: scale(0.97);
+  box-shadow: inset 0 0 0 1px var(--color-edge);
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
 }
 .btn svg,
 .btn img {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
   margin-left: -2px;
 }
-.btn--accent {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 84%, #fff) 0%, var(--color-accent) 100%);
-  color: var(--color-on-accent);
-  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.3), 0 0 0 1px var(--color-accent-deep),
-    0 1px 2px 0 color-mix(in srgb, var(--color-accent-deep) 45%, transparent),
-    0 4px 8px -3px color-mix(in srgb, var(--color-accent-deep) 40%, transparent);
-}
+.btn--accent,
 .btn--ink {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 86%, #fff) 0%, var(--color-ink) 100%);
-  color: var(--color-ground);
-  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.14), 0 0 0 1px var(--color-ink), 0 1px 2px 0 rgb(23 23 23 / 0.4),
-    0 6px 12px -4px rgb(23 23 23 / 0.45);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--color-well);
+  }
+  .btn--accent:hover,
+  .btn--ink:hover {
+    background: var(--color-ink-lit);
+  }
+}
+.btn:active {
+  background: var(--color-line);
+}
+.btn--accent:active,
+.btn--ink:active {
+  background: var(--color-ink-pressed);
 }
 .btn--lg {
-  height: 32px;
-  padding: 0 13px;
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
 }
 .btn[hidden] {
   display: none;
 }
 .btn--block {
   width: 100%;
-  height: 34px;
+  height: 40px;
+}
+
+/* ---- Tones ----
+   Flat colours for a design to sit on. Text on one is the page's ink. */
+[data-tone] {
+  --color-ink-2: rgb(22 22 20 / 0.74);
+  --color-ink-3: rgb(22 22 20 / 0.74);
+  --color-line: rgb(22 22 20 / 0.12);
+  --color-edge: rgb(22 22 20 / 0.24);
+  background: var(--tone);
+}
+[data-tone='stone'] {
+  --tone: #f3f3f0;
+}
+[data-tone='sky'] {
+  --tone: #b5daff;
+}
+[data-tone='sun'] {
+  --tone: #ffdb5c;
+}
+[data-tone='coral'] {
+  --tone: #ffa389;
+}
+[data-tone='mint'] {
+  --tone: #ace6c0;
+}
+[data-tone='lilac'] {
+  --tone: #cfc0ff;
+}
+[data-tone='pink'] {
+  --tone: #ffc4de;
 }
 
 /* ---- Small parts ---- */
 .badge {
   display: inline-flex;
   align-items: center;
-  height: 18px;
+  height: 20px;
   padding: 0 7px;
-  border-radius: 999px;
-  background: var(--color-raised);
+  background: var(--color-well);
   color: var(--color-ink-2);
   font: 500 var(--text-meta) / 14px var(--font-sans);
   white-space: nowrap;
-  box-shadow: 0 0 0 1px rgb(23 23 23 / 0.08), 0 1px 2px 0 rgb(23 23 23 / 0.1);
+  box-shadow: none;
+  border-radius: 999px;
 }
 .badge--out {
   background: var(--color-green-tint);
   color: var(--color-green-ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-green-ink) 14%, transparent);
+  box-shadow: none;
+}
+
+/* A field: a soft grey well, darker while it is being written in. */
+.field {
+  width: 100%;
+  height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-well);
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  outline: none;
+  appearance: none;
+  transition: background-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.field::placeholder {
+  color: var(--color-ink-3);
+}
+.field:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
 }
 
 .panel {
   border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: 0 0 0 0.5px var(--color-line);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .seg {
   display: inline-flex;
   padding: 3px;
-  border-radius: 9px;
   background: var(--color-well);
+  border-radius: 999px;
 }
 .seg button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 24px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 13px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: transparent;
   color: var(--color-ink-2);
   white-space: nowrap;
@@ -226,7 +261,7 @@ input {
 .seg button[aria-selected='true'] {
   background: var(--color-raised);
   color: var(--color-ink);
-  box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.12);
+  box-shadow: 0 0 0 1px rgb(22 22 20 / 0.08), 0 1px 2px rgb(22 22 20 / 0.1);
 }
 .seg img {
   width: 13px;
@@ -238,17 +273,17 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 10px;
+  height: 34px;
+  padding: 0 13px;
   border: 0;
-  border-radius: 999px;
-  background: var(--color-raised);
+  background: transparent;
   cursor: pointer;
-  box-shadow: 0 0 0 1px rgb(23 23 23 / 0.08), 0 1px 2px rgb(23 23 23 / 0.12);
-  transition: transform 150ms var(--ease);
+  box-shadow: inset 0 0 0 1px var(--color-edge);
+  transition: background-color 150ms var(--ease);
+  border-radius: 999px;
 }
 .pill:active {
-  transform: scale(0.96);
+  background: var(--color-line);
 }
 
 .specs > div {
@@ -269,38 +304,180 @@ input {
   display: flex;
   align-items: flex-end;
   gap: 24px;
-  padding: 0 4px 24px;
+  padding: 0 0 28px;
 }
 .section-head h2 {
-  font: 500 var(--text-section) / 24px var(--font-sans);
-  letter-spacing: -0.02em;
+  font: 500 var(--text-section) / 44px var(--font-sans);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 .section-head p {
-  margin-top: 4px;
+  max-width: 560px;
+  margin-top: 12px;
   color: var(--color-ink-2);
+  font-size: 16px;
+  line-height: 24px;
+  text-wrap: pretty;
 }
 .section-head > div {
   flex: 1;
 }
 
 .page-title {
-  font: 500 22px/28px var(--font-sans);
+  font: 500 56px/58px var(--font-sans);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+/* Counts, in the pixel numerals. */
+.count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* ---- Inside pages ----
+   A large heading, then rows: what it is on the left, the thing itself on the right.
+   Lists are lines with air between them, never boxes. */
+.head {
+  padding: 56px 0 88px;
+}
+.head h1 {
+  max-width: 14em;
+}
+.head p {
+  max-width: 560px;
+  margin-top: 20px;
+  color: var(--color-ink-2);
+  font-size: var(--text-lead);
+  line-height: 26px;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 32px;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 10fr);
+  gap: 32px 40px;
+  padding-top: 140px;
+}
+.row--first {
+  padding-top: 0;
+}
+.row-title {
+  font: 500 28px/34px var(--font-sans);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.row-title + p {
+  max-width: 340px;
+  margin-top: 10px;
+  color: var(--color-ink-2);
+  font-size: 15px;
+  line-height: 23px;
+  text-wrap: pretty;
+}
+.row > header a:not(.btn),
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-ink-3);
+  text-underline-offset: 4px;
+}
+.lines {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+.lines > li {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: 6px 40px;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid var(--color-line);
+}
+.lines h3 {
+  font: 500 20px/28px var(--font-sans);
   letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.lines p {
+  padding-top: 3px;
+  color: var(--color-ink-2);
+  font-size: 15px;
+  line-height: 24px;
+  text-wrap: pretty;
+}
+/* A vertical list to choose from. The chosen one is simply the darkest. */
+.index {
+  display: grid;
+  justify-items: start;
+}
+.index button {
+  position: relative;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-3);
+  font: 500 26px/34px var(--font-sans);
+  letter-spacing: -0.035em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 120ms var(--ease);
+}
+.index button[aria-selected='true'] {
+  color: var(--color-ink);
+}
+@media (hover: hover) {
+  .index button:hover {
+    color: var(--color-ink);
+  }
+}
+/* Code to copy, on the page itself. */
+.code {
+  margin: 0;
+  padding: 20px;
+  overflow-x: auto;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  font: 400 14px/24px var(--font-mono);
+  border-radius: 16px;
+}
+.code code {
+  font: inherit;
+}
+/* Links to neighbouring pages, as one running line. */
+.also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  color: var(--color-ink-2);
+  font-size: 20px;
+  line-height: 34px;
+  letter-spacing: -0.03em;
+}
+@media (hover: hover) {
+  .also a:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* ---- Design tiles and stages ---- */
 .tile-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 32px 24px;
-}
-.tile-grid--3 {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 16px;
 }
 .tile {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   /* Let a tile be narrower than a wide block inside it. */
   min-width: 0;
 }
@@ -309,12 +486,13 @@ input {
 }
 .tile-meta {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
   padding: 0 4px;
 }
 .tile-meta a {
+  font-size: 14px;
   letter-spacing: -0.01em;
 }
 .tile-meta a::after {
@@ -327,12 +505,10 @@ input {
 }
 .tag-pro {
   display: inline-block;
-  margin-left: 6px;
-  padding: 0 5px;
-  border-radius: 4px;
-  background: var(--color-accent-tint);
+  margin-left: 8px;
+  padding: 0;
   color: var(--color-accent-ink);
-  font: 500 10px/16px var(--font-sans);
+  font: 500 12px/18px var(--font-sans);
   letter-spacing: 0;
   vertical-align: 1px;
 }
@@ -361,13 +537,12 @@ input {
   background: var(--dh-bg);
   color: var(--dh-fg);
   font: 500 13px/1.4 var(--font-sans);
-  box-shadow: 0 0 0 0.5px var(--color-line);
   transition: background-color 200ms var(--ease);
 }
 /* A stage follows the site's theme until its own Light / Dark switch is used. */
 .stage[data-theme='dark'],
 :root[data-theme='dark'] .stage[data-theme='auto'] {
-  --dh-bg: #161616;
+  --dh-bg: #111110;
   --dh-fg: #f4f4f4;
   --dh-muted: #a3a3a3;
   --dh-faint: #737373;
@@ -401,6 +576,8 @@ input {
 }
 /* Blocks: a full-width section, drawn at page width and scaled to fit. */
 .stage--block {
+  /* How tall an opening is here. On a page of its own it is as tall as the screen. */
+  --dh-tall: 800px;
   display: block;
   overflow: hidden;
 }
@@ -415,8 +592,93 @@ input {
   padding: 48px 24px;
   font-size: 16px;
 }
+/* In a tile there is room for each piece at its real size, on a ground a little darker than the page. The
+   short ones share rows of shorter tiles; in a row of mixed sizes, the shorter ones stretch. */
+.tile .stage {
+  --dh-bg: #f1f1f0;
+  flex: 1 0 auto;
+  min-height: 480px;
+  padding: 0 20px;
+  overflow: hidden;
+  /* The round corners are drawn on the ground and on the pictures, not cut out of everything inside. A round
+     cut over a live piece is made again on every frame, and a page of them stutters as it scrolls. */
+  border-radius: 0;
+  background: none;
+  aspect-ratio: auto;
+  font-size: 16px;
+  /* Tiles off the screen aren't drawn at all. Until one is, it is as tall as its min-height. */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 0px;
+}
+.tile .stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 28px;
+  background: var(--dh-bg);
+}
+.tile .stage--picture > *,
+.tile .stage--block > * {
+  border-radius: 28px;
+}
+.tile[data-small] .stage {
+  min-height: 300px;
+  font-size: 18px;
+}
+.tile .stage:is(.stage--block, .stage--picture) {
+  height: 480px;
+  padding: 0;
+  font-size: 13px;
+}
+.tile:is([data-group='Blocks'], [data-group='Backgrounds'], [data-group='Actions']) .stage:is(.stage--block, .stage--picture) {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 10;
+}
+.tile[data-group='Emails'] .stage:is(.stage--block, .stage--picture) {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+}
+@media (max-width: 520px) {
+  .tile .stage {
+    min-height: 440px;
+    padding: 0 12px;
+  }
+  .tile[data-small] .stage {
+    min-height: 260px;
+    font-size: 16px;
+  }
+}
 .tile .stage--block > * {
   pointer-events: none !important;
+}
+/* A picture of a full-page design, and over it the design itself while it plays. */
+.stage--picture {
+  overflow: hidden;
+}
+.stage--picture > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none !important;
+}
+.stage--picture img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.stage--picture[data-live] img {
+  object-position: 50%;
+}
+.stage--picture iframe {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.stage--picture iframe[data-on] {
+  opacity: 1;
 }
 /* In a tile the Card ring is shown without its bent edges. They are built from some 150
    blurred slices, which Firefox is slow to draw, and at this size they barely show. */
@@ -434,76 +696,36 @@ input {
   pointer-events: auto;
 }
 
-/* ---- Progressive blur along the bottom of the window ----
-   Five stacked layers, each blurring more than the one before and each showing
-   only a lower band, so the blur builds up smoothly towards the edge. */
-.edge-blur {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 8;
-  height: 120px;
-  pointer-events: none;
-  transition: opacity 200ms var(--ease);
-}
-.edge-blur--off {
-  opacity: 0;
-}
-.edge-blur i {
-  position: absolute;
-  inset: 0;
-}
-.edge-blur i:nth-child(1) {
-  -webkit-backdrop-filter: blur(0.5px);
-  backdrop-filter: blur(0.5px);
-  -webkit-mask-image: linear-gradient(transparent 0%, #000 25%);
-  mask-image: linear-gradient(transparent 0%, #000 25%);
-}
-.edge-blur i:nth-child(2) {
-  -webkit-backdrop-filter: blur(1px);
-  backdrop-filter: blur(1px);
-  -webkit-mask-image: linear-gradient(transparent 20%, #000 45%);
-  mask-image: linear-gradient(transparent 20%, #000 45%);
-}
-.edge-blur i:nth-child(3) {
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  -webkit-mask-image: linear-gradient(transparent 40%, #000 65%);
-  mask-image: linear-gradient(transparent 40%, #000 65%);
-}
-.edge-blur i:nth-child(4) {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  -webkit-mask-image: linear-gradient(transparent 60%, #000 82%);
-  mask-image: linear-gradient(transparent 60%, #000 82%);
-}
-.edge-blur i:nth-child(5) {
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(transparent 78%, #000 100%);
-  mask-image: linear-gradient(transparent 78%, #000 100%);
+/* A finger needs more room than a pointer. */
+@media (pointer: coarse) {
+  .btn,
+  .seg button,
+  .pill {
+    height: 44px;
+  }
 }
 
-/* ---- The notch: a tab attached to the bottom edge of the screen ---- */
+/* ---- The notch: a pill floating at the foot of the screen ---- */
 .notch {
-  --notch-fill: #1c1c1c;
-  --notch-flare: 12px;
+  --notch-fill: var(--color-raised);
   position: fixed;
   left: 50%;
-  bottom: 0;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 10;
   display: flex;
   align-items: center;
   gap: 2px;
-  height: calc(40px + env(safe-area-inset-bottom, 0px));
-  padding: 0 8px env(safe-area-inset-bottom, 0px);
-  border-radius: 14px 14px 0 0;
+  height: 40px;
+  padding: 0 8px;
   background: var(--notch-fill);
-  color: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-edge);
   transform: translateX(-50%);
   white-space: nowrap;
   /* A long, soft settle, like a sheet coming to rest. */
   transition: width 440ms cubic-bezier(0.32, 0.72, 0, 1);
   will-change: width;
+  border-radius: 999px;
 }
 /* The tab's two faces (buttons, search field) blur in and out past each other. */
 @keyframes notch-in {
@@ -556,7 +778,7 @@ input {
   width: 100%;
   min-width: 0;
   padding: 0 0 0 6px;
-  color: rgb(255 255 255 / 0.6);
+  color: var(--color-ink-2);
 }
 .notch-field input {
   flex: 1;
@@ -564,20 +786,20 @@ input {
   height: 28px;
   border: 0;
   background: transparent;
-  color: #fff;
+  color: var(--color-ink);
   outline: none;
 }
 .notch-field input::placeholder {
-  color: rgb(255 255 255 / 0.5);
+  color: var(--color-ink-3);
 }
 .notch-close {
   display: flex;
   padding: 4px;
   border: 0;
-  border-radius: 8px;
   background: transparent;
-  color: #fff;
+  color: var(--color-ink);
   cursor: pointer;
+  border-radius: 999px;
 }
 .notch .notch-close kbd {
   width: auto;
@@ -589,9 +811,7 @@ input {
   position: fixed;
   inset: 0;
   z-index: 9;
-  background: rgb(0 0 0 / 0.2);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  background: rgb(255 255 255 / 0.72);
   opacity: 0;
   transition: opacity 220ms ease-out;
 }
@@ -602,7 +822,7 @@ input {
 .notch-results {
   position: fixed;
   left: 50%;
-  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -610,12 +830,8 @@ input {
   max-height: min(360px, calc(100dvh - 120px));
   padding: 6px;
   overflow-y: auto;
-  border-radius: 12px;
   background: var(--color-raised);
-  box-shadow:
-    0 0 0 1px rgb(23 23 23 / 0.08),
-    0 1px 2px rgb(23 23 23 / 0.12),
-    0 8px 16px -6px rgb(23 23 23 / 0.2);
+  box-shadow: 0 0 0 1px var(--color-edge);
   /* Closed: sunk towards the tab, blurred. It leaves quickly and arrives slowly. */
   opacity: 0;
   filter: blur(10px);
@@ -626,6 +842,7 @@ input {
     filter 200ms ease-out,
     transform 200ms ease-out;
   will-change: transform, opacity, filter;
+  border-radius: 20px;
 }
 .notch-results[data-open] {
   opacity: 1;
@@ -659,11 +876,11 @@ input {
   gap: 16px;
   min-height: 34px;
   padding: 0 10px;
-  border-radius: 7px;
   letter-spacing: -0.01em;
+  border-radius: 12px;
 }
 .notch-results a[aria-selected='true'] {
-  background: var(--color-well);
+  background: var(--color-line);
 }
 .notch-results-group {
   font-size: var(--text-meta);
@@ -674,24 +891,6 @@ input {
   color: var(--color-ink-2);
   text-align: center;
 }
-/* The curved feet that join the tab to the screen edge. */
-.notch::before,
-.notch::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  width: var(--notch-flare);
-  height: var(--notch-flare);
-  pointer-events: none;
-}
-.notch::before {
-  right: 100%;
-  background: radial-gradient(circle at 0 0, transparent calc(var(--notch-flare) - 0.5px), var(--notch-fill) var(--notch-flare));
-}
-.notch::after {
-  left: 100%;
-  background: radial-gradient(circle at 100% 0, transparent calc(var(--notch-flare) - 0.5px), var(--notch-fill) var(--notch-flare));
-}
 .notch-btn,
 .notch-action {
   display: flex;
@@ -699,7 +898,7 @@ input {
   justify-content: center;
   height: 28px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -741,19 +940,16 @@ input {
   gap: 2px;
   min-width: 132px;
   padding: 5px;
-  border-radius: 10px;
   background: var(--color-raised);
   color: var(--color-ink);
-  box-shadow:
-    0 0 0 1px rgb(23 23 23 / 0.08),
-    0 1px 2px rgb(23 23 23 / 0.12),
-    0 4px 8px -4px rgb(23 23 23 / 0.2);
+  box-shadow: 0 0 0 1px var(--color-edge);
   opacity: 0;
   transform: scale(0.97);
   transform-origin: 20px 100%;
   transition:
     opacity 120ms var(--ease),
     transform 120ms var(--ease);
+  border-radius: 16px;
 }
 .notch-menu[data-open] {
   opacity: 1;
@@ -769,11 +965,11 @@ input {
   height: 30px;
   padding: 0 8px;
   border: 0;
-  border-radius: 6px;
   background: transparent;
   color: var(--color-ink-2);
   text-align: left;
   cursor: pointer;
+  border-radius: 10px;
 }
 .notch-menu button[aria-checked='true'] {
   background: var(--color-well);
@@ -800,24 +996,24 @@ input {
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.16);
-  font: 500 11px/1 var(--font-sans);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  color: var(--color-ink-2);
+  font: 400 12px/1 var(--font-mono);
+  box-shadow: inset 0 0 0 1px var(--color-edge);
+  border-radius: 7px;
 }
 .notch-rule {
   width: 1px;
   height: 16px;
   margin: 0 6px;
-  background: rgb(255 255 255 / 0.18);
+  background: var(--color-line);
 }
 .notch :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--color-ink);
 }
 @media (hover: hover) {
   .notch-btn:hover,
   .notch-action:hover {
-    background: rgb(255 255 255 / 0.12);
+    background: var(--color-well);
   }
 }
 @media (pointer: coarse) {
@@ -862,34 +1058,17 @@ input {
 }
 
 /* ---- Moving between pages ----
-   The old page blurs and fades away as the new one rises into place. The top
-   bar and the notch are named, so they stay put instead of fading with the page.
-   The switch that turns this on is in the Base layout's <head>. */
+   A short crossfade. The top bar and the notch are named, so they stay put instead of
+   fading with the page. The switch that turns this on is in the Base layout's <head>. */
 .nav {
   view-transition-name: site-nav;
 }
 .notch {
   view-transition-name: notch;
 }
-@keyframes page-out {
-  to {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(-6px);
-  }
-}
-@keyframes page-in {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(10px);
-  }
-}
-::view-transition-old(root) {
-  animation: page-out 160ms ease-out both;
-}
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: page-in 320ms cubic-bezier(0.32, 0.72, 0, 1) 60ms both;
+  animation-duration: 140ms;
 }
 ::view-transition-group(site-nav),
 ::view-transition-group(notch) {
@@ -901,15 +1080,44 @@ input {
 @media (max-width: 960px) {
   :root {
     --gutter: 20px;
+    --text-section: 30px;
   }
-  .tile-grid,
-  .tile-grid--3 {
+  .tile-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .head {
+    padding: 32px 0 56px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 96px;
+  }
+  .row--first {
+    padding-top: 0;
+  }
+  .lines > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .index {
+    display: flex;
+    gap: 20px;
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 0 var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .index button {
+    flex: none;
+    min-height: 44px;
+    font-size: 20px;
   }
 }
 @media (max-width: 520px) {
-  .tile-grid,
-  .tile-grid--3 {
+  .page-title {
+    font-size: 40px;
+    line-height: 42px;
+  }
+  .tile-grid {
     grid-template-columns: 1fr;
   }
   .section-head {

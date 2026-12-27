@@ -25,7 +25,7 @@ The first time you open a pull request, a bot asks you to sign our [Contributor 
 
 ## Adding or changing a design
 
-Designs live in `src/data/designs.ts`. Each one is real, working code: what the preview shows is exactly what people copy. The notes at the top of that file explain the conventions. The short version:
+Pieces and effects live in `src/designs/`, a folder each; `src/data/folders.ts` says what goes in one. Blocks and emails live in `src/data/designs.ts`. Each one is real, working code: what the preview shows is exactly what people copy. The notes at the top of that file explain the conventions. The short version:
 
 - Only submit work that is yours. No copies of another product's design, and no art, photos or icons you can't license. Say where anything third-party came from.
 - Sizes in `em`, colours through the `--dh-*` variables with a plain fallback, so the design follows the preview's light, dark and colour options.

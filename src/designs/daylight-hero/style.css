@@ -1,0 +1,187 @@
+.dh-daylight {
+  --at: 0.108; /* How far through the day the sun is, 0 to 1. The script keeps it up to date. */
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 760px;
+  /* Seen for a moment before the sky is drawn, and instead of it where there is no WebGL. */
+  background: linear-gradient(#0a0720, #2a2288 45%, #4f8be6 66%, #fff6e0 77%, #ffb347 80.500%, #d8487f 82%, #08050d 82%);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.dh-daylight canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dh-daylight a {
+  color: inherit;
+  text-decoration: none;
+}
+.dh-daylight header {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 20px 28px;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.dh-daylight-brand {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+.dh-daylight-logo {
+  width: auto;
+  height: 20px;
+}
+.dh-daylight nav {
+  display: flex;
+}
+.dh-daylight nav a {
+  padding: 11px 14px;
+}
+.dh-daylight .dh-daylight-go {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #fff;
+  color: #17151d;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  transition: scale 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dh-daylight header .dh-daylight-go {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+.dh-daylight .dh-daylight-go:active {
+  scale: 0.97;
+}
+.dh-daylight a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.dh-daylight-words {
+  position: relative;
+  max-width: 760px;
+  margin: 64px auto 0;
+  padding: 0 24px;
+  text-align: center;
+}
+.dh-daylight h1 {
+  margin: 0;
+  font-size: 76px;
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.dh-daylight-words p {
+  max-width: 27em;
+  margin: 20px auto 24px;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* The sun is a real slider lying along the horizon. */
+.dh-daylight-day {
+  position: absolute;
+  right: 0;
+  bottom: 18%;
+  left: 0;
+  height: 0;
+}
+.dh-daylight input {
+  position: absolute;
+  inset: -36px 8% auto;
+  width: 84%;
+  height: 72px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.dh-daylight input:active {
+  cursor: grabbing;
+}
+.dh-daylight input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+  background: radial-gradient(#fff 0 22%, rgb(28 20 58 / 0.5) 24% 100%);
+}
+.dh-daylight input::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+  background: radial-gradient(#fff 0 22%, rgb(28 20 58 / 0.5) 24% 100%);
+}
+.dh-daylight input:focus-visible {
+  outline: none;
+}
+.dh-daylight input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.dh-daylight input:focus-visible::-moz-range-thumb {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.dh-daylight output {
+  position: absolute;
+  top: 40px;
+  left: calc(8% + 22px + (84% - 44px) * var(--at));
+  translate: -50%;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dh-daylight output b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.dh-daylight output span {
+  color: rgb(255 255 255 / 0.66);
+}
+@container (max-width: 820px) {
+  .dh-daylight header {
+    grid-template-columns: 1fr auto;
+    padding: 16px 20px;
+  }
+  .dh-daylight nav {
+    display: none;
+  }
+  .dh-daylight-words {
+    margin-top: 48px;
+  }
+  .dh-daylight h1 {
+    font-size: clamp(42px, 11.5cqi, 76px);
+  }
+  .dh-daylight-words p {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-daylight .dh-daylight-go {
+    transition: none;
+  }
+}

@@ -1,0 +1,1 @@
+{ "name": "Tooltip", "group": "Controls", "description": "One bubble for the whole toolbar. It glides from button to button and stretches to fit the next word.", "script": { "name": "tooltips", "on": ".dh-tips" }, "small": true }

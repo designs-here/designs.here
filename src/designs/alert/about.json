@@ -1,0 +1,1 @@
+{ "name": "Alert", "group": "Status", "description": "For something that needs an answer soon. Put it off and it folds itself away, taking its space with it.", "script": { "name": "alertBox", "on": ".dh-alert" } }

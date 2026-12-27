@@ -1,0 +1,202 @@
+.dh-door {
+  --light: #5b8cff;
+  --pale: #b9d6ff;
+  container-type: inline-size;
+  overflow: hidden;
+  padding: 88px 32px 64px;
+  background: #07060d;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.dh-door h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-align: center;
+}
+
+/* The door stands at the back, its light comes along the floor, and the panel hangs in front of it. */
+.dh-door-scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  height: 500px;
+  margin: 0 -32px;
+  padding-top: 112px;
+  /* Where there is no WebGL. */
+  background: radial-gradient(60% 40% at 50% 62%, color-mix(in srgb, var(--light) 60%, transparent), transparent);
+}
+.dh-door canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dh-door-glass {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: min(560px, 100% - 48px);
+  height: 188px;
+  border-radius: 28px;
+  background: rgb(14 11 26 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+}
+.dh-door-glass [role="tabpanel"] {
+  display: grid;
+  grid-area: 1 / 1;
+}
+.dh-door-glass [hidden] {
+  display: none;
+}
+/* The same place, twice: rough to the right of the bar, finished to the left of it. */
+.dh-door-before,
+.dh-door-after {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: center;
+  margin: 0;
+  padding: 24px 32px;
+  font-size: 21px;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.dh-door-before {
+  color: rgb(255 255 255 / 0.5);
+  clip-path: inset(0 0 0 calc(var(--bar, 1) * 100%));
+}
+.dh-door-after {
+  clip-path: inset(0 calc(100% - var(--bar, 1) * 100%) 0 0);
+}
+.dh-door-after :is(p, ol, ul) {
+  margin: 0;
+  padding: 0;
+}
+.dh-door-after li {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+  counter-increment: dh-door;
+}
+.dh-door-after li::before {
+  content: counter(dh-door);
+  color: var(--pale);
+  font-variant-numeric: tabular-nums;
+}
+.dh-door-after ul li::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 7px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px var(--pale);
+}
+/* The bar itself: a white line with the job's colour trailing off behind it. */
+.dh-door-glass i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--bar, 1) * 100%);
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 18px 3px var(--light), 0 0 60px 14px var(--light);
+  opacity: 0;
+  pointer-events: none;
+}
+.dh-door-glass i::before {
+  content: "";
+  position: absolute;
+  inset: 0 2px 0 auto;
+  width: 160px;
+  background: linear-gradient(to left, color-mix(in srgb, var(--light) 60%, transparent), transparent);
+}
+.dh-door[data-crossing] .dh-door-glass i {
+  opacity: 1;
+}
+
+.dh-door-jobs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.dh-door-jobs button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 24px 12px 20px;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: rgb(255 255 255 / 0.62);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 200ms, color 200ms;
+}
+.dh-door-jobs svg {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 12px;
+  transition: color 300ms;
+}
+.dh-door-jobs b {
+  color: #fff;
+  font-weight: 500;
+}
+.dh-door-jobs [aria-selected="true"] {
+  background: rgb(255 255 255 / 0.07);
+}
+.dh-door-jobs [aria-selected="true"] svg {
+  color: var(--pale);
+}
+.dh-door-jobs button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .dh-door-jobs button:hover {
+    background: rgb(255 255 255 / 0.07);
+  }
+}
+@container (max-width: 820px) {
+  .dh-door h2 {
+    font-size: clamp(36px, 9.6cqi, 56px);
+  }
+  .dh-door-scene {
+    height: 440px;
+    padding-top: 88px;
+  }
+  .dh-door-before,
+  .dh-door-after {
+    padding: 20px 24px;
+    font-size: 18px;
+    line-height: 26px;
+  }
+  /* A row to swipe along. */
+  .dh-door-jobs {
+    grid-template-columns: repeat(5, 176px);
+    margin: 0 -32px;
+    padding: 0 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-door-jobs :is(button, svg) {
+    transition: none;
+  }
+}

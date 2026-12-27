@@ -1,0 +1,1 @@
+{ "name": "Dial slider", "group": "Controls", "description": "A ruler you spin under a fixed needle, for small changes that need care. It carries on when you let go, then settles on the nearest mark.", "script": { "name": "dialSlider", "on": ".dh-dial" } }

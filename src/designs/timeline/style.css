@@ -1,0 +1,75 @@
+.dh-day {
+  box-sizing: border-box;
+  display: grid;
+  width: 20.5em;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.625em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+  list-style: none;
+}
+.dh-day li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr);
+  align-items: center;
+  height: 3.75em;
+  padding-left: 0.875em;
+  border-radius: 1.125em;
+  transition: background-color 320ms ease, opacity 320ms ease;
+}
+.dh-day time {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font-size: 0.8125em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.dh-day div {
+  position: relative;
+  padding-left: 1em;
+}
+/* The bar, and the same bar again at full strength, as far down as the time has got. */
+.dh-day div::before,
+.dh-day div::after {
+  content: '';
+  position: absolute;
+  top: 0.125em;
+  bottom: 0.125em;
+  left: 0;
+  width: 0.25em;
+  border-radius: 999px;
+  background: var(--c);
+}
+.dh-day div::before {
+  opacity: 0.28;
+}
+.dh-day div::after {
+  clip-path: inset(0 0 calc((1 - var(--done, 0)) * 100%) round 999px);
+}
+.dh-day b,
+.dh-day span {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-day b {
+  font-size: 0.9375em;
+}
+.dh-day span {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font-size: 0.8125em;
+}
+.dh-day li[data-past] {
+  opacity: 0.62;
+}
+.dh-day li[aria-current] {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.dh-day li[aria-current] time {
+  color: inherit;
+}

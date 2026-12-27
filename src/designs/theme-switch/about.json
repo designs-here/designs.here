@@ -1,0 +1,1 @@
+{ "name": "Theme switch", "group": "Controls", "description": "The sun draws in its rays, a bite is taken out of it, and it is a moon.", "script": { "name": "themeSwitch", "on": ".dh-theme" }, "small": true }

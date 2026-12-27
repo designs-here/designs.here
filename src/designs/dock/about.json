@@ -1,0 +1,1 @@
+{ "name": "Dock", "group": "Controls", "description": "Icons swell as the pointer comes near and settle when it leaves. Press one and it hops.", "script": { "name": "dock", "on": ".dh-dock" }, "small": true }

@@ -60,71 +60,69 @@ const faq = [
   <div class="wrap">
     <Nav />
 
-    <header class="aff-head">
-      <span class="badge aff-tag">Affiliates</span>
-      <h1>Send someone to Pro. Keep half.</h1>
-      <p class="muted">
+    <header class="head">
+      <h1 class="page-title">Send someone to Pro. Keep half.</h1>
+      <p>
         Share your link. When someone buys Pro through it, {share}% of what they pay is yours, paid monthly. With your
         first sale, Pro is yours too, on us.
       </p>
-      <div class="aff-actions">
+      <div class="head-actions">
         {
           joinUrl ? (
-            <a class="btn btn--accent" href={joinUrl}>Become an affiliate</a>
+            <a class="btn btn--accent btn--lg" href={joinUrl}>Become an affiliate</a>
           ) : (
-            <button class="btn btn--accent" type="button" disabled>Opens soon</button>
+            <button class="btn btn--accent btn--lg" type="button" disabled>Opens soon</button>
           )
         }
-        <a class="btn" href="#how">How it works</a>
+        <a class="btn btn--lg" href="#how">How it works</a>
       </div>
-      <p class="aff-proof" data-proof data-api={site.apiUrl} hidden={!proofNow}>{proofNow}</p>
+      <p class="proof" data-proof data-api={site.apiUrl} hidden={!proofNow}>{proofNow}</p>
     </header>
 
-    <section class="aff-body">
-      <div class="aff-sale">
-        <p class="aff-link mono"><span>designs.here/?via=</span><b>you</b></p>
-        <dl>
-          <div>
-            <dt>Someone buys Pro through your link</dt>
-            <dd>{site.proPrice}</dd>
-          </div>
-          <div class="aff-yours">
-            <dt>You keep {share}%</dt>
-            <dd>{cut}</dd>
-          </div>
-          <div>
-            <dt>Pro for you, with your first sale</dt>
-            <dd><s>{site.proPrice}</s> $0</dd>
-          </div>
-        </dl>
-      </div>
-      <div class="aff-rules">
-        <h2>The deal, plainly</h2>
-        <ul>
-          {rules.map((rule) => <li>{rule}</li>)}
-        </ul>
-        <a href="/terms/#affiliates">The full terms</a>
-      </div>
+    <section class="sale" aria-label="What a sale pays">
+      <dl>
+        <div>
+          <dt>Someone buys Pro through your link</dt>
+          <dd class="count">{site.proPrice}</dd>
+        </div>
+        <div class="sale-yours">
+          <dt>You keep {share}%</dt>
+          <dd class="count">{cut}</dd>
+        </div>
+        <div>
+          <dt>Pro for you, with your first sale</dt>
+          <dd class="count">$0</dd>
+        </div>
+      </dl>
     </section>
 
-    <section class="aff-steps" id="how" aria-labelledby="how-title">
-      <h2 id="how-title">How it works</h2>
-      <ol>
+    <section class="row" id="how" aria-labelledby="how-title">
+      <header><h2 class="row-title" id="how-title">How it works</h2></header>
+      <ol class="lines">
         {
           steps.map(([title, text]) => (
             <li>
               <h3>{title}</h3>
-              <p class="muted">{text}</p>
+              <p>{text}</p>
             </li>
           ))
         }
       </ol>
     </section>
 
-    <Faq items={faq} />
+    <section class="row" aria-labelledby="deal-title">
+      <header>
+        <h2 class="row-title" id="deal-title">The deal, plainly</h2>
+        <p><a href="/terms/#affiliates">The full terms</a></p>
+      </header>
+      <ul class="deal">
+        {rules.map((rule) => <li>{rule}</li>)}
+      </ul>
+    </section>
 
-    <Footer />
+    <Faq items={faq} />
   </div>
+  <Footer />
 </Base>
 
 <script>
@@ -145,178 +143,77 @@ const faq = [
 </script>
 
 <style>
-  .aff-head {
-    display: grid;
-    justify-items: center;
-    max-width: 520px;
-    margin: 0 auto;
-    padding: 56px 4px 40px;
-    text-align: center;
-  }
-  .aff-tag {
-    background: var(--color-accent-tint);
-    color: var(--color-accent-ink);
-    box-shadow: none;
-  }
-  .aff-head h1 {
-    margin-top: 14px;
-    font: 500 36px/40px var(--font-sans);
-    letter-spacing: -0.04em;
-    text-wrap: balance;
-  }
-  .aff-head p {
-    margin: 12px 0 0;
-    text-wrap: pretty;
-  }
-  .aff-actions {
-    display: flex;
-    gap: 8px;
+.head .proof {
     margin-top: 20px;
-  }
-  .aff-head .aff-proof {
-    margin-top: 16px;
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--color-ink-2);
+    color: var(--color-ink-3);
+    font-size: 14px;
+    line-height: 20px;
     font-variant-numeric: tabular-nums;
   }
-  .aff-proof[hidden] {
+  .proof[hidden] {
     display: none;
   }
-  .aff-actions .btn:disabled {
+  .head-actions .btn:disabled {
     opacity: 0.6;
     cursor: default;
   }
-  .aff-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 8px;
-    padding: 8px;
-    border-radius: 16px;
-    background: var(--color-surface);
-    box-shadow: 0 0 0 0.5px var(--color-line);
-  }
-  .aff-sale,
-  .aff-rules {
-    padding: 20px;
-    border-radius: 10px;
-    background: var(--color-ground);
-    box-shadow: 0 0 0 0.5px var(--color-line);
-  }
-  .aff-link {
-    display: inline-flex;
-    margin: 0;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: var(--color-surface);
-    box-shadow: 0 0 0 0.5px var(--color-line);
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--color-ink-3);
-  }
-  .aff-link b {
-    font-weight: inherit;
-    color: var(--color-accent-ink);
-  }
-  .aff-sale {
-    display: grid;
-    align-content: space-between;
-    justify-items: start;
-    gap: 20px;
-  }
-  .aff-sale dl {
-    width: 100%;
-    margin: 0;
-  }
-  .aff-sale dl div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 0;
-    border-top: 0.5px solid var(--color-line);
-    letter-spacing: -0.01em;
-  }
-  .aff-sale dt {
-    color: var(--color-ink-2);
-  }
-  .aff-sale dd {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .aff-sale s {
-    margin-right: 4px;
-    color: var(--color-ink-3);
-  }
-  .aff-sale .aff-yours dt {
-    color: var(--color-ink);
-  }
-  .aff-sale .aff-yours dd {
-    font: 500 32px/36px var(--font-sans);
-    letter-spacing: -0.04em;
-    color: var(--color-accent-ink);
-  }
-  .aff-rules h2,
-  .aff-steps h2 {
-    font: 500 20px/28px var(--font-sans);
-    letter-spacing: -0.02em;
-  }
-  .aff-rules ul {
-    margin: 12px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .aff-rules li {
-    padding: 8px 0;
-    border-top: 0.5px solid var(--color-line);
-    letter-spacing: -0.01em;
-    text-wrap: pretty;
-  }
-  .aff-rules a {
-    display: inline-block;
-    margin-top: 12px;
-    color: var(--color-ink-2);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .aff-steps {
-    margin-top: 72px;
-    padding: 0 4px;
-  }
-  .aff-steps ol {
+  /* One sale, as three figures. Yours is the lit one. */
+  .sale dl {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    margin: 20px 0 0;
-    padding: 20px 0 0;
-    border-top: 0.5px solid var(--color-line);
-    list-style: none;
-    counter-reset: step;
+    gap: 40px;
+    margin: 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line);
   }
-  .aff-steps li::before {
-    counter-increment: step;
-    content: counter(step, decimal-leading-zero);
-    font: 500 11px/16px var(--font-mono);
+  .sale dl div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 56px;
+  }
+  .sale dt {
+    color: var(--color-ink-2);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.015em;
+  }
+  .sale dd {
+    margin: 0 0 0 -0.04em;
     color: var(--color-ink-3);
+    font-size: clamp(80px, 10.5vw, 168px);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
   }
-  .aff-steps h3 {
-    margin-top: 6px;
-    font: 500 13px/20px var(--font-sans);
-    letter-spacing: -0.01em;
+  .sale-yours dt {
+    color: var(--color-ink);
   }
-  .aff-steps p {
-    margin-top: 2px;
-    text-wrap: pretty;
+  .sale-yours dd {
+    color: var(--color-lamp);
   }
-  @media (max-width: 760px) {
-    .aff-body,
-    .aff-steps ol {
+  .deal {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    font-size: 28px;
+    line-height: 36px;
+    letter-spacing: -0.035em;
+    list-style: none;
+    text-wrap: balance;
+  }
+  @media (max-width: 960px) {
+    .sale dl {
       grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
     }
-    .aff-head h1 {
-      font-size: 28px;
-      line-height: 32px;
+    .sale dl div {
+      gap: 18px;
+    }
+    .deal {
+      gap: 12px;
+      font-size: 22px;
+      line-height: 29px;
     }
   }
 </style>

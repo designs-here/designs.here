@@ -1,0 +1,1 @@
+{ "name": "Contact form", "group": "Forms", "description": "A form that reads like a note. The blanks are sized to what you put in them, and it signs off with your name.", "script": { "name": "contactForm", "on": ".dh-letter" } }

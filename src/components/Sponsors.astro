@@ -8,7 +8,7 @@ const { sponsors } = site;
 const openSlots = Math.max(0, 2 - sponsors.length);
 ---
 
-<section class="panel sponsors" data-sponsors data-api={site.apiUrl}>
+<section class="sponsors" data-sponsors data-api={site.apiUrl}>
   <header>
     <h3>Sponsors</h3>
     <span class="mono faint" data-sponsors-open hidden={sponsors.length > 0}>Open</span>
@@ -87,8 +87,7 @@ const openSlots = Math.max(0, 2 - sponsors.length);
 
 <style>
   .sponsors {
-    margin-top: 16px;
-    padding: 14px 16px 6px;
+    padding: 0;
   }
   header {
     display: flex;
@@ -99,14 +98,10 @@ const openSlots = Math.max(0, 2 - sponsors.length);
     font: 500 var(--text-title) / 20px var(--font-sans);
     letter-spacing: -0.01em;
   }
-  header .mono {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
   ul {
     display: grid;
     gap: 2px;
-    margin: 8px -8px 0;
+    margin: 8px 0 0;
     padding: 0;
     list-style: none;
   }
@@ -114,7 +109,7 @@ const openSlots = Math.max(0, 2 - sponsors.length);
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 8px;
+    padding: 6px 0;
     border-radius: var(--radius-control);
     transition: background-color 150ms var(--ease);
   }
@@ -123,7 +118,7 @@ const openSlots = Math.max(0, 2 - sponsors.length);
     flex: none;
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: 10px;
   }
   ul :global(li img) {
     object-fit: contain;
@@ -160,12 +155,15 @@ const openSlots = Math.max(0, 2 - sponsors.length);
     border-top: 0.5px solid var(--color-line);
   }
   .sponsors-more :global(svg) {
-    color: var(--color-accent);
+    color: var(--color-ink-3);
     transition: transform 150ms var(--ease);
   }
   @media (hover: hover) {
-    ul :global(li a:hover) {
-      background: var(--color-well);
+    ul :global(li a:hover strong) {
+      color: var(--color-ink);
+      text-decoration: underline;
+      text-decoration-color: var(--color-ink-3);
+      text-underline-offset: 3px;
     }
     .sponsors-more:hover :global(svg) {
       transform: translateX(2px);

@@ -1,0 +1,78 @@
+.dh-tips {
+  position: relative;
+  display: inline-flex;
+  gap: 0.125em;
+  padding: 0.3125em;
+  border-radius: 1.25em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+}
+.dh-tips button {
+  display: grid;
+  place-items: center;
+  width: 2.75em;
+  height: 2.75em;
+  padding: 0;
+  border: 0;
+  border-radius: 0.9375em;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.dh-tips button[data-lit] {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.dh-tips button:active {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.dh-tips button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.dh-tips svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dh-tips-bubble {
+  position: absolute;
+  bottom: calc(100% + 0.6em);
+  left: 0;
+  box-sizing: border-box;
+  width: var(--wide);
+  height: 2.3077em;
+  overflow: hidden;
+  border-radius: 0.7692em;
+  background: var(--dh-fg, #171717);
+  color: var(--dh-raised, #fff);
+  font-size: 0.8125em;
+  font-weight: 500;
+  line-height: 2.3077;
+  letter-spacing: -0.005em;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--x), 0.3em) scale(0.96);
+  transform-origin: calc(var(--wide) / 2) 100%;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+.dh-tips-bubble[data-on] {
+  opacity: 1;
+  transform: translate(var(--x), 0);
+}
+.dh-tips-bubble[data-glide] {
+  transition: opacity 140ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1), width 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-tips-bubble,
+  .dh-tips-bubble[data-glide] {
+    transition: opacity 140ms ease;
+  }
+}

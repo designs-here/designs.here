@@ -1,0 +1,88 @@
+.dh-theme {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5em;
+  height: 3.5em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 420ms ease, color 420ms ease, scale 150ms ease;
+}
+.dh-theme:active {
+  scale: 0.94;
+}
+.dh-theme:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+.dh-theme[aria-checked='true'] {
+  background: var(--dh-fg, #171717);
+  color: var(--dh-raised, #fff);
+}
+.dh-theme > * {
+  grid-area: 1 / 1;
+}
+.dh-theme-disc {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: currentColor;
+  -webkit-mask: radial-gradient(circle at var(--bite, 160%) 18%, transparent 0.43em, #000 0.46em);
+  mask: radial-gradient(circle at var(--bite, 160%) 18%, transparent 0.43em, #000 0.46em);
+  transition: scale 520ms cubic-bezier(0.34, 1.3, 0.64, 1), --bite 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@property --bite {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 190%;
+}
+.dh-theme[aria-checked='true'] .dh-theme-disc {
+  --bite: 82%;
+  scale: 1.7;
+}
+.dh-theme-rays {
+  position: relative;
+  width: 1.5em;
+  height: 1.5em;
+  transition: rotate 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dh-theme-rays i {
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 0.0625em);
+  width: 0.125em;
+}
+.dh-theme-rays i::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 0.25em;
+  border-radius: 999px;
+  background: currentColor;
+  transition: translate 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+.dh-theme-rays i:nth-child(2) { rotate: 45deg; }
+.dh-theme-rays i:nth-child(3) { rotate: 90deg; }
+.dh-theme-rays i:nth-child(4) { rotate: 135deg; }
+.dh-theme-rays i:nth-child(5) { rotate: 180deg; }
+.dh-theme-rays i:nth-child(6) { rotate: 225deg; }
+.dh-theme-rays i:nth-child(7) { rotate: 270deg; }
+.dh-theme-rays i:nth-child(8) { rotate: 315deg; }
+.dh-theme[aria-checked='true'] .dh-theme-rays {
+  rotate: 60deg;
+}
+.dh-theme[aria-checked='true'] .dh-theme-rays i::before {
+  translate: 0 0.375em;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-theme,
+  .dh-theme * ,
+  .dh-theme-rays i::before {
+    transition-duration: 0s;
+  }
+}

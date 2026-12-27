@@ -1,0 +1,1 @@
+{ "name": "Sealed fields", "group": "Blocks", "kind": "block", "description": "Private details stream towards a line of light and come out encrypted, a letter at a time. Drag the line, then type something of your own: it is really encrypted, in the page.", "script": { "name": "sealedFields", "on": ".dh-sealed" } }

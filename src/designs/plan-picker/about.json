@@ -1,0 +1,1 @@
+{ "name": "Plan picker", "group": "Controls", "description": "Add people and their faces join the row while the price rolls to match. Switch between monthly and yearly and it rolls again.", "script": { "name": "planPicker", "on": ".dh-plan" } }

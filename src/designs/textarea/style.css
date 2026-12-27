@@ -1,0 +1,77 @@
+.dh-area {
+  box-sizing: border-box;
+  display: block;
+  width: 21em;
+  max-width: 100%;
+  padding: 1em 1.25em;
+  border-radius: 1.5em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+  cursor: text;
+  transition: box-shadow 150ms ease;
+}
+.dh-area:focus-within {
+  box-shadow: inset 0 0 0 2px var(--dh-fg, #171717);
+}
+.dh-area span {
+  display: block;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font-size: 0.8125em;
+  font-weight: 500;
+}
+.dh-area textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 3em;
+  max-height: 12em;
+  margin: 0.25em 0 0.75em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: inherit;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+}
+.dh-area output {
+  --tone: var(--dh-fg, #171717);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5em;
+  height: 1.25em;
+  color: var(--tone);
+}
+.dh-area b {
+  font-size: 0.8125em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.dh-area svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  rotate: -90deg;
+}
+.dh-area circle:first-child {
+  opacity: 0.12;
+}
+.dh-area circle:last-child {
+  stroke-dasharray: var(--at, 0) 2;
+  transition: stroke-dasharray 200ms ease;
+}
+.dh-area output[data-near] {
+  --tone: color-mix(in srgb, #c96a00 86%, var(--dh-fg, #171717));
+}
+.dh-area output[data-over] {
+  --tone: color-mix(in srgb, #e5484d 86%, var(--dh-fg, #171717));
+}

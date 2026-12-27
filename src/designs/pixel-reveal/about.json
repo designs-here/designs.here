@@ -1,0 +1,1 @@
+{ "name": "Pixel reveal", "group": "Effects", "description": "A photo starts as a handful of big squares, and each one splits and splits again until the picture is sharp.", "again": 4200, "script": { "name": "pixelReveal", "on": ".dh-pixels" } }

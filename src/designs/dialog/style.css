@@ -1,0 +1,114 @@
+.dh-dialog {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 20.5em;
+  max-width: 100%;
+  min-height: 18.5em;
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-dialog button {
+  height: 3.1429em;
+  padding: 0 1.4286em;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: scale 150ms ease;
+}
+.dh-dialog button:active {
+  scale: 0.97;
+}
+.dh-dialog button:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+.dh-dialog-open {
+  background: var(--dh-raised, #fff);
+  color: inherit;
+}
+.dh-dialog dialog {
+  box-sizing: border-box;
+  width: 20.5em;
+  max-width: 100%;
+  margin: auto;
+  padding: 1.375em 1.25em 1.25em;
+  border: 0;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+.dh-dialog dialog[open]:not(:modal) {
+  position: absolute;
+  inset: 0;
+  height: fit-content;
+}
+.dh-dialog dialog:modal {
+  max-width: calc(100vw - 2.5em);
+}
+.dh-dialog dialog::backdrop {
+  background: rgb(0 0 0 / 0.32);
+  opacity: var(--shade, 1);
+  transition: opacity 240ms ease;
+}
+@starting-style {
+  .dh-dialog dialog::backdrop {
+    opacity: 0;
+  }
+}
+.dh-dialog-photos {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.125em;
+}
+.dh-dialog-photos img {
+  width: 4em;
+  height: 4em;
+  margin: 0 -0.5em;
+  border-radius: 1em;
+  box-shadow: 0 0 0 0.1875em var(--dh-raised, #fff);
+  object-fit: cover;
+}
+.dh-dialog-photos img:first-child {
+  rotate: -8deg;
+}
+.dh-dialog-photos img:nth-child(2) {
+  position: relative;
+  z-index: 1;
+  translate: 0 -0.1875em;
+}
+.dh-dialog-photos img:last-child {
+  rotate: 8deg;
+}
+.dh-dialog h2 {
+  margin: 0;
+  font-size: 1.0625em;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.dh-dialog p {
+  margin: 0.3333em auto 1.4em;
+  max-width: 17em;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+  font-size: 0.9375em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.dh-dialog form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+}
+.dh-dialog [value='no'] {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+}
+.dh-dialog [value='yes'] {
+  background: #d93d42;
+  color: #fff;
+}

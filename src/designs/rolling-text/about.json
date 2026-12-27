@@ -1,0 +1,1 @@
+{ "name": "Rolling text", "group": "Effects", "small": true, "description": "Every letter rolls over once, starting from the one you point at and spreading out from there.", "again": 2200, "script": { "name": "rollingText", "on": ".dh-roll" } }

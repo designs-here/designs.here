@@ -7,20 +7,13 @@ import Footer from '../components/Footer.astro';
 <Base title="Page not found">
   <div class="wrap">
     <Nav />
-    <main>
+    <main class="head">
       <h1 class="page-title">That page is not here.</h1>
-      <p class="muted">The link may be old, or the address mistyped.</p>
-      <a class="btn" href="/designs/">Browse all designs</a>
+      <p>The link may be old, or the address mistyped.</p>
+      <div class="head-actions">
+        <a class="btn btn--accent btn--lg" href="/designs/">Browse every design</a>
+      </div>
     </main>
-    <Footer />
   </div>
+  <Footer />
 </Base>
-
-<style>
-  main {
-    padding: 96px 4px 0;
-  }
-  p {
-    margin: 4px 0 20px;
-  }
-</style>

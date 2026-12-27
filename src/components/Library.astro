@@ -1,0 +1,201 @@
+---
+// Past the small pieces: whole pages, backgrounds and emails, in a strip that slides as the page scrolls.
+// As it stands it is a plain row to swipe through. src/scripts/strip.ts then draws the pictures itself,
+// so that they can bend and smear; with reduced motion, or without WebGL, the plain row stays.
+import { designs } from '../data/designs';
+import { groups, pictures } from '../data/home';
+
+const total = (name: string) => groups.find((group) => group.name === name)!.total;
+const ways = ['Blocks', 'Backgrounds', 'Emails'];
+---
+
+<section class="library" aria-labelledby="library-title">
+  <header>
+    <h2 id="library-title">Whole pages, backgrounds and emails too.</h2>
+    <p>
+      {ways.map((name) => <a href={`/designs/?group=${name}`}>{name} <span data-count={`all.${name}`}>{total(name)}</span></a>)}
+    </p>
+    <a class="btn btn--lg" href="/designs/">See all <span data-count="all">{designs.length}</span></a>
+  </header>
+  <div class="strip" data-strip>
+    <div class="strip-row" data-strip-row>
+      <div class="strip-track">
+        <ul>
+          {
+            pictures.map((picture) => (
+              <li style={`--shape:${picture.width / picture.height}`}>
+                <a href={`/designs/${picture.slug}/`} draggable="false">
+                  <img src={picture.file} width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" draggable="false" />
+                  <span>{picture.name}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/strip';
+</script>
+
+<style>
+  .library {
+    padding-top: 120px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px 28px;
+  }
+  h2 {
+    margin-right: auto;
+    font: 500 var(--text-section) / 1.1 var(--font-sans);
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  header p {
+    display: flex;
+    gap: 20px;
+    flex: none;
+  }
+  header p a {
+    padding: 12px 0;
+    color: var(--color-ink-2);
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    transition: color 150ms var(--ease);
+  }
+  header p span {
+    color: var(--color-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  header .btn {
+    flex: none;
+    gap: 5px;
+  }
+
+  /* From one edge of the window to the other. */
+  .strip {
+    --tall: round(clamp(208px, 31vw, 560px), 1px);
+    --room: 40px;
+    position: relative;
+    width: 100vw;
+    margin: 0 calc(50% - 50vw);
+  }
+  .strip-row {
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .strip-row::-webkit-scrollbar {
+    display: none;
+  }
+  /* As long as the pictures, whichever way the script has moved them. */
+  .strip-track {
+    width: max-content;
+    overflow: clip;
+  }
+  ul {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    width: max-content;
+    list-style: none;
+    /* The first and the last can both reach the middle. */
+    padding: var(--room) calc(50vw - var(--tall) * 0.8) 0;
+  }
+  li {
+    flex: none;
+    width: round(calc(var(--tall) * var(--shape)), 1px);
+  }
+  li a {
+    position: relative;
+    display: block;
+    border-radius: 28px 28px 8px 8px;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  /* A white page needs an edge of its own on a white ground. */
+  .strip:not([data-drawn]) li a::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--tall);
+    border-radius: 28px;
+    box-shadow: inset 0 0 0 1px rgb(22 22 20 / 0.09);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: var(--tall);
+    border-radius: 28px;
+    background: var(--color-well);
+    object-fit: cover;
+  }
+  li span {
+    display: block;
+    height: 40px;
+    padding: 12px 6px 0;
+    color: var(--color-ink-2);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  /* Drawn: the row stays where it is, to be swiped, pressed and tabbed through, but isn't seen. */
+  .strip :global(canvas) {
+    /* Taller than the row: the strip bends past both of its edges. */
+    position: absolute;
+    top: -32px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 80px);
+    pointer-events: none;
+  }
+  .strip[data-drawn] img {
+    visibility: hidden;
+  }
+  .strip[data-drawn] li span {
+    color: transparent;
+  }
+  .strip[data-held],
+  .strip[data-held] a {
+    cursor: grabbing;
+  }
+  @media (hover: hover) {
+    header p a:hover,
+    li a:hover span {
+      color: var(--color-ink);
+    }
+    .strip[data-drawn] li a:hover span {
+      color: transparent;
+    }
+  }
+  @media (max-width: 1100px) {
+    header {
+      flex-wrap: wrap;
+    }
+    h2 {
+      flex-basis: 100%;
+    }
+    header p {
+      margin-right: auto;
+    }
+  }
+  @media (max-width: 639px) {
+    .library {
+      padding-top: 80px;
+    }
+    .strip {
+      --room: 28px;
+    }
+    img,
+    .strip:not([data-drawn]) li a::after {
+      border-radius: 24px;
+    }
+  }
+</style>

@@ -1,0 +1,1 @@
+{ "name": "Quantity", "group": "Controls", "description": "The number rolls up when you add and down when you take away. It stops at the ends you set.", "script": { "name": "quantity", "on": ".dh-quantity" }, "small": true }

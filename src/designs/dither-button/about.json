@@ -1,0 +1,1 @@
+{ "name": "Dither button", "group": "Actions", "description": "Point at it and a screen of dots grows in from the left until they join up. No JavaScript.", "hasAccent": true, "small": true }

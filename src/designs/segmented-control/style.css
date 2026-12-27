@@ -1,0 +1,71 @@
+.dh-segmented {
+  --at: 0;
+  --step: calc(100% / var(--count));
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  height: 2.75em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-segmented:has(label:nth-of-type(2) input:checked) { --at: 1; }
+.dh-segmented:has(label:nth-of-type(3) input:checked) { --at: 2; }
+.dh-segmented:has(label:nth-of-type(4) input:checked) { --at: 3; }
+.dh-segmented:has(label:nth-of-type(5) input:checked) { --at: 4; }
+.dh-segmented legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.dh-segmented label,
+.dh-segmented-pill span {
+  display: grid;
+  place-items: center;
+  padding: 0 1.3571em;
+  font-size: 0.875em;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dh-segmented label {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  transition: color 150ms ease;
+}
+.dh-segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The same words again in the other colour. Only the part under the pill is uncovered. */
+.dh-segmented-pill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  background: var(--dh-accent, var(--dh-fg, #171717));
+  color: var(--dh-on-accent, var(--dh-raised, #fff));
+  pointer-events: none;
+  clip-path: inset(0.25em calc((var(--count) - 1 - var(--at)) * var(--step) + 0.25em) 0.25em calc(var(--at) * var(--step) + 0.25em) round 999px);
+  transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dh-segmented:has(input:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .dh-segmented label:hover {
+    color: inherit;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-segmented-pill {
+    transition: none;
+  }
+}

@@ -1,6 +1,6 @@
 ---
-// The privacy choice. The site needs two things kept in the browser (sign-in and
-// theme). Two more are optional and only happen if the visitor allows them: the
+// The privacy choice. The site needs one thing kept in the browser (sign-in).
+// Two more are optional and only happen if the visitor allows them: the
 // count of designs opened, which earns the discount (see Offer.astro), and
 // analytics with session replay (loaded in Base.astro).
 // The choice is saved as 'dh-consent': 'all' or 'needed'.
@@ -9,7 +9,7 @@
 <aside class="consent" role="dialog" aria-label="Privacy choices" data-consent hidden>
   <h3>Your privacy</h3>
   <p>
-    We keep your sign-in and theme in your browser, which the site needs. With your OK we also measure how the site is
+    We keep your sign-in in your browser, which the site needs. With your OK we also measure how the site is
     used, and count the designs you open to offer you a discount. <a href="/privacy/">Privacy policy</a>
   </p>
   <div class="consent-actions">
@@ -51,14 +51,14 @@
 <style>
   .consent {
     position: fixed;
-    bottom: 16px;
-    left: 16px;
+    bottom: 20px;
+    left: 20px;
     z-index: 11;
-    width: 300px;
-    padding: 14px;
-    border-radius: 12px;
-    background: var(--color-raised);
-    box-shadow: 0 0 0 1px rgb(23 23 23 / 0.08), 0 1px 2px rgb(23 23 23 / 0.12), 0 14px 28px -12px rgb(23 23 23 / 0.3);
+    width: 340px;
+    padding: 18px;
+    border-radius: 24px;
+    background: var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-edge);
     animation: consent-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
   }
   .consent[hidden] {
@@ -75,9 +75,6 @@
     .consent {
       animation: none;
     }
-  }
-  :global(:root[data-theme='dark']) .consent {
-    box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 28px -12px rgb(0 0 0 / 0.7);
   }
   .consent h3 {
     font: 500 var(--text-title) / 20px var(--font-sans);
@@ -97,7 +94,7 @@
   .consent-actions {
     display: flex;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 16px;
   }
   .consent-actions .btn {
     flex: 1;

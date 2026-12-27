@@ -1,0 +1,1 @@
+{ "name": "Timeline", "group": "Status", "description": "A day that keeps up with the clock. What is over fades, and the bar beside what is on now fills as it goes.", "script": { "name": "dayTimeline", "on": ".dh-day" } }

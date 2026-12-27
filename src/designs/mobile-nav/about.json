@@ -1,0 +1,1 @@
+{ "name": "Mobile nav", "group": "Controls", "description": "The menu opens as a circle from under your thumb, and the words climb in after it.", "script": { "name": "mobileNav", "on": ".dh-mobile" } }

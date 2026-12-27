@@ -1,0 +1,1 @@
+{ "name": "Stack opening", "group": "Effects", "kind": "block", "fit": 1480, "description": "Pictures land on a pile while the page loads. The last one opens out to become the first screen, and the headline comes up with it.", "shot": 1250, "again": 5600, "script": { "name": "stackOpening", "on": ".dh-pile" } }

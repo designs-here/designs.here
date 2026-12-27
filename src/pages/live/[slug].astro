@@ -1,0 +1,63 @@
+---
+// One design on its own, filling the window. The browse page plays a background or an effect with it while
+// it is pointed at, and scripts/tiles.mjs takes the pictures of the full-page designs here (so, while
+// developing, every one of them has a page).
+import Base from '../../layouts/Base.astro';
+import Stage from '../../components/Stage.astro';
+import { designs, plays } from '../../data/designs';
+
+export function getStaticPaths() {
+  return designs
+    .filter((design) => plays(design) || (import.meta.env.DEV && design.kind === 'block'))
+    .map((design) => ({ params: { slug: design.slug }, props: { design } }));
+}
+const { design } = Astro.props;
+// An opening is laid out for a narrower page here, so that its words can be read in a tile.
+const fit = design.group === 'Effects' ? 760 : undefined;
+---
+
+<Base title={design.name} preview withDesigns only={[design.slug]}>
+  <Stage design={design} fit={fit} middle still />
+  {
+    // An effect plays by itself once. Here it goes again and again.
+    design.again && (
+      <script is:inline define:vars={{ again: design.again }}>
+        setInterval(function () {
+          document.querySelector('.stage-fit').firstElementChild.dispatchEvent(new Event('play'));
+        }, again);
+      </script>
+    )
+  }
+  {
+    plays(design) && (
+      <script is:inline>
+        // It covers the window, whatever its own height.
+        (function () {
+          var stage = document.querySelector('.stage');
+          var piece = stage.querySelector('.stage-fit').firstElementChild;
+          function cover() {
+            piece.style.height = piece.style.minHeight = Math.ceil((innerHeight * stage.dataset.fit) / Math.min(innerWidth, stage.dataset.fit)) + 'px';
+          }
+          cover();
+          addEventListener('resize', cover);
+        })();
+      </script>
+    )
+  }
+</Base>
+
+<style is:global>
+  html[data-preview] body {
+    overflow: hidden;
+    background: #f7f7f6;
+  }
+  html[data-preview] .stage {
+    position: fixed;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+  html[data-preview] .stage--block {
+    font-size: 13px;
+  }
+</style>

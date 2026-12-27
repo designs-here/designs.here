@@ -2,7 +2,6 @@
 // The Pro pitch as a till receipt: everything Pro comes with, itemised, with the
 // total at the bottom. For someone who has opened Pro designs before, the middle of
 // the receipt lists the ones they looked at (read from this browser only).
-import ShipIt from './ShipIt.astro';
 import { designs } from '../data/designs';
 import { shipped } from '../data/shipped';
 import { site } from '../data/site';
@@ -22,12 +21,11 @@ const items = [`Pro designs, React + HTML`, 'MCP licence key', 'Design skill for
   <div class="till-pitch">
     <h2 id="till-title">Read the receipt first.</h2>
     <p class="muted">
-      Everything Pro comes with, on one slip. One payment of {site.proPrice}, nothing to renew, and every design we
-      ship after today is already on it.
+      One payment of {site.proPrice}, nothing to renew. Everything we ship after today is already on it.
     </p>
     <div class="till-actions">
-      <ShipIt href={site.proUrl} label="Ship it: get Pro" />
-      <a class="btn" href="/shipped/">See what shipped this week</a>
+      <a class="btn btn--ink btn--lg" href={site.proUrl}>Get Pro</a>
+      <a class="btn btn--lg" href="/shipped/">See what shipped this week</a>
     </div>
     <p class="faint">The price goes up to {site.proFullPrice} when pre-purchase ends.</p>
   </div>
@@ -116,22 +114,22 @@ const items = [`Pro designs, React + HTML`, 'MCP licence key', 'Design skill for
 <style>
   .till {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    align-items: center;
-    gap: 48px;
-    max-width: 760px;
-    margin: 96px auto 0;
-    padding: 0 4px;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 10fr);
+    align-items: end;
+    gap: 40px;
+    padding-top: 200px;
   }
   :global(:root[data-member]) .till {
     display: none;
   }
   .till-pitch h2 {
-    font: 500 28px/32px var(--font-sans);
-    letter-spacing: -0.035em;
+    font: 500 var(--text-section) / 44px var(--font-sans);
+    letter-spacing: -0.04em;
   }
   .till-pitch p {
-    margin-top: 10px;
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 24px;
     text-wrap: pretty;
   }
   .till-actions {
@@ -139,23 +137,31 @@ const items = [`Pro designs, React + HTML`, 'MCP licence key', 'Design skill for
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-top: 20px;
+    margin-top: 32px;
   }
   .till-pitch .faint {
-    margin-top: 14px;
-    font-size: 12px;
+    margin-top: 20px;
+    font-size: 14px;
+    line-height: 20px;
   }
   /* The slip: paper with a torn bottom edge, set down slightly askew. */
   .till-slip-wrap {
-    filter: drop-shadow(0 1px 1px rgb(23 23 23 / 0.14)) drop-shadow(0 10px 14px rgb(23 23 23 / 0.1));
+    /* Paper stays paper: these are its own colours, whatever the page around it is. */
+    --color-raised: #edece6;
+    --color-ink: #161615;
+    --color-ink-3: #72716b;
+    --color-edge: #b5b4ad;
+    justify-self: center;
+    width: min(460px, 100%);
+    color: var(--color-ink);
     rotate: 1.5deg;
     transition: rotate 400ms var(--ease);
   }
   .till-slip {
-    padding: 18px 18px 26px;
+    padding: 28px 28px 40px;
     background: var(--color-raised);
-    font-size: 11px;
-    line-height: 18px;
+    font-size: 15px;
+    line-height: 25px;
     -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%;
     mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%;
   }
@@ -204,16 +210,16 @@ const items = [`Pro designs, React + HTML`, 'MCP licence key', 'Design skill for
   }
   .till-total {
     margin-top: 4px;
-    font-size: 14px;
-    line-height: 22px;
+    font-size: 21px;
+    line-height: 32px;
   }
   .till-total s {
     margin-right: 6px;
     color: var(--color-ink-3);
-    font-size: 11px;
+    font-size: 15px;
   }
   .till-bars {
-    height: 30px;
+    height: 44px;
     margin-top: 14px;
     background: repeating-linear-gradient(90deg, var(--color-ink) 0 2px, transparent 2px 4px, var(--color-ink) 4px 5px, transparent 5px 9px, var(--color-ink) 9px 12px, transparent 12px 14px);
     opacity: 0.85;
@@ -230,14 +236,16 @@ const items = [`Pro designs, React + HTML`, 'MCP licence key', 'Design skill for
       rotate: 0deg;
     }
   }
-  @media (max-width: 720px) {
+  @media (max-width: 960px) {
     .till {
       grid-template-columns: minmax(0, 1fr);
-      gap: 32px;
-      margin-top: 72px;
+      gap: 56px;
+      padding-top: 112px;
     }
-    .till-slip-wrap {
-      max-width: 320px;
+    .till-slip {
+      padding: 22px 20px 32px;
+      font-size: 13px;
+      line-height: 22px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

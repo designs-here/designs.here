@@ -53,7 +53,7 @@ export const topics: Topic[] = [
     faq: [
       { q: 'What should a login page include?', a: 'A logo, a heading, the email field, one button, and a link for people who do not have an account yet. If you use passwords, add a way to reset one.' },
       { q: 'Should I use a password or an emailed link?', a: 'An emailed link or code means nobody has a password to forget. The sign-in card here asks for an email only, and the code card is the step after it.' },
-      { q: 'Is the code free?', a: 'The sign-in page and the sign-in card are free, in React, HTML and Figma. The code card and the sign-in email come with Pro.' },
+      { q: 'Is the code free?', a: 'The sign-in page and the sign-in card are free, in React and HTML. The code card and the sign-in email come with Pro.' },
     ],
   },
   {
@@ -91,7 +91,7 @@ export const topics: Topic[] = [
     faq: [
       { q: 'How do I make a button glow in CSS?', a: 'Give it a box-shadow in its own colour with a wide blur and no offset, such as box-shadow: 0 0 24px rgb(37 99 255 / 0.5). A light line along the inside of the top edge makes it look lit from within.' },
       { q: 'Does a glow button need a dark page?', a: 'A glow shows best on a dark page. On white, keep the halo tight, or it reads as a smudge.' },
-      { q: 'Is the code free?', a: 'Button, Rim button and Dither button are free, in React, HTML and Figma. Glow button comes with Pro.' },
+      { q: 'Is the code free?', a: 'Button, Rim button and Dither button are free, in React and HTML. Glow button comes with Pro.' },
     ],
   },
   {

@@ -1,0 +1,1 @@
+{ "name": "Upload progress", "group": "Status", "description": "A row of ticks that fill as the file goes up. It works out how long is left from how fast it is really going.", "script": { "name": "uploadProgress", "on": ".dh-progress" } }

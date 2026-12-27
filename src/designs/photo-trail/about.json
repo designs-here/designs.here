@@ -1,0 +1,1 @@
+{ "name": "Photo trail", "group": "Effects", "kind": "block", "fit": 1480, "description": "Photos appear along the way your pointer goes and slip away behind it. Left alone, it draws a loop of its own.", "shot": 2400, "again": 5200, "script": { "name": "photoTrail", "on": ".dh-trail" } }

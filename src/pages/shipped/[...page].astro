@@ -6,7 +6,6 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Tile from '../../components/Tile.astro';
 import Footer from '../../components/Footer.astro';
-import ShipIt from '../../components/ShipIt.astro';
 import { designs, type Design } from '../../data/designs';
 import { shipped } from '../../data/shipped';
 import { icon } from '../../data/icons';
@@ -32,12 +31,9 @@ const day = (slug: string) =>
   <div class="wrap">
     <Nav />
 
-    <header class="shipped-head">
-      <div>
-        <h1 class="page-title">Recently shipped</h1>
-        <p class="muted">The newest designs, ten at a time. Open one, copy the code, ship it.</p>
-      </div>
-      <ShipIt href="/designs/" label="Ship it: browse every design" />
+    <header class="head">
+      <h1 class="page-title">Recently shipped</h1>
+      <p>The newest designs, ten at a time. Open one, copy the code, ship it.</p>
     </header>
 
     <div class="tile-grid">
@@ -47,12 +43,12 @@ const day = (slug: string) =>
     <nav class="shipped-pager" aria-label="Pages">
       {
         page.url.prev ? (
-          <a class="btn" href={page.url.prev}>
+          <a class="btn btn--lg" href={page.url.prev}>
             <Fragment set:html={icon('left', 12)} />
             Newer
           </a>
         ) : (
-          <span class="btn" aria-disabled="true">
+          <span class="btn btn--lg" aria-disabled="true">
             <Fragment set:html={icon('left', 12)} />
             Newer
           </span>
@@ -63,42 +59,28 @@ const day = (slug: string) =>
       </span>
       {
         page.url.next ? (
-          <a class="btn" href={page.url.next}>
+          <a class="btn btn--lg" href={page.url.next}>
             Older
             <Fragment set:html={icon('right', 12)} />
           </a>
         ) : (
-          <span class="btn" aria-disabled="true">
+          <span class="btn btn--lg" aria-disabled="true">
             Older
             <Fragment set:html={icon('right', 12)} />
           </span>
         )
       }
     </nav>
-
-    <Footer />
   </div>
+  <Footer />
 </Base>
 
 <style>
-  .shipped-head {
-    display: flex;
-    align-items: flex-end;
-    gap: 24px;
-    padding: 48px 4px 32px;
-  }
-  .shipped-head > div {
-    flex: 1;
-  }
-  .shipped-head p {
-    margin-top: 4px;
-  }
   .shipped-pager {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 16px;
-    padding: 40px 0 8px;
+    gap: 20px;
+    padding-top: 72px;
     font-variant-numeric: tabular-nums;
   }
   .shipped-pager [aria-disabled='true'] {
@@ -106,10 +88,8 @@ const day = (slug: string) =>
     pointer-events: none;
   }
   @media (max-width: 520px) {
-    .shipped-head {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 16px;
+    .shipped-pager {
+      justify-content: space-between;
     }
   }
 </style>

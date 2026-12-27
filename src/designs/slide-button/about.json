@@ -1,0 +1,1 @@
+{ "name": "Slide button", "group": "Actions", "description": "Drag the knob all the way across to agree. Stop short and it glides home.", "script": { "name": "slideButton", "on": ".dh-slide" }, "small": true }

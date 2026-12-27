@@ -1,0 +1,192 @@
+/* The album it sits on. The menu itself is .dh-menu, and needs none of this. */
+.dh-album {
+  position: relative;
+  box-sizing: border-box;
+  width: 20.5em;
+  max-width: 100%;
+  padding: 0.625em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-album > img {
+  display: block;
+  width: 100%;
+  height: 15.5em;
+  border-radius: 1.125em;
+  object-fit: cover;
+}
+.dh-album p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.875em 0.625em 0.5em;
+}
+.dh-album strong,
+.dh-album span {
+  font-size: 0.9375em;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.dh-album span {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+.dh-album .dh-menu {
+  position: absolute;
+  top: 1.25em;
+  right: 1.25em;
+}
+
+.dh-menu {
+  position: relative;
+  width: 2.75em;
+  height: 2.75em;
+  z-index: 1;
+  color: var(--dh-fg, #171717);
+  /* The shadow follows the shape as it grows. */
+  filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.35)) drop-shadow(0 0.5em 0.875em rgb(0 0 0 / 0.1));
+}
+.dh-menu button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.dh-menu svg {
+  flex: none;
+  width: 1.3333em;
+  height: 1.3333em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dh-menu-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border-radius: 50%;
+  transition: opacity 180ms ease 80ms, scale 180ms ease, filter 180ms ease 80ms;
+}
+.dh-menu .dh-menu-dots svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+  stroke: none;
+}
+.dh-menu-dots:active {
+  scale: 0.92;
+}
+.dh-menu-dots:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.dh-menu[data-open] .dh-menu-dots {
+  opacity: 0;
+  filter: blur(4px);
+  pointer-events: none;
+  transition-delay: 0s;
+}
+/* The panel is always its full size. What changes is how much of it is cut away.
+   It is 1px bigger than it looks, so its own edge never shaves the curve. */
+.dh-menu-panel {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: calc(14.5em + 2px);
+  height: 17.5em;
+  background: var(--dh-raised, #fff);
+  clip-path: inset(1px 1px calc(100% - 2.75em - 1px) calc(100% - 2.75em - 1px) round 1.375em);
+  transition: clip-path 420ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.dh-menu[data-open] .dh-menu-panel {
+  clip-path: inset(1px 1px calc(100% - var(--tall, 11.8em) - 1px) 1px round 1.375em);
+}
+.dh-menu-list {
+  position: absolute;
+  inset: 1px 1px auto;
+  display: grid;
+  gap: 1px;
+  padding: 0.4375em;
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(4px);
+  transition: opacity 200ms ease, filter 200ms ease, translate 420ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s 200ms;
+}
+.dh-menu-list[data-level] {
+  translate: 2.5em 0;
+}
+.dh-menu[data-at] .dh-menu-list:not([data-level]) {
+  translate: -2.5em 0;
+}
+.dh-menu[data-open] .dh-menu-list[data-on] {
+  translate: 0 0;
+  opacity: 1;
+  visibility: visible;
+  filter: none;
+  transition-delay: 60ms, 60ms, 0s, 0s;
+}
+.dh-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  width: 100%;
+  height: 2.6667em;
+  padding: 0 0.75em 0 0.6em;
+  border-radius: 0.9333em;
+  outline: none;
+  font-size: 0.9375em;
+  text-align: left;
+  transition: background-color 120ms ease;
+}
+.dh-menu-list button:hover,
+.dh-menu-list button:focus-visible {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.dh-menu-list button:active {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.dh-menu kbd,
+.dh-menu .dh-menu-arrow {
+  margin-left: auto;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+  font: inherit;
+  font-size: 0.8667em;
+}
+.dh-menu .dh-menu-arrow {
+  margin-right: -0.25em;
+  font-size: 1em;
+}
+.dh-menu i {
+  width: 1.3333em;
+  height: 1.3333em;
+  border-radius: 0.4em;
+}
+.dh-menu hr {
+  height: 1px;
+  margin: 0.3125em 0.625em;
+  border: 0;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.dh-menu .dh-menu-bad {
+  color: color-mix(in srgb, #e5484d 82%, currentColor);
+}
+@media (pointer: coarse) {
+  .dh-menu-list button {
+    height: 2.9333em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-menu-panel,
+  .dh-menu-list {
+    transition: opacity 150ms ease;
+  }
+}

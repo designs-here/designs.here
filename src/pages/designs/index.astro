@@ -4,134 +4,187 @@ import Nav from '../../components/Nav.astro';
 import Tile from '../../components/Tile.astro';
 import Footer from '../../components/Footer.astro';
 import { designs, groups } from '../../data/designs';
-import { icon } from '../../data/icons';
 import { topics } from '../../data/topics';
+import { pictureOf } from '../../data/pictures';
 
+// The designs shown live here; the rest are pictures and need none of their code.
+const live = designs.filter((design) => !pictureOf(design)).map((design) => design.slug);
 const count = (group: string) => designs.filter((design) => design.group === group).length;
 ---
 
-<Base title="UI components and blocks in React, HTML and Figma" description="Every designs.here design in one place: buttons, loaders, hero sections, sign-in pages, dashboards, animated backgrounds and emails, with code in React, HTML and Figma." withDesigns>
+<Base title="UI components and blocks in React, HTML and Figma" description="Every designs.here design in one place: buttons, loaders, hero sections, sign-in pages, dashboards, animated backgrounds and emails, with code in React, HTML and Figma." withDesigns only={live}>
   <div class="wrap">
     <Nav />
 
-    <header class="browse-head">
-      <div>
-        <h1 class="page-title">Designs</h1>
-        <p class="muted">Open one, try it, copy the code. Most are free, with no account needed.</p>
-      </div>
+    <header class="top">
+      <h1>Designs</h1>
       <label class="search">
-        <Fragment set:html={icon('search', 14)} />
-        <input id="search" type="search" placeholder="Search designs" aria-label="Search designs" autocomplete="off" />
+        <input class="field" id="search" type="search" placeholder="Search by name" aria-label="Search designs" autocomplete="off" spellcheck="false" />
         <kbd>⌘K</kbd>
       </label>
     </header>
 
-    <div class="browse">
-      <aside>
-        <nav class="groups" aria-label="Groups">
-          <span class="groups-hover" aria-hidden="true"></span>
-          <span class="groups-pill" aria-hidden="true"></span>
-          <button type="button" data-group="" aria-pressed="true">All designs <span data-count="all">{designs.length}</span></button>
-          {
-            groups.map((group) => (
-              <button type="button" data-group={group} aria-pressed="false">
-                {group} <span data-count={`all.${group}`}>{count(group)}</span>
-              </button>
-            ))
-          }
-        </nav>
-      </aside>
-
-      <main>
-        <div class="tile-grid tile-grid--3" id="grid">
-          {designs.map((design) => <Tile design={design} />)}
-        </div>
-        <div class="empty" id="empty" hidden>
-          <p>No designs match that search.</p>
-          <p>Try a shorter word, or clear the search.</p>
-        </div>
-      </main>
+    <div class="bar">
+      <nav class="groups" aria-label="Groups">
+        <button type="button" data-group="" aria-pressed="true">All <span class="count" data-count="all">{designs.length}</span></button>
+        {
+          groups.map((group) => (
+            <button type="button" data-group={group} aria-pressed="false">
+              {group} <span class="count" data-count={`all.${group}`}>{count(group)}</span>
+            </button>
+          ))
+        }
+      </nav>
+      <div class="seg price" role="group" aria-label="Price">
+        <button type="button" data-price="" aria-pressed="true">All</button>
+        <button type="button" data-price="free" aria-pressed="false">Free</button>
+        <button type="button" data-price="pro" aria-pressed="false">Pro</button>
+      </div>
     </div>
 
-    <nav class="guides" aria-label="Guides">
-      <span class="faint">Guides</span>
-      {topics.map((topic) => <a class="pill" href={`/${topic.slug}/`}>{topic.short ?? topic.heading}</a>)}
-      <a class="pill" href="/skills/">Claude design skill</a>
-    </nav>
+    <main id="grid">
+      {
+        groups.map((group) => (
+          <section class="lot" data-group={group} aria-label={group}>
+            <h2>{group}</h2>
+            <div class="tile-grid">
+              {designs.filter((design) => design.group === group).map((design) => <Tile design={design} picture />)}
+            </div>
+          </section>
+        ))
+      }
+      <div class="empty" id="empty" hidden>
+        <p>Nothing by that name.</p>
+        <button class="btn" type="button" id="reset">Show everything</button>
+      </div>
+    </main>
 
-    <Footer />
+    <nav class="guides" aria-label="Guides">
+      <h2>Guides</h2>
+      <div>
+        {topics.map((topic) => <a href={`/${topic.slug}/`}>{topic.short ?? topic.heading}</a>)}
+        <a href="/skills/">Claude design skill</a>
+      </div>
+    </nav>
   </div>
+  <Footer />
 </Base>
 
 <script>
   const search = document.querySelector<HTMLInputElement>('#search')!;
-  const tiles = [...document.querySelectorAll<HTMLElement>('#grid .tile')];
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.groups button')];
+  const grid = document.querySelector<HTMLElement>('#grid')!;
+  const lots = [...grid.querySelectorAll<HTMLElement>('.lot')].map((lot) => ({ lot, tiles: [...lot.querySelectorAll<HTMLElement>('.tile')] }));
+  const groupButtons = [...document.querySelectorAll<HTMLButtonElement>('.groups button')];
+  const priceButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-price]')];
+  const bar = document.querySelector<HTMLElement>('.bar')!;
   const empty = document.querySelector<HTMLElement>('#empty')!;
   let group = '';
+  let price = '';
 
   function apply() {
     const words = search.value.trim().toLowerCase();
     let shown = 0;
-    for (const tile of tiles) {
-      const inGroup = !group || tile.dataset.group === group;
-      const matches = !words || tile.dataset.name!.includes(words) || tile.dataset.group!.toLowerCase().includes(words);
-      tile.hidden = !(inGroup && matches);
-      if (!tile.hidden) shown += 1;
+    for (const { lot, tiles } of lots) {
+      const before = shown;
+      const inGroup = !group || lot.dataset.group === group;
+      const named = !words || lot.dataset.group!.toLowerCase().includes(words);
+      for (const tile of tiles) {
+        const inPrice = !price || 'pro' in tile.dataset === (price === 'pro');
+        tile.hidden = !(inGroup && inPrice && (named || tile.dataset.name!.includes(words)));
+        if (!tile.hidden) shown += 1;
+      }
+      lot.hidden = shown === before;
     }
+    // With one group on show its name is already picked out above.
+    grid.toggleAttribute('data-one', Boolean(group));
     empty.hidden = shown > 0;
+    for (const button of groupButtons) button.setAttribute('aria-pressed', String(button.dataset.group === group));
+    for (const button of priceButtons) button.setAttribute('aria-pressed', String(button.dataset.price === price));
   }
 
-  for (const button of buttons) {
+  /** The chosen group is kept in the address, so it can be shared and the back button returns to it. */
+  function pick(next: string) {
+    group = next;
+    const url = new URL(location.href);
+    if (group) url.searchParams.set('group', group);
+    else url.searchParams.delete('group');
+    history.replaceState(history.state, '', url);
+    apply();
+    const top = grid.offsetTop - bar.offsetHeight;
+    if (scrollY > top) scrollTo({ top });
+  }
+
+  for (const button of groupButtons) button.addEventListener('click', () => pick(button.dataset.group!));
+  for (const button of priceButtons) {
     button.addEventListener('click', () => {
-      group = button.dataset.group ?? '';
-      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      price = button.dataset.price!;
       apply();
     });
   }
   search.addEventListener('input', apply);
-
-  // The sliding pills: one marks the chosen group, a fainter one follows the pointer.
-  const nav = document.querySelector<HTMLElement>('.groups')!;
-  const pill = nav.querySelector<HTMLElement>('.groups-pill')!;
-  const hover = nav.querySelector<HTMLElement>('.groups-hover')!;
-
-  function place(marker: HTMLElement, button: HTMLElement, animate: boolean) {
-    if (!animate) marker.style.transition = 'none';
-    marker.style.width = button.offsetWidth + 'px';
-    marker.style.height = button.offsetHeight + 'px';
-    marker.style.transform = `translate(${button.offsetLeft}px, ${button.offsetTop}px)`;
-    if (!animate) {
-      void marker.offsetWidth; // apply the jump before transitions come back
-      marker.style.transition = '';
-    }
-  }
-
-  const chosen = () => buttons.find((button) => button.getAttribute('aria-pressed') === 'true')!;
+  document.querySelector('#reset')!.addEventListener('click', () => {
+    search.value = '';
+    price = '';
+    pick('');
+  });
 
   // A link such as /designs/?group=Emails opens with that group already chosen.
   const wanted = new URLSearchParams(location.search).get('group');
-  const start = buttons.find((button) => wanted && button.dataset.group === wanted);
-  if (start) {
-    group = wanted!;
-    for (const other of buttons) other.setAttribute('aria-pressed', String(other === start));
-    apply();
-  }
-  place(pill, chosen(), false);
-  nav.dataset.ready = '';
+  if (groupButtons.some((button) => wanted && button.dataset.group === wanted)) group = wanted!;
+  apply();
 
-  for (const button of buttons) {
-    button.addEventListener('click', () => place(pill, button, true));
-    button.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      // Appear in place on the way in; slide between rows after that.
-      place(hover, button, hover.dataset.on === 'true');
-      hover.dataset.on = 'true';
+  // A small effect plays again when it is pointed at. (The full-page ones are pictures; see below.)
+  for (const tile of grid.querySelectorAll<HTMLElement>('.lot[data-group="Effects"] .tile:has(.stage:not(.stage--picture, .stage--block))')) {
+    let last = performance.now();
+    tile.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch' || performance.now() - last < 2500) return;
+      last = performance.now();
+      tile.querySelector('.stage')!.firstElementChild!.dispatchEvent(new Event('play'));
     });
   }
-  nav.addEventListener('pointerleave', () => (hover.dataset.on = 'false'));
-  window.addEventListener('resize', () => place(pill, chosen(), false));
-  document.fonts?.ready.then(() => place(pill, chosen(), false));
+
+  // A background or an effect plays while it is pointed at or its link has the keyboard. One at a time, and never
+  // while the page is on the move.
+  if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    let on: HTMLElement | null = null;
+    let timer = 0;
+    let moved = 0;
+    addEventListener('scroll', () => (moved = performance.now()), { passive: true });
+    const stop = () => {
+      window.clearTimeout(timer);
+      const frame = on?.querySelector('iframe');
+      if (frame) {
+        delete frame.dataset.on;
+        window.setTimeout(() => frame.remove(), 200);
+      }
+      on = null;
+    };
+    const play = () => {
+      if (!on) return;
+      if (performance.now() - moved < 160) {
+        timer = window.setTimeout(play, 160);
+        return;
+      }
+      const frame = document.createElement('iframe');
+      frame.src = on.dataset.live!;
+      frame.title = '';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.addEventListener('load', () => (frame.dataset.on = ''));
+      on.append(frame);
+    };
+    const point = (event: Event) => {
+      const next = (event.target as Element).closest('.tile')?.querySelector<HTMLElement>('[data-live]') ?? null;
+      if (next === on) return;
+      stop();
+      on = next;
+      if (on) timer = window.setTimeout(play, 120);
+    };
+    grid.addEventListener('pointerover', point);
+    grid.addEventListener('focusin', point);
+    grid.addEventListener('pointerleave', stop);
+    grid.addEventListener('focusout', stop);
+  }
 
   // Command K (or Control K) jumps to the search field.
   document.addEventListener('keydown', (event) => {
@@ -144,182 +197,204 @@ const count = (group: string) => designs.filter((design) => design.group === gro
 </script>
 
 <style>
-  .guides {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 56px;
-  }
-  .browse-head {
+  .top {
     display: flex;
     align-items: flex-end;
+    justify-content: space-between;
     gap: 24px;
-    padding: 48px 4px 32px;
+    padding: 56px 0 28px;
   }
-  .browse-head > div {
-    flex: 1;
-  }
-  .browse-head p {
-    margin-top: 4px;
+  .top h1 {
+    font-size: clamp(44px, 5.4vw, 80px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.055em;
   }
   .search {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 300px;
-    height: 32px;
-    padding: 0 6px 0 11px;
-    border-radius: var(--radius-control);
-    background: var(--color-well);
-    color: var(--color-ink-3);
-  }
-  .search:focus-within {
-    outline: 2px solid var(--color-ink-3);
-    outline-offset: 0;
-  }
-  .search input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    background: transparent;
-    color: var(--color-ink);
-    outline: none;
-  }
-  .search input::placeholder {
-    color: var(--color-ink-3);
+    position: relative;
+    display: block;
+    width: min(100%, 360px);
   }
   .search input::-webkit-search-cancel-button {
     display: none;
   }
   .search kbd {
-    display: inline-flex;
-    align-items: center;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 5px;
-    background: var(--color-raised);
-    color: var(--color-ink-2);
-    font: 400 10px/16px var(--font-mono);
-    box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 1px rgb(23 23 23 / 0.08);
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    color: var(--color-ink-3);
+    font: 400 14px/20px var(--font-mono);
   }
-  .browse {
-    display: flex;
-    align-items: flex-start;
-    gap: 40px;
-  }
-  .browse aside {
-    width: 220px;
-    flex-shrink: 0;
-  }
-  .browse main {
-    flex: 1;
-    min-width: 0;
-  }
-  .groups {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .groups button {
-    position: relative;
-    z-index: 1;
-    transition: color 150ms var(--ease);
+  /* The groups stay in reach all the way down. */
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 30px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: var(--radius-control);
-    background: transparent;
-    color: var(--color-ink-2);
-    text-align: left;
-    cursor: pointer;
+    gap: 24px;
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 12px var(--gutter);
+    background: var(--color-ground);
   }
-  .groups button span {
-    font: 400 var(--text-meta) / 16px var(--font-mono);
+  .groups {
+    display: flex;
+    gap: 22px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .groups button {
+    flex: none;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--color-ink-3);
+    font: 500 16px/24px var(--font-sans);
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    transition: color 120ms var(--ease);
+  }
+  .groups button:focus-visible {
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+  .groups .count {
+    margin-left: 2px;
+    font-size: 13px;
+    opacity: 0.8;
   }
   .groups button[aria-pressed='true'] {
-    color: var(--color-on-accent);
+    color: var(--color-ink);
   }
-  .groups button span {
-    transition: color 150ms var(--ease);
+  @media (hover: hover) {
+    .groups button:hover {
+      color: var(--color-ink);
+    }
   }
-  .groups button[aria-pressed='true'] span {
-    color: rgb(255 255 255 / 0.8);
+  .price {
+    flex: none;
   }
-  /* Before the script has placed the pill, the chosen row carries its own fill. */
-  .groups:not([data-ready]) button[aria-pressed='true'] {
-    background: var(--color-accent);
+  .lot {
+    padding-top: 12px;
   }
-  .groups-pill,
-  .groups-hover {
+  .lot + .lot {
+    padding-top: 88px;
+  }
+  #grid[data-one] .lot {
+    padding-top: 12px;
+  }
+  .lot[hidden] {
+    display: none;
+  }
+  .lot h2 {
+    margin-bottom: 20px;
+    font: 500 32px/40px var(--font-sans);
+    letter-spacing: -0.04em;
+  }
+  #grid[data-one] .lot h2 {
     position: absolute;
-    left: 0;
-    top: 0;
-    border-radius: var(--radius-control);
-    pointer-events: none;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-  /* The chosen group is drawn like the blue button, as on the design pages. */
-  .groups-pill {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 84%, #fff) 0%, var(--color-accent) 100%);
-    box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.3),
-      0 0 0 1px var(--color-accent-deep),
-      0 1px 2px 0 color-mix(in srgb, var(--color-accent-deep) 45%, transparent),
-      0 4px 8px -3px color-mix(in srgb, var(--color-accent-deep) 40%, transparent);
-    opacity: 0;
-    /* A soft overshoot, like an iOS segmented control. */
-    transition:
-      transform 380ms cubic-bezier(0.3, 1.25, 0.4, 1),
-      width 380ms cubic-bezier(0.3, 1.25, 0.4, 1),
-      height 380ms cubic-bezier(0.3, 1.25, 0.4, 1);
+  .tile-grid :global([data-tile-note]) {
+    display: none;
   }
-  .groups[data-ready] .groups-pill {
-    opacity: 1;
+  .lot:is([data-group='Blocks'], [data-group='Backgrounds']) .tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .groups-hover {
-    background: rgb(23 23 23 / 0.05);
-    opacity: 0;
-    transition:
-      transform 220ms var(--ease),
-      width 220ms var(--ease),
-      height 220ms var(--ease),
-      opacity 150ms var(--ease);
-  }
-  .groups-hover[data-on='true'] {
-    opacity: 1;
+  .lot[data-group='Emails'] .tile-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .empty {
-    padding: 64px 0;
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+    padding: 24px 0 120px;
     color: var(--color-ink-2);
-    text-align: center;
+    font-size: 26px;
+    line-height: 34px;
+    letter-spacing: -0.035em;
+  }
+  .empty[hidden] {
+    display: none;
+  }
+  .guides {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 12fr);
+    gap: 40px;
+    padding-top: 140px;
+  }
+  .guides h2 {
+    font: 500 16px/28px var(--font-sans);
+    letter-spacing: -0.015em;
+  }
+  .guides div {
+    columns: 3;
+    column-gap: 20px;
+    color: var(--color-ink-2);
+    font-size: 15px;
+    line-height: 28px;
+  }
+  .guides a {
+    display: block;
+  }
+  @media (hover: hover) {
+    .guides a:hover {
+      color: var(--color-ink);
+    }
+  }
+  @media (max-width: 1180px) {
+    .tile-grid,
+    .lot[data-group='Emails'] .tile-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   @media (max-width: 960px) {
-    .browse {
-      flex-direction: column;
-      gap: 24px;
+    .top {
+      padding: 32px 0 12px;
     }
-    .browse aside {
-      width: 100%;
+    .bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding-block: 4px 8px;
     }
     .groups {
-      flex-direction: row;
-      flex-wrap: wrap;
+      margin: 0 calc(var(--gutter) * -1);
+      padding: 0 var(--gutter);
     }
-    .groups button {
-      gap: 8px;
+    .price {
+      align-self: flex-start;
     }
-      .browse-head {
+    .search kbd {
+      display: none;
+    }
+    .guides {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      padding-top: 88px;
+    }
+    .guides div {
+      columns: 1;
+      line-height: 44px;
+    }
+  }
+  @media (max-width: 760px) {
+    .top {
       flex-direction: column;
       align-items: stretch;
     }
     .search {
       width: 100%;
+    }
+    .tile-grid,
+    .lot:is([data-group='Blocks'], [data-group='Backgrounds'], [data-group='Emails']) .tile-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

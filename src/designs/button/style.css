@@ -1,0 +1,44 @@
+.dh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  height: 3.1429em;
+  padding: 0 1.4286em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dh-accent, var(--dh-fg, #171717));
+  color: var(--dh-on-accent, var(--dh-raised, #fff));
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, scale 150ms ease;
+}
+.dh-button:active {
+  scale: 0.96;
+}
+.dh-button:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}
+.dh-button--quiet {
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+}
+@media (hover: hover) {
+  .dh-button:hover {
+    background: color-mix(in srgb, var(--dh-accent, var(--dh-fg, #171717)), var(--dh-on-accent, var(--dh-raised, #fff)) 14%);
+  }
+  .dh-button--quiet:hover {
+    background: color-mix(in srgb, var(--dh-raised, #fff), var(--dh-fg, #171717) 5%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-button {
+    transition: background-color 150ms ease;
+  }
+}

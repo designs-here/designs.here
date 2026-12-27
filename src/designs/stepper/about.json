@@ -1,0 +1,1 @@
+{ "name": "Stepper", "group": "Status", "description": "Where an order has got to. The line runs on to the next stop before that stop lights up.", "script": { "name": "stepper", "on": ".dh-route" } }

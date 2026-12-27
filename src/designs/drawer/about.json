@@ -1,0 +1,1 @@
+{ "name": "Drawer", "group": "Controls", "description": "A sheet with three stops. Drag it from anywhere, flick it, or pull past the end and feel it stretch.", "script": { "name": "drawer", "on": ".dh-drawer" } }

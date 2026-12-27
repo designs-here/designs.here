@@ -1,0 +1,1 @@
+{ "name": "Side nav", "group": "Controls", "description": "The highlight moves like a caterpillar: its front leaves first and its back catches up.", "script": { "name": "sideNav", "on": ".dh-sidenav" } }

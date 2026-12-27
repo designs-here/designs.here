@@ -1,0 +1,162 @@
+.dh-voice {
+  box-sizing: border-box;
+  width: 21.5em;
+  max-width: 100%;
+  padding: 1.125em;
+  border-radius: 1.75em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-voice p {
+  margin: 0;
+}
+.dh-voice header {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+.dh-voice img {
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.dh-voice header p {
+  flex: 1;
+  min-width: 0;
+}
+.dh-voice strong,
+.dh-voice header span {
+  display: block;
+  font-size: 0.9375em;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.dh-voice header span {
+  font-size: 0.8125em;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+.dh-voice button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  transition: scale 150ms ease;
+}
+.dh-voice button:active {
+  scale: 0.94;
+}
+.dh-voice-pace {
+  position: relative;
+  min-width: 3.4em;
+  height: 2.3em;
+  padding: 0 0.75em;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font-size: 0.8125em !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums;
+}
+/* A finger gets 44px whatever the pill's size. */
+.dh-voice-pace::after {
+  content: '';
+  position: absolute;
+  inset: -0.6em 0;
+}
+.dh-voice-play {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin: 1.125em 0 1em;
+}
+.dh-voice-play button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75em;
+  height: 2.75em;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--dh-fg, #171717);
+  color: var(--dh-raised, #fff);
+}
+.dh-voice-play svg {
+  width: 1.25em;
+  height: 1.25em;
+  overflow: visible;
+}
+.dh-voice-play path {
+  transform-origin: 50% 50%;
+  transition: opacity 160ms ease, scale 260ms cubic-bezier(0.34, 1.36, 0.64, 1), filter 160ms ease;
+}
+.dh-voice:not([data-playing]) .dh-voice-stop,
+.dh-voice[data-playing] .dh-voice-go {
+  opacity: 0;
+  scale: 0.5;
+  filter: blur(2px);
+}
+.dh-voice-wave {
+  position: relative;
+  flex: 1;
+  height: 2.75em;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  border-radius: 0.5em;
+}
+/* Two copies of the same wave: a quiet one, and a dark one uncovered as it plays. */
+.dh-voice-wave > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: color-mix(in srgb, var(--dh-fg, #171717) 20%, transparent);
+}
+.dh-voice-wave > div + div {
+  color: var(--dh-fg, #171717);
+  clip-path: inset(0 calc(100% - var(--at, 0) * 100%) 0 0);
+}
+.dh-voice-wave i {
+  width: 0.125em;
+  height: calc(var(--peak) * 0.0833em);
+  min-height: 0.1875em;
+  border-radius: 999px;
+  background: currentColor;
+}
+.dh-voice-wave:focus-visible,
+.dh-voice button:focus-visible {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 3px;
+}
+.dh-voice time {
+  min-width: 2.1em;
+  font-size: 0.8125em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+.dh-voice-words {
+  font-size: 1.0625em;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.dh-voice-words span {
+  cursor: pointer;
+  color: color-mix(in srgb, currentColor 36%, transparent);
+  transition: color 280ms ease;
+}
+.dh-voice-words span[data-said] {
+  color: inherit;
+}
+@media (hover: hover) {
+  .dh-voice-words span:hover {
+    color: inherit;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-voice-play path {
+    transition: opacity 160ms ease;
+  }
+}

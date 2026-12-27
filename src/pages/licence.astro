@@ -7,57 +7,61 @@ import Footer from '../components/Footer.astro';
 <Base title="Licence" description="What you can and cannot do with designs from designs.here, in plain words.">
   <div class="wrap">
     <Nav />
-    <main class="licence">
-      <h1 class="page-title">The licence</h1>
-      <p class="muted">In plain words. It covers the free designs and everything in Pro.</p>
-      <ul class="panel">
-        <li><span class="mono yes">Yes</span>Use it in your own projects and in client work.</li>
-        <li><span class="mono yes">Yes</span>Ship it inside products you sell.</li>
-        <li><span class="mono faint">No</span>Resell or give away the pieces themselves.</li>
-      </ul>
-      <p class="note faint">
-        The licence is part of our <a href="/terms/">terms</a>.
+    <main>
+      <header class="head">
+        <h1 class="page-title">The licence</h1>
+        <p>In plain words. It covers the free designs and everything in Pro.</p>
+      </header>
+      <dl>
+        <div><dt>Yes</dt><dd>Use it in your own projects and in client work.</dd></div>
+        <div><dt>Yes</dt><dd>Ship it inside products you sell.</dd></div>
+        <div class="no"><dt>No</dt><dd>Resell or give away the pieces themselves.</dd></div>
+      </dl>
+      <p class="note">
+        The licence is part of our <a class="link" href="/terms/">terms</a>.
       </p>
     </main>
-    <Footer />
   </div>
+  <Footer />
 </Base>
 
 <style>
-  .licence {
-    max-width: 560px;
-    padding: 48px 4px 0;
+  dl {
+    margin: 0;
+    border-top: 1px solid var(--color-line);
+    font-size: 38px;
+    line-height: 48px;
+    letter-spacing: -0.04em;
   }
-  .licence > p {
-    margin-top: 4px;
+  dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 10fr);
+    gap: 0 40px;
+    padding: 24px 0 28px;
+    border-bottom: 1px solid var(--color-line);
   }
-  ul {
-    margin-top: 24px;
-    padding: 4px 20px;
-    list-style: none;
+  dd {
+    margin: 0;
+    text-wrap: balance;
   }
-  li {
-    display: flex;
-    gap: 12px;
-    padding: 13px 0;
-    border-bottom: 0.5px solid var(--color-line);
+  .no {
+    color: var(--color-ink-3);
   }
-  li:last-child {
-    border-bottom: 0;
+  .note {
+    margin-top: 28px;
+    color: var(--color-ink-2);
+    font-size: 16px;
+    line-height: 24px;
   }
-  li span {
-    width: 28px;
-    flex-shrink: 0;
-    line-height: 20px;
-  }
-  .yes {
-    color: var(--color-green-ink);
-  }
-  .licence .note a {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .licence .note {
-    margin-top: 16px;
+  @media (max-width: 960px) {
+    dl {
+      font-size: 26px;
+      line-height: 34px;
+    }
+    dl div {
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 0 12px;
+      padding: 18px 0 20px;
+    }
   }
 </style>

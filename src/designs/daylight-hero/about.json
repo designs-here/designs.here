@@ -1,0 +1,1 @@
+{ "name": "Daylight hero", "group": "Blocks", "kind": "block", "description": "A landing page opener with the whole day in it. Drag the sun along the horizon and the sky goes from night to dawn, noon and dusk.", "shot": 4200, "script": { "name": "daylightHero", "on": ".dh-daylight" } }

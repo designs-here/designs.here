@@ -1,0 +1,1 @@
+{ "name": "Textarea", "group": "Forms", "description": "Grows with what you write. The ring fills as you go and only starts counting when you are nearly out of room.", "script": { "name": "textArea", "on": ".dh-area" }, "small": true }

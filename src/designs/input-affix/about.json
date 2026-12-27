@@ -1,0 +1,1 @@
+{ "name": "Amount field", "group": "Forms", "description": "The words around the number move over as it grows, and the commas put themselves in. Type a letter and it shakes its head.", "small": true, "script": { "name": "amountField", "on": ".dh-amount" } }

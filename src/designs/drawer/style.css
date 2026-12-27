@@ -1,0 +1,107 @@
+.dh-drawer {
+  position: relative;
+  overflow: hidden;
+  width: 20.5em;
+  max-width: 100%;
+  height: 24em;
+  border-radius: 1.75em;
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-drawer-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Its colours are mixed with the ground, so it goes dark along with everything else. */
+.dh-drawer-land {
+  fill: var(--dh-well, #ededeb);
+}
+.dh-drawer-park {
+  fill: color-mix(in srgb, #8fcf70 38%, var(--dh-well, #ededeb));
+}
+.dh-drawer-sea {
+  fill: color-mix(in srgb, #7cc4f2 50%, var(--dh-well, #ededeb));
+}
+.dh-drawer-road,
+.dh-drawer-main {
+  fill: none;
+  stroke: var(--dh-raised, #fff);
+}
+.dh-drawer-main {
+  stroke: color-mix(in srgb, #ffc93c 55%, var(--dh-raised, #fff));
+}
+.dh-drawer-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  padding: 1.75em 1.25em 0.5em;
+  border-radius: 1.5em 1.5em 0 0;
+  background: var(--dh-raised, #fff);
+  box-shadow: 0 -0.25em 1.5em rgb(0 0 0 / 0.08);
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateY(var(--down, 0px));
+  transition: transform 460ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* More of the same below, for when it is pulled past the top. */
+.dh-drawer-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8em;
+  background: inherit;
+}
+.dh-drawer-sheet[data-held] {
+  cursor: grabbing;
+  transition: none;
+}
+.dh-drawer-grip {
+  position: absolute;
+  top: 0.625em;
+  left: calc(50% - 1.125em);
+  width: 2.25em;
+  height: 0.25em;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.dh-drawer-sheet:focus-visible .dh-drawer-grip {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.dh-drawer h3 {
+  margin: 0 0 0.375em;
+  font-size: 1.125em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.dh-drawer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dh-drawer li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 3.0667em;
+  font-size: 0.9375em;
+  font-weight: 500;
+}
+.dh-drawer li + li {
+  border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent);
+}
+.dh-drawer li span {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-drawer-sheet {
+    transition: none;
+  }
+}

@@ -1,0 +1,64 @@
+.dh-slider {
+  --at: 0.5;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 20em;
+  max-width: 100%;
+  height: 3.25em;
+  border-radius: 1.125em;
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+  cursor: ew-resize;
+}
+.dh-slider-words {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.2em;
+  font-size: 0.9375em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+.dh-slider-level {
+  background: var(--dh-accent, var(--dh-fg, #171717));
+  color: var(--dh-on-accent, var(--dh-raised, #fff));
+  clip-path: inset(0 calc((1 - var(--at)) * 100%) 0 0);
+}
+/* The grip, just inside the edge of the level. */
+.dh-slider-level::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(var(--at) * 100% - 0.6em);
+  width: 0.2em;
+  height: 1.2em;
+  margin-top: -0.6em;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.4;
+  transition: height 240ms cubic-bezier(0.22, 1, 0.36, 1), margin 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+}
+.dh-slider:hover .dh-slider-level::after,
+.dh-slider:active .dh-slider-level::after {
+  height: 1.7em;
+  margin-top: -0.85em;
+  opacity: 0.8;
+}
+.dh-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+  touch-action: pan-y;
+}
+.dh-slider:has(input:focus-visible) {
+  outline: 2px solid var(--dh-fg, #171717);
+  outline-offset: 2px;
+}

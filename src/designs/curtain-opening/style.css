@@ -1,0 +1,59 @@
+.dh-curtain {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  width: 100%;
+  height: var(--dh-tall, 100svh); /* The whole screen, unless you set --dh-tall. */
+  background: var(--dh-raised, #fff);
+  color: var(--dh-fg, #171717);
+}
+.dh-curtain-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5cqmin;
+  padding: 6cqmin 5cqmin 5cqmin;
+}
+.dh-curtain-page h1 {
+  max-width: 7em;
+  margin: 0;
+  font-size: 13.5cqmin;
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+.dh-curtain-page img {
+  flex: 1;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border-radius: 4cqmin;
+  object-fit: cover;
+}
+.dh-curtain-cloth {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.dh-curtain[data-playing] .dh-curtain-cloth {
+  visibility: visible;
+}
+.dh-curtain-cloth svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #171717;
+}
+.dh-curtain-cloth p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #fff;
+  font-size: 8cqmin;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}

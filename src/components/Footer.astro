@@ -1,317 +1,219 @@
 ---
-// The site footer, the same on every page: the white page breaks up into the
-// hero's dithered blue, then the Pro pitch and the links.
-import Logo from './Logo.astro';
-import Scene from './Scene.astro';
+// The site footer, the same on every page: the Pro line, the links, and the site's name with the sun coming
+// up behind it (the Sunrise wordmark, a Pro design).
 import { site } from '../data/site';
+import Logo from './Logo.astro';
 
 interface Props {
-  /** The home page already draws the scene's shared parts in its hero. */
-  home?: boolean;
+  /** Without the Pro line, for a page that has just made that offer. */
+  plain?: boolean;
 }
-const { home = false } = Astro.props;
+const { plain = false } = Astro.props;
+
+const lists = [
+  { name: 'Library', links: [['Designs', '/designs/'], ['Shipped', '/shipped/'], ['MCP', '/mcp/'], ['Design skill', '/skills/']] },
+  { name: 'Pro', links: [['Get Pro', site.proUrl], ['Affiliates', '/affiliates/'], ['Your account', '/account/'], ['GitHub', site.githubUrl]] },
+  { name: 'Legal', links: [['Licence', '/licence/'], ['Terms', '/terms/'], ['Privacy', '/privacy/']] },
+];
 ---
 
-<footer class="closing">
-  <div class="closing-fill" />
-  <Scene flipped standalone={!home} />
-  <div class="closing-pitch closing-pitch--member">
-    <span class="mono">pro.designs.here</span>
-    <h2>
-      Thank you
-      <br />
-      for supporting us.
-    </h2>
-    <p>
-      You have Pro. Your purchase is what lets us keep making these.{' '}
-      <br />
-      Your skills and licence key are in your account.
-    </p>
-    <div class="closing-actions">
-      <a class="btn btn--ink btn--lg" href="/account/">Open your account</a>
-    </div>
+<footer class="foot">
+  <div class="wrap foot-top">
+    {
+      plain ? (
+        <a class="foot-brand" href="/" aria-label="designs.here home">
+          <Logo size={26} />
+        </a>
+      ) : (
+        <>
+          <div class="foot-pitch foot-pitch--offer">
+            <h2>All of it, once, for {site.proPrice}.</h2>
+            <p>It goes up to {site.proFullPrice} when pre‑purchase ends.</p>
+            <a class="btn btn--ink btn--lg" href={site.proUrl}>Get Pro</a>
+          </div>
+          <div class="foot-pitch foot-pitch--member">
+            <h2>You have Pro. Thank you.</h2>
+            <p>Your skills and licence key are in your account.</p>
+            <a class="btn btn--ink btn--lg" href="/account/">Open your account</a>
+          </div>
+        </>
+      )
+    }
+    {
+      lists.map((list) => (
+        <nav aria-label={list.name}>
+          <h3>{list.name}</h3>
+          {list.links.map(([label, href]) => <a href={href}>{label}</a>)}
+          {list.name === 'Legal' && <button type="button" data-consent-open>Privacy choices</button>}
+        </nav>
+      ))
+    }
   </div>
-  <div class="closing-pitch closing-pitch--offer">
-    <span class="mono">pro.designs.here</span>
-    <h2>
-      Want more?
-      <br />
-      Get Pro access.
-    </h2>
-    <p>
-      More designs and blocks, an MCP, and agent skills for better design.{' '}
-      <br />
-      Pre-purchase for {site.proPrice} before it goes up to {site.proFullPrice}.
-    </p>
-    <div class="closing-actions">
-      <a class="btn btn--ink btn--lg" href={site.proUrl}>
-        Pre-purchase Pro
-      </a>
-    </div>
+  <div class="foot-scene" aria-hidden="true" data-sunrise>
+    <canvas></canvas>
+    <p class="foot-name"><span data-name>designs.here</span><i></i></p>
   </div>
-  <div class="closing-links">
-    <div class="closing-brand">
-      <a href="/" class="closing-wordmark">
-        <Logo size={22} inverse />
-        <span>
-          designs.here<sup>™</sup>
-        </span>
-      </a>
-      <p>{site.tagline}</p>
-    </div>
-    <nav aria-label="Explore">
-      <span class="mono">Explore</span>
-      <a href="/designs/">Designs</a>
-      <a href="/shipped/">Recently shipped</a>
-      <a href="/licence/">Licence</a>
-    </nav>
-    <nav aria-label="The label">
-      <span class="mono">The label</span>
-      <a href={site.proUrl}>Pro</a>
-      <a href="/skills/">Design skill</a>
-      <a href="/affiliates/">Affiliates</a>
-      <a href={site.githubUrl}>Star on GitHub</a>
-    </nav>
-    <nav aria-label="Legal">
-      <span class="mono">Legal</span>
-      <a href="/terms/">Terms</a>
-      <a href="/privacy/">Privacy</a>
-      <button type="button" data-consent-open>Privacy choices</button>
-    </nav>
-    <div class="closing-end">
-      <div class="theme" role="group" aria-label="Appearance">
-        <button type="button" data-site-theme="light" aria-pressed="true">Light</button>
-        <button type="button" data-site-theme="dark" aria-pressed="false">Dark</button>
-      </div>
-      <span class="mono">© 2026 {site.company.name}</span>
-    </div>
-  </div>
+  <p class="wrap foot-end">© 2026 {site.company.name}</p>
 </footer>
 
 <script>
-  // The Light / Dark switch. The choice is saved and applied before paint by a
-  // small script in the page head.
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-site-theme]');
-  const current = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-  const show = () => buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.siteTheme === current())));
-
-  buttons.forEach((button) =>
-    button.addEventListener('click', () => {
-      const theme = button.dataset.siteTheme!;
-      if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
-      else delete document.documentElement.dataset.theme;
-      try {
-        localStorage.setItem('theme', theme);
-      } catch {}
-      show();
-      document.dispatchEvent(new Event('themechange'));
-    }),
-  );
-  show();
-
-  // The blur along the bottom of the window is for content passing under it.
-  // At the end of the page there is nothing more to come, so it lifts off the footer.
-  const blur = document.querySelector<HTMLElement>('.edge-blur');
-  const end = document.querySelector('.closing-links');
-  if (blur && end) {
-    new IntersectionObserver(([entry]) => blur.classList.toggle('edge-blur--off', entry.isIntersecting), {
-      rootMargin: '0px 0px 80px 0px',
-    }).observe(end);
+  // The sunrise is a Pro design, so its code is in src/private, which the public repository leaves out.
+  // Without it the name is plain. It is fetched when the end of the page is near.
+  type Effect = { sunriseWordmark: (scene: HTMLElement) => () => void };
+  const [load] = Object.values(import.meta.glob<Effect>('../private/designs/sunrise-wordmark/script.js'));
+  const scene = document.querySelector<HTMLElement>('[data-sunrise]');
+  if (scene && load) {
+    const near = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        (await load()).sunriseWordmark(scene);
+      },
+      { rootMargin: '800px 0px' },
+    );
+    near.observe(scene);
   }
 </script>
 
 <style>
-  .closing-pitch.closing-pitch--member,
-  :global(:root[data-member]) .closing-pitch.closing-pitch--offer {
-    display: none;
-  }
-  :global(:root[data-member]) .closing-pitch.closing-pitch--member {
-    display: flex;
-  }
-
-  .closing-end {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 12px;
-  }
-  .theme {
-    display: flex;
-    padding: 3px;
-    border-radius: 9px;
-    background: rgb(255 255 255 / 0.12);
-    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
-  }
-  .theme button {
-    height: 24px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: rgb(255 255 255 / 0.8);
-    cursor: pointer;
-  }
-  .theme button[aria-pressed='true'] {
-    background: #fff;
-    color: #171717;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-  }
-  .theme button:focus-visible {
-    outline-color: #fff;
-  }
-  @media (pointer: coarse) {
-    .theme button {
-      height: 36px;
-      padding: 0 14px;
-    }
-  }
-  .closing {
+  .foot {
     position: relative;
-    /* Full width of the window, however wide the page column is. */
-    width: 100vw;
-    height: calc(830px + var(--closing-grow));
-    margin: 16px 0 0 calc(50% - 50vw);
-    overflow: hidden;
-    color: var(--color-on-accent);
+    margin-top: 140px;
   }
-  .closing-fill {
-    position: absolute;
-    inset: calc(500px + var(--closing-grow)) 0 0;
-    background: var(--color-accent-deep);
+  .foot-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 160px);
+    gap: 40px;
+    padding-top: 72px;
+    /* Over the top of the sky, which reaches up behind the links. */
+    z-index: 1;
   }
-  .closing-pitch {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(340px + var(--closing-grow));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0 20px;
-    text-align: center;
-  }
-  .closing-pitch .mono {
-    opacity: 0.75;
-  }
-  .closing-pitch h2 {
-    margin-top: 14px;
-    font: 500 40px/44px var(--font-sans);
+  .foot h2 {
+    font: 500 var(--text-section) / 1.1 var(--font-sans);
     letter-spacing: -0.04em;
   }
-  .closing-pitch p {
-    margin-top: 14px;
-    font-size: 13px;
+  .foot-brand {
+    justify-self: start;
+    height: fit-content;
   }
-  .closing-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 28px;
+  .foot-pitch p {
+    margin: 12px 0 28px;
+    color: var(--color-ink-2);
+    font-size: 16px;
+    line-height: 24px;
   }
-  .closing-links {
-    position: absolute;
-    /* Lined up with the page column above it. */
-    left: max(calc(var(--gutter) + 4px), calc(50% - 588px));
-    right: max(calc(var(--gutter) + 4px), calc(50% - 588px));
-    bottom: 36px;
-    display: flex;
-    align-items: flex-end;
-    gap: 72px;
-    padding-top: 28px;
-    border-top: 0.5px solid rgb(255 255 255 / 0.22);
+  .foot-pitch--member,
+  :global(:root[data-member]) .foot-pitch--offer {
+    display: none;
   }
-  .closing-brand {
-    flex: 1;
+  :global(:root[data-member]) .foot-pitch--member {
+    display: block;
   }
-  .closing-wordmark {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 20px;
-    line-height: 28px;
-    letter-spacing: -0.03em;
-  }
-  .closing-wordmark :global(.logo) {
-    margin-top: -4px;
-  }
-  .closing-wordmark sup {
-    margin-left: 1px;
-    font-size: 9px;
-    opacity: 0.7;
-  }
-  .closing-brand p {
-    margin-top: 8px;
-    opacity: 0.85;
-  }
-  .closing-links nav {
-    align-self: flex-start;
+  .foot nav {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    align-items: flex-start;
+    font-size: 15px;
+    line-height: 32px;
+    letter-spacing: -0.01em;
   }
-  .closing-links .mono {
-    opacity: 0.7;
+  .foot h3 {
+    font: inherit;
+    color: var(--color-ink-3);
   }
-  .closing-links nav button {
+  .foot nav button {
     padding: 0;
     border: 0;
     background: none;
-    color: inherit;
     font: inherit;
-    text-align: left;
+    letter-spacing: inherit;
     cursor: pointer;
   }
   @media (hover: hover) {
-    .closing-links nav a:hover,
-    .closing-links nav button:hover {
+    .foot nav :is(a, button):hover {
       text-decoration: underline;
-      text-underline-offset: 3px;
+      text-decoration-color: var(--color-ink-3);
+      text-underline-offset: 4px;
     }
   }
-  /* On a phone the footer is as tall as what is in it: the pitch, then the links,
-     with room at the bottom for the toolbar that floats there. */
-  @media (max-width: 720px) {
-    .closing {
-      height: auto;
-      padding-bottom: 96px;
+  /* The name, as wide as the page. --ems is how wide the words are at 1em. */
+  .foot-scene {
+    position: relative;
+    background: var(--color-ground);
+    container-type: inline-size;
+    overflow: hidden;
+    margin-top: -40px;
+  }
+  .foot-scene canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+  }
+  .foot-scene:global([data-drawn]) canvas {
+    visibility: visible;
+  }
+  .foot-name {
+    max-width: var(--wide);
+    margin: 0 auto;
+    padding: max(0.95em, 150px) var(--gutter) max(0.95em, 170px);
+    font-size: calc((min(100cqi, var(--wide)) - 2 * var(--gutter)) / var(--ems, 5.226));
+    color: #131226;
+    line-height: 0.75;
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .foot-name i {
+    display: inline-block;
+  }
+  .foot-end {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding-bottom: 32px;
+    color: var(--color-ink-3);
+    pointer-events: none;
+  }
+  @media (max-width: 960px) {
+    .foot {
+      margin-top: 112px;
     }
-    .closing-pitch {
-      position: relative;
-      top: 0;
-      padding-top: 300px;
+    .foot-top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px 20px;
+      padding-top: 48px;
     }
-    .closing-pitch p br {
-      display: none;
+    .foot-brand,
+    .foot-pitch {
+      grid-column: 1 / -1;
     }
-    .closing-pitch h2 {
-      font-size: min(40px, 10vw);
+    .foot h2 {
       line-height: 1.1;
     }
-    .closing-pitch p {
-      max-width: 320px;
-      text-wrap: balance;
+    .foot nav {
+      line-height: 44px;
     }
-    .closing-links {
+    /* The search button is at the bottom here, so the last line goes above the sky. */
+    .foot {
+      display: flex;
+      flex-direction: column;
+    }
+    .foot-top,
+    .foot-end {
+      width: 100%;
+    }
+    .foot-end {
       position: relative;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 28px 40px;
-      margin: 48px calc(var(--gutter) + 4px) 0;
+      z-index: 1;
+      padding-top: 32px;
+      padding-bottom: 0;
     }
-    .closing-brand {
-      flex-basis: 100%;
-    }
-    .closing-end {
-      flex-basis: 100%;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 20px;
-      border-top: 0.5px solid rgb(255 255 255 / 0.22);
+    .foot-scene {
+      order: 1;
+      margin-top: 0;
     }
   }
 </style>

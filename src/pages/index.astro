@@ -1,46 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
-import Scene from '../components/Scene.astro';
-import Tile from '../components/Tile.astro';
-import Footer from '../components/Footer.astro';
+import Wall from '../components/Wall.astro';
+import Library from '../components/Library.astro';
+import Ask from '../components/Ask.astro';
+import Price from '../components/Price.astro';
 import Reviews from '../components/Reviews.astro';
-import { designs, pieces } from '../data/designs';
-import { popular } from '../data/popular';
-import { builds } from '../data/builds';
+import Footer from '../components/Footer.astro';
+import { designs } from '../data/designs';
+import { wall } from '../data/home';
 import { site } from '../data/site';
-import ForYou from '../components/ForYou.astro';
-import Receipt from '../components/Receipt.astro';
 
-// The most viewed designs get a row of their own at the top, and are left out of the rows below.
-// The order is the API's count of the last two weeks when the site was built; the list in
-// src/data/popular.ts fills in until there are enough views, or if the API cannot be reached.
-// The page then asks again, so the row stays right between builds.
-let viewed: string[] = [];
-try {
-  const response = await fetch(`${site.apiUrl}/popular`, { signal: AbortSignal.timeout(5000) });
-  if (response.ok) viewed = (await response.json()).designs ?? [];
-} catch {}
-const mostViewed = [...viewed, ...popular].filter((slug, index, all) => all.indexOf(slug) === index).map((slug) => designs.find((design) => design.slug === slug)).filter((design) => design !== undefined).slice(0, 4);
-const rest = (list: typeof designs) => list.filter((design) => !mostViewed.includes(design));
-const smallPieces = rest(pieces);
-// Every block, free and Pro together.
-const blocks = rest(designs.filter((design) => design.group === 'Blocks'));
-// A first few of the backgrounds; the rest are on the designs page.
-const backgrounds = rest(designs.filter((design) => design.group === 'Backgrounds')).slice(0, 8);
-
-// The repository's star count when the site was built. The page then asks our own
-// API for the current number, so it stays right between builds.
-let stars: number | null = null;
-try {
-  const repo = site.githubUrl.replace('https://github.com/', '');
-  const response = await fetch(`https://api.github.com/repos/${repo}`, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'designs.here' },
-    signal: AbortSignal.timeout(5000),
-  });
-  if (response.ok) stars = (await response.json()).stargazers_count ?? null;
-} catch {}
-const short = (count: number) => (count >= 1000 ? (count / 1000).toFixed(count >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(count));
+const add = `claude mcp add --transport http designs-here ${site.apiUrl}/mcp`;
+const live = wall.flatMap((tile) => tile.designs).map((design) => design.slug);
+// The opening plays for someone arriving at the top of the page or reloading it. Not on the way back from another
+// page of the site, nor with reduced motion or data saving. If it isn't ready in time, the page just shows.
+const openingScript = `(function () {
+  var root = document.documentElement;
+  var entry = performance.getEntriesByType('navigation')[0];
+  var type = entry ? entry.type : 'navigate';
+  var inside = document.referrer.indexOf(location.origin + '/') === 0;
+  if (location.hash || document.hidden || type === 'back_forward' || (inside && type !== 'reload')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
+  root.classList.add('glass');
+  setTimeout(function () { if (!root.classList.contains('playing')) root.classList.remove('glass'); }, 2000);
+})();`;
 const home = new URL('/', Astro.site).href;
 const homeSchema = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: home, description: 'A design system your coding agent builds with: interface designs with complete code in React, HTML and Figma, free and Pro.' },
@@ -48,314 +32,150 @@ const homeSchema = [
 ];
 ---
 
-<Base schema={homeSchema} withDesigns only={[...mostViewed, ...smallPieces, ...blocks, ...backgrounds].map((design) => design.slug)}>
-  <Scene />
+<Base schema={homeSchema} withDesigns only={live}>
+  <script slot="head" is:inline set:html={openingScript} />
   <div class="wrap">
     <Nav home />
-
-    <section class="hero">
-      <h1>
-        The design system
-        <br />
-        your coding agent builds with.
-      </h1>
-      <p>
-        Forms, tables, dialogs and whole pages in one look. Add it to Claude, Cursor or Codex{' '}
-        <br />
-        and what they build stops looking like it came out of a prompt.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn--ink btn--lg" href="/mcp/">Add to your agent</a>
-        <a class="btn btn--lg" href="/designs/">Browse all designs</a>
-      </div>
-      <p class="hero-free">
-        <a href={site.githubUrl}>
-          Star on GitHub
-          <span data-stars data-api={site.apiUrl} hidden={stars === null}>{stars === null ? '' : short(stars)}</span>
-        </a>
-        <span aria-hidden="true">·</span>
-        <a href="/designs/dither-wave/">This background is a free design too</a>
-      </p>
-    </section>
-
-    <section class="builds">
-      <div class="section-head">
-        <div>
-          <h2>Say what you want built</h2>
-          <p>Your agent fetches the real designs by name and puts them together. Each of these has a prompt to copy.</p>
-        </div>
-        <a class="btn" href="/mcp/">How it works</a>
-      </div>
-      <div class="build-cards">
-        {
-          builds.map((build, index) => (
-            <a class="build-card" href={`/build/${build.slug}/`}>
-              <span class="mono faint">{String(index + 1).padStart(2, '0')}</span>
-              <h3>{build.heading}</h3>
-              <p class="muted">{build.intro}</p>
-              <code class="mono">{build.prompt.split('\n')[0]}</code>
-              <span class="build-card-count faint">{build.pieces.length} designs</span>
-            </a>
-          ))
-        }
-      </div>
-    </section>
-
-    <ForYou />
-
-    <section data-most-viewed data-api={site.apiUrl}>
-      <div class="section-head">
-        <div>
-          <h2>Most viewed</h2>
-          <p>The four designs people open most.</p>
-        </div>
-        <a class="btn" href="/shipped/">Recently shipped</a>
-      </div>
-      <div class="tile-grid">
-        {mostViewed.map((design, index) => <Tile design={design} note={`No. ${index + 1}`} />)}
-      </div>
-    </section>
-
-    <section class="blocks">
-      <div class="section-head">
-        <div>
-          <h2>Designs</h2>
-          <p>Open one, try it, copy the code. No account needed.</p>
-        </div>
-        <a class="btn" href="/designs/">Browse all designs</a>
-      </div>
-      <div class="tile-grid" data-home="Designs">
-        {smallPieces.map((design) => <Tile design={design} />)}
-      </div>
-    </section>
-
-    <section class="blocks">
-      <div class="section-head">
-        <div>
-          <h2>Blocks</h2>
-          <p>Whole sections of a page, ready to drop in: a hero with its nav, pricing, a feature grid.</p>
+    <div class="intro">
+      <h1>The design system your coding agent builds with.</h1>
+      <div>
+        <p>
+          <span data-count="all">{designs.length}</span> interface designs with complete code. Your agent fetches the
+          real thing instead of guessing at one.
+        </p>
+        <div class="intro-actions">
+          <button class="btn btn--ink btn--lg" type="button" data-copy={add} aria-label="Copy the command that adds designs.here to Claude Code">
+            <span data-copy-label>Copy install command</span>
+          </button>
+          <a class="btn btn--lg" href="/designs/">Browse designs</a>
         </div>
       </div>
-      <div class="tile-grid" data-home="Blocks">
-        {blocks.map((design) => <Tile design={design} />)}
-      </div>
-    </section>
-
-    <section class="blocks">
-      <div class="section-head">
-        <div>
-          <h2>Backgrounds</h2>
-          <p>Animated backgrounds to put behind a headline: fire, folded cloth, grainy light, and quieter dots and lines.</p>
-        </div>
-        <a class="btn" href="/designs/?group=Backgrounds">All backgrounds</a>
-      </div>
-      <div class="tile-grid" data-home="Backgrounds">
-        {backgrounds.map((design) => <Tile design={design} />)}
-      </div>
-    </section>
-
-    <Receipt />
-
+    </div>
+    <Wall />
+    <Library />
+    <Ask />
+    <Price />
     <Reviews />
-
-    <figure class="quote">
-      <blockquote>“Everything started looking like it came out of the same AI prompt. I got sick of it, so I made the pieces I actually wanted to use. Hope they help.”</blockquote>
-      <figcaption>
-        <img src="/founder.jpg" alt="" width="28" height="28" />
-        <span>Dylan Sofley</span>
-        <span class="faint">Founder of <a href="https://serveros.com">ServerOS</a></span>
-      </figcaption>
-    </figure>
-
-    <Footer home />
   </div>
+  <Footer plain />
 </Base>
 
 <script>
-  // The most viewed row follows the API's current count. Tiles are moved, not copied:
-  // one that joins the row leaves its section below, and one that drops out goes back.
-  const most = document.querySelector<HTMLElement>('[data-most-viewed]');
-  if (most) {
-    const row = most.querySelector('.tile-grid')!;
-    const note = (tile: Element) => tile.querySelector('[data-tile-note]')!;
-    fetch(most.dataset.api + '/popular')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { designs?: string[] } | null) => {
-        const want: HTMLElement[] = [];
-        for (const slug of data?.designs ?? []) {
-          const tile = document.querySelector<HTMLElement>(`.tile[data-slug="${CSS.escape(slug)}"]`);
-          if (tile && !tile.closest('[data-for-you]')) want.push(tile);
-          if (want.length === 4) break;
-        }
-        const now = [...row.children] as HTMLElement[];
-        if (want.length < 4 || now.every((tile, index) => tile === want[index])) return;
-        for (const tile of now) {
-          if (want.includes(tile)) continue;
-          const group = tile.dataset.group!;
-          const home = document.querySelector(`[data-home="${group === 'Blocks' || group === 'Backgrounds' ? group : 'Designs'}"]`)!;
-          home.prepend(tile);
-          note(tile).textContent = group;
-        }
-        want.forEach((tile, index) => {
-          row.append(tile);
-          note(tile).textContent = `No. ${index + 1}`;
-        });
-        window.dispatchEvent(new Event('resize'));
-      })
-      .catch(() => {});
-  }
+  import '../scripts/glass';
+</script>
 
-  // The current star count, from our own API.
-  const stars = document.querySelector<HTMLElement>('[data-stars]');
-  if (stars) {
-    fetch(stars.dataset.api + '/stars')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { stars: number | null } | null) => {
-        if (typeof data?.stars !== 'number') return;
-        const count = data.stars;
-        stars.textContent = count >= 1000 ? (count / 1000).toFixed(count >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(count);
-        stars.hidden = false;
-      })
-      .catch(() => {});
+<script>
+  // Copying: the words say so on the click, and change back.
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const label = button.querySelector('[data-copy-label]') ?? button;
+    const idle = label.textContent!;
+    let timer = 0;
+    button.addEventListener('click', () => {
+      window.clearTimeout(timer);
+      label.textContent = 'Copied';
+      navigator.clipboard.writeText(button.dataset.copy!).catch(() => (label.textContent = 'Copy failed'));
+      timer = window.setTimeout(() => (label.textContent = idle), 1600);
+    });
+  });
+</script>
+
+<script>
+  // The search pill at the foot of the screen waits until the wall has been passed.
+  const wall = document.querySelector('.wall');
+  if (wall) {
+    new IntersectionObserver(([entry]) => document.documentElement.toggleAttribute('data-past', !entry.isIntersecting && entry.boundingClientRect.top < 0)).observe(wall);
   }
 </script>
 
-<style>
-  .hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    /* Grows with the scene behind it, so the wave still ends under the hero. */
-    padding: calc(104px + var(--scene-grow) * 0.3) 4px calc(212px + var(--scene-grow) * 0.7);
-    color: var(--color-on-accent);
-    text-align: center;
+<style is:global>
+  /* The opening (scripts/glass.ts). A plain page until the glass is ready; then the glass itself. */
+  .glass:not(.playing) body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: var(--color-ground);
+    pointer-events: none;
   }
-  .hero h1 {
-    font: 500 40px/44px var(--font-sans);
-    letter-spacing: -0.04em;
+  .pane {
+    position: fixed;
+    inset: 0;
+    z-index: 21;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease);
   }
-  .hero p {
-    margin-top: 16px;
-    font-size: 13px;
+  /* The cards in the corner wait for it, then make their own entrance. */
+  .glass .consent,
+  .glass .offer {
+    display: none !important;
   }
-  @media (max-width: 520px) {
-    .hero p {
-      max-width: 300px;
-      text-wrap: balance;
-    }
-    .hero p br {
+  @media print {
+    .glass body::after,
+    .pane {
       display: none;
     }
   }
-  .hero .hero-free {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 8px;
-    margin-top: 18px;
-    font-size: 12px;
-    opacity: 0.85;
+  :root:not([data-past]):has(.wall) .notch {
+    translate: 0 calc(100% + 24px);
+    visibility: hidden;
   }
-  .hero-free a {
-    text-decoration: underline;
-    text-decoration-color: rgb(255 255 255 / 0.4);
-    text-underline-offset: 3px;
+  :root:has(.wall) .notch {
+    transition: width 440ms cubic-bezier(0.32, 0.72, 0, 1), translate 320ms var(--ease), visibility 320ms;
   }
-  .hero-free [data-stars] {
-    margin-left: 4px;
-    font-variant-numeric: tabular-nums;
-  }
-  .hero-free [hidden] {
-    display: none;
-  }
-  .blocks {
-    padding-top: 72px;
-  }
-  .builds {
-    padding-bottom: 72px;
-  }
-  .build-cards {
+</style>
+
+<style>
+  /* The words sit on the wall's columns: the headline over three, the rest over the last. */
+  .intro {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) max(338px, calc((100% - 36px) / 4));
+    align-items: end;
+    gap: 24px 12px;
+    padding: 56px 0 40px;
   }
-  .build-card {
-    display: flex;
-    flex-direction: column;
-    padding: 16px;
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    box-shadow: 0 0 0 0.5px var(--color-line);
-    transition: box-shadow 150ms var(--ease);
-  }
-  .build-card h3 {
-    margin-top: 4px;
-    font: 500 16px/24px var(--font-sans);
-    letter-spacing: -0.02em;
-  }
-  .build-card p {
-    flex: 1;
-    margin-top: 2px;
-    text-wrap: pretty;
-  }
-  .build-card code {
-    display: block;
-    margin-top: 14px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: var(--color-bg);
-    box-shadow: 0 0 0 0.5px var(--color-line);
-    font-size: 11px;
-    line-height: 16px;
-  }
-  .build-card-count {
-    margin-top: 10px;
-    font-size: 12px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .build-card:hover {
-      box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.08);
-    }
-  }
-  @media (max-width: 860px) {
-    .build-cards {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  .quote {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 104px 20px 24px;
-    text-align: center;
-  }
-  .quote blockquote {
-    font: 500 24px/30px var(--font-sans);
-    letter-spacing: -0.03em;
+  .intro h1 {
+    max-width: 15em;
+    font: 500 clamp(40px, 4.6vw, 68px) / 1.02 var(--font-sans);
+    letter-spacing: -0.045em;
     text-wrap: balance;
   }
-  .quote figcaption {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .intro p {
+    color: var(--color-ink-2);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
   }
-  .quote figcaption a {
-    text-decoration: underline;
-    text-decoration-color: var(--color-edge);
-    text-underline-offset: 3px;
-  }
-  .quote img {
-    border-radius: 50%;
-    box-shadow: 0 0 0 0.5px var(--color-edge);
-  }
-  .hero-actions {
+  .intro-actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 8px;
-    margin-top: 28px;
+    margin-top: 20px;
+  }
+  .intro-actions > :global(*) {
+    padding: 0 16px;
+  }
+  .intro-actions button {
+    min-width: 184px;
+  }
+  @media (max-width: 1319px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 40px 0 36px;
+    }
+    .intro p {
+      max-width: 460px;
+    }
+  }
+  @media (max-width: 639px) {
+    .intro {
+      gap: 16px;
+      padding: 20px 0 28px;
+    }
+    .intro-actions > :global(*) {
+      flex: 1;
+    }
   }
 </style>

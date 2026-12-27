@@ -1,0 +1,1 @@
+{ "name": "Text reveal", "group": "Effects", "small": true, "description": "Words come into focus one after another, at about the speed you would read them.", "again": 3600, "script": { "name": "textReveal", "on": ".dh-focus" } }

@@ -1,0 +1,1 @@
+{ "name": "Skeleton", "group": "Status", "description": "The card is its own skeleton: every line of words turns into a bar of exactly its length, so nothing moves when it arrives.", "script": { "name": "skeletonDemo", "on": ".dh-skeleton[data-demo]" } }

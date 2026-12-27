@@ -1,0 +1,106 @@
+.dh-select {
+  --row: 3.125em;
+  --at: 0;
+  position: relative;
+  width: 17em;
+  max-width: 100%;
+  color: var(--dh-fg, #171717);
+  letter-spacing: -0.005em;
+}
+.dh-select button,
+.dh-select li {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.6875em;
+  width: 100%;
+  height: var(--row);
+  padding: 0 0.75em 0 0.625em;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dh-select button {
+  height: calc(var(--row) + 0.5em);
+  padding: 0 1em 0 0.875em;
+  border-radius: 1.25em;
+  background: var(--dh-raised, #fff);
+  color: inherit;
+  outline: none;
+}
+.dh-select button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.dh-select img {
+  flex: none;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.dh-select span {
+  overflow: hidden;
+  font-size: 0.9375em;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-select svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-left: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+/* Moved up by as many rows as the chosen one is down, so that one covers the button. */
+.dh-select ul {
+  position: absolute;
+  top: calc(var(--at) * var(--row) * -1);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0.25em;
+  border-radius: 1.25em;
+  background: var(--dh-raised, #fff);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 0.75em 2em -0.5em rgb(0 0 0 / 0.18);
+  list-style: none;
+  visibility: hidden;
+  opacity: 0;
+  clip-path: inset(calc(var(--at) * var(--row)) 0 calc((var(--many) - 1 - var(--at)) * var(--row)) 0 round 1.25em);
+  transition: clip-path 200ms cubic-bezier(0.4, 0, 0.6, 1), opacity 120ms ease 100ms, visibility 0s 220ms;
+}
+.dh-select ul[data-on] {
+  visibility: visible;
+  opacity: 1;
+  clip-path: inset(-3em -2em round 1.25em);
+  transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 60ms ease, visibility 0s;
+}
+.dh-select li {
+  border-radius: 1em;
+}
+.dh-select li[data-lit] {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.dh-select li[aria-selected='true']::after {
+  content: '';
+  width: 0.375em;
+  height: 0.375em;
+  margin: 0 0.4375em 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-select ul,
+  .dh-select ul[data-on] {
+    clip-path: none;
+    transition: opacity 120ms ease;
+  }
+}
